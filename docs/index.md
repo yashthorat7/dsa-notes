@@ -1,4 +1,4 @@
-# DSA Guide
+# Dunno DSA
 
 ## [Chapter 1: Introduction to DSA](chapters/chapter-1.md)
 
