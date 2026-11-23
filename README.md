@@ -7,7 +7,7 @@
 A battle-tested DSA handbook distilled from **1,000+ LeetCode problems**, unifying the best of **Striver's SDE Sheet**, **NeetCode 150**, and actual interview patterns from top Indian and global tech giants.
 
 <p align="center">
-  <a href="https://dummy-dsa.vercel.app">
+  <a href="https://dunno-dsa.vercel.app">
     <button><strong>OPEN DIGITAL BOOK</strong></button>
   </a>
 </p>
