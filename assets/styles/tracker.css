@@ -1,35 +1,12 @@
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: var(--bg-primary);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    z-index: 1200;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overflow-x: clip;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
-    overscroll-behavior-x: none;
-    touch-action: pan-y;
-    padding-top: max(3.75rem, calc(env(safe-area-inset-top) + 2.75rem));
-    padding-bottom: max(3rem, env(safe-area-inset-bottom));
-    padding-left: max(var(--container-padding), env(safe-area-inset-left));
-    padding-right: max(var(--container-padding), env(safe-area-inset-right));
-    box-sizing: border-box;
-}
-
-.modal-content {
+.tracker-view {
     width: 100%;
-    max-width: var(--content-max-width);
+    max-width: 100%;
     min-width: 0;
-    overflow-x: clip;
     box-sizing: border-box;
-    animation: modalFadeIn var(--transition-normal);
+    animation: trackerFadeIn var(--transition-normal);
 }
 
-@keyframes modalFadeIn {
+@keyframes trackerFadeIn {
     from {
         opacity: 0;
         transform: translateY(6px);
@@ -748,17 +725,7 @@
     color: var(--text-primary);
     font-weight: 500;
     line-height: 1.3;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
     user-select: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .company-tag:hover {
-        background: var(--bg-tertiary);
-        border-color: var(--border-color-hover);
-    }
 }
 
 @media (max-width: 640px) {

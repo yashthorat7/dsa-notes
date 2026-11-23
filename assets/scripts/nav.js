@@ -1,12 +1,11 @@
-import { appState } from './state.js';
-import { closeAllPopovers, showProblemsTable } from './tracker.js';
+import { appState } from './state.js?v=3.1';
+import { closeAllPopovers, showProblemsTable } from './tracker.js?v=3.1';
 
 export function setupSmartScrollHeader() {
     const header = document.querySelector('.header-trigger-zone');
     if (!header) return;
 
     let ticking = false;
-    let lastModalScrollY = 0;
 
     const handleScrollUpdate = (currentY, lastY) => {
         if (currentY > 70 && currentY > lastY + 8) {
@@ -21,10 +20,7 @@ export function setupSmartScrollHeader() {
         if (!ticking) {
             window.requestAnimationFrame(() => {
                 const currentScrollY = window.scrollY;
-                const modal = document.getElementById('tracker-modal');
-                const isModalOpen = modal && modal.style.display === 'flex';
-
-                if (!isModalOpen && !appState.isRestoringScroll) {
+                if (!appState.isRestoringScroll) {
                     handleScrollUpdate(currentScrollY, appState.lastScrollY);
                 }
                 appState.lastScrollY = Math.max(0, currentScrollY);
@@ -33,21 +29,6 @@ export function setupSmartScrollHeader() {
             ticking = true;
         }
     }, { passive: true });
-
-    const modal = document.getElementById('tracker-modal');
-    if (modal) {
-        modal.addEventListener('scroll', () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const currentScrollY = modal.scrollTop;
-                    handleScrollUpdate(currentScrollY, lastModalScrollY);
-                    lastModalScrollY = Math.max(0, currentScrollY);
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        }, { passive: true });
-    }
 
     document.addEventListener('mousemove', (e) => {
         if (e.clientY <= 50) {
@@ -96,16 +77,6 @@ export function setupHeaderButtons(isSolutionRoute) {
                 showProblemsTable();
             } else {
                 window.location.hash = '#problems';
-            }
-        });
-    }
-
-    const modal = document.getElementById('tracker-modal');
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                const prev = appState.navHistory.length > 1 ? appState.navHistory[appState.navHistory.length - 2] : '#index';
-                window.location.hash = (prev && prev !== '#problems') ? prev : '#index';
             }
         });
     }

@@ -1,8 +1,8 @@
-import { appState } from './state.js';
-import { normalizeStr, slugify } from './utils.js';
-import { closeAllPopovers, showProblemsTable } from './tracker.js';
-import { updateHeaderActiveState } from './nav.js';
-import { enhanceLeetCodeLinks, wrapTables } from './markdown.js?v=2.0';
+import { appState } from './state.js?v=3.1';
+import { normalizeStr, slugify } from './utils.js?v=3.1';
+import { closeAllPopovers, showProblemsTable } from './tracker.js?v=3.1';
+import { updateHeaderActiveState } from './nav.js?v=3.1';
+import { enhanceLeetCodeLinks, wrapTables } from './markdown.js?v=3.1';
 
 export function isChapterRoute(hash) {
     if (!hash) return false;
@@ -37,14 +37,17 @@ export function handleRoute(hash) {
     closeAllPopovers();
 
     const modal = document.getElementById('tracker-modal');
+    const mdContainer = document.getElementById('markdown-container');
     const isHome = !hash || hash === '#' || hash === '#index' || hash === '#welcome';
     const isProblemsTable = hash === '#problems' || hash === '#tracker' || hash === '#note-problems.md' || hash === '#note-docs/problems.md';
 
     updateHeaderActiveState(hash, isSolutionRoute, isChapterRoute);
 
-    if (!isProblemsTable && modal) {
-        modal.style.display = 'none';
-        document.body.classList.remove('modal-open');
+    if (isProblemsTable) {
+        if (mdContainer) mdContainer.style.display = 'none';
+    } else {
+        if (modal) modal.style.display = 'none';
+        if (mdContainer) mdContainer.style.display = 'block';
     }
 
     const cleanHash = isHome ? '#index' : hash;

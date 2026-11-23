@@ -1,5 +1,5 @@
-import { escapeHtml, toTitleCase, slugify } from './utils.js';
-import { appState, saveTracker } from './state.js';
+import { escapeHtml, toTitleCase, slugify } from './utils.js?v=3.1';
+import { appState, saveTracker } from './state.js?v=3.1';
 
 export function closeAllPopovers() {
     if (appState.activePopover) {
@@ -29,11 +29,6 @@ export function setupGlobalClickListeners() {
 
     window.addEventListener('resize', closeAllPopovers);
     window.addEventListener('scroll', closeAllPopovers, { passive: true });
-
-    const modal = document.getElementById('tracker-modal');
-    if (modal) {
-        modal.addEventListener('scroll', closeAllPopovers, { passive: true });
-    }
 }
 
 export function openStatusPopover(triggerBtn, problemId) {
@@ -134,7 +129,7 @@ export function openCompaniesPopover(triggerBtn, problem) {
 
     const companies = problem.companies || [];
     const companiesHtml = companies
-        .map(c => `<span class="company-tag" data-company="${escapeHtml(c)}">${escapeHtml(c)}</span>`)
+        .map(c => `<span class="company-tag">${escapeHtml(c)}</span>`)
         .join('');
 
     popover.innerHTML = companiesHtml || '<span style="color:var(--text-tertiary);font-size:0.75rem">No companies recorded</span>';
@@ -162,22 +157,6 @@ export function openCompaniesPopover(triggerBtn, problem) {
     popover.style.top = `${top}px`;
     popover.style.left = `${left}px`;
     popover.style.width = `${popoverWidth}px`;
-
-    popover.querySelectorAll('.company-tag').forEach(tag => {
-        tag.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const companyName = tag.getAttribute('data-company') || tag.innerText.trim();
-            const searchInput = document.getElementById('search-input');
-            const clearBtn = document.getElementById('search-clear-btn');
-            if (searchInput) {
-                searchInput.value = companyName;
-                localStorage.setItem('cpp_dsa_search', companyName);
-                if (clearBtn) clearBtn.style.display = 'flex';
-                renderTrackerTable();
-            }
-            closeAllPopovers();
-        });
-    });
 }
 
 export function toggleStatusFilter(filterVal) {
@@ -371,14 +350,14 @@ export function renderTrackerTable() {
             let companiesHtml = '<span style="color:var(--text-tertiary)">—</span>';
             if (p.companies && p.companies.length > 0) {
                 companiesHtml = `
-                    <button class="companies-btn" data-id="${p.id}" aria-label="${p.companies.length} Companies">
+                    <button class="companies-btn" data-id="${p.id}">
                         <i class="fa-regular fa-building"></i>
                     </button>`;
             }
 
             tr.innerHTML = `
                 <td class="col-status">
-                    <button class="status-cb-btn ${status}" data-id="${p.id}" aria-label="Status: ${status}">
+                    <button class="status-cb-btn ${status}" data-id="${p.id}">
                         ${statusIcon}
                     </button>
                 </td>
@@ -392,7 +371,7 @@ export function renderTrackerTable() {
                     ${companiesHtml}
                 </td>
                 <td class="col-soln">
-                    <a href="${mdHref}" class="solution-btn" aria-label="View solution notes">
+                    <a href="${mdHref}" class="solution-btn">
                         <i class="fa-regular fa-file-lines"></i>
                     </a>
                 </td>`;
@@ -420,12 +399,13 @@ export function renderTrackerTable() {
 
 export function showProblemsTable() {
     const modal = document.getElementById('tracker-modal');
+    const mdContainer = document.getElementById('markdown-container');
     if (!modal) return;
-    modal.style.display = 'flex';
-    document.body.classList.add('modal-open');
+    if (mdContainer) mdContainer.style.display = 'none';
+    modal.style.display = 'block';
     refreshTrackerStats();
     renderTrackerTable();
-    modal.scrollTop = 0;
+    window.scrollTo(0, 0);
 
     const header = document.querySelector('.header-trigger-zone');
     if (header) header.classList.remove('header-hidden');

@@ -86,11 +86,11 @@
     font-weight: 600;
     margin-top: 1.75rem;
     margin-bottom: 0.65rem;
-    padding: 0.5rem 0.85rem;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-soft-xs);
+    padding: 0.5rem 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     display: flex;
     align-items: center;
     border-bottom: none !important;

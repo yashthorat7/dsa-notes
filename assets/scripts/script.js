@@ -1,9 +1,9 @@
-import { appState, loadProblems } from './state.js';
-import { initTheme } from './theme.js';
-import { initMarkdownRenderer } from './markdown.js?v=2.0';
-import { setupSmartScrollHeader, setupHeaderButtons } from './nav.js';
-import { setupSearch, setupTrackerFilters, setupGlobalClickListeners } from './tracker.js';
-import { handleRoute, onMarkdownClick, isSolutionRoute } from './router.js?v=2.0';
+import { appState, loadProblems } from './state.js?v=3.1';
+import { initTheme } from './theme.js?v=3.1';
+import { initMarkdownRenderer } from './markdown.js?v=3.1';
+import { setupSmartScrollHeader, setupHeaderButtons } from './nav.js?v=3.1';
+import { setupSearch, setupTrackerFilters, setupGlobalClickListeners } from './tracker.js?v=3.1';
+import { handleRoute, onMarkdownClick, isSolutionRoute } from './router.js?v=3.1';
 
 document.addEventListener('DOMContentLoaded', async () => {
     initTheme();

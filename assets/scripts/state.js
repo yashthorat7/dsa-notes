@@ -1,4 +1,4 @@
-import { slugify } from './utils.js';
+import { slugify } from './utils.js?v=3.1';
 
 export const STORAGE_KEY = 'cpp_dsa_tracker_v2';
 

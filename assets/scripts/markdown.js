@@ -1,5 +1,5 @@
-import { escapeHtml, slugify } from './utils.js';
-import { appState } from './state.js';
+import { escapeHtml, slugify } from './utils.js?v=3.1';
+import { appState } from './state.js?v=3.1';
 
 function sanitizeLatex(latex) {
     if (!latex) return '';
