@@ -1,535 +1,474 @@
-# Chapter 17: Linked Lists
+# Chapter 17: Design & Trie
+
+> **Pattern 17 · 5 Problems · 5 Medium**
+
+Most problems give you a static input and ask for one value. **Design** problems invert that setup: you build a stateful data structure whose public methods must all satisfy strict time bounds, typically **$O(1)$ per operation** or **$O(L)$ per word**.
+
+This chapter combines tools from linked lists (Chapter 10), hash maps (Chapter 3), dynamic arrays (Chapter 1), trees (Chapter 14), and backtracking (Chapter 13), showing how **pairing two simple structures with cross-references** achieves guarantees neither can reach alone.
+
+## Core Intuition
+
+Picture a library:
+- A **bookshelf** maintains physical arrival order (easy to inspect oldest or newest at either end), but searching by title takes linear time.
+- A **card catalog** locates any title in $O(1)$, but cannot tell you which book was opened least recently.
+
+Put direct **iterators/pointers** inside the card catalog pointing onto the shelf, and lookup, promotion, and eviction all run in **$O(1)$**. Every $O(1)$ data structure design problem relies on this composition idea:
+
+> *Identify the two conflicting operations. Pick Structure A to make Operation 1 fast, Structure B to make Operation 2 fast, and store handles connecting them so both stay synchronized.*
+
+For dictionaries of strings, a **Trie (Prefix Tree)** applies structural sharing: instead of hashing whole words independently, shared prefixes share tree paths so lookup depends only on **query length $L$**, never on dictionary size $N$.
 
 ---
 
+## When to Use This Pattern
 
-## Linked List Representations
+| Requirement / Cue | Composed Design | Why Each Piece Is Needed | When NOT to Use |
+|---|---|---|---|
+| Deep-copy linked list with arbitrary `random` pointers | HashMap `old` $\rightarrow$ `new`, or **$O(1)$ interleave** | Preserves arbitrary forward/backward pointer topology | Standard singly linked list (1-pass copy suffices) |
+| Key-value cache with `get`/`put` and **LRU eviction** in $O(1)$ | HashMap + **Doubly Linked List** | Map finds nodes in $O(1)$; DLL relinks/evicts in $O(1)$ | No eviction or FIFO order (queue + map suffices) |
+| `insert`, `remove`, uniform **`getRandom`** in $O(1)$ | `vector` + **index HashMap** | Vector supports $O(1)$ random index; map enables swap-with-last removal | Duplicates allowed (map value $\rightarrow$ set of indices) |
+| Dictionary supporting `insert`, `search`, **`startsWith`** | **Trie** (26-child nodes + `isEnd`) | Prefix sharing gives $O(L)$ independent of word count $N$ | Exact lookups only (`unordered_set` is simpler) |
+| Dictionary supporting **wildcard `.`** queries | **Trie** + DFS backtracking | Exact letters take 1 edge; `.` branches only over active children | General regex (`*`, `+`) $\rightarrow$ NFA/DP matching |
 
+---
 
-### Node Memory Models — Singly, Doubly, and Circular Linked Lists
+## Deep Concepts
 
-Building on Chapter 6's contiguous memory vs heap fragmentation model, linked lists trade cache locality for dynamic $O(1)$ pointer-based splicing.
+### 1. Pointer-Preserving Cloning (LC 138: Copy List with Random Pointer)
 
-Linked list nodes are allocated independently on the heap and connected via memory address pointers rather than physical memory adjacency.
+Every node holds `next` plus a `random` pointer targeting any node (forward, backward, self, or `nullptr`). A single-pass copy cannot set `random` when the target clone does not yet exist.
 
-```text
-Contiguous Array: [ 10 ][ 20 ][ 30 ][ 40 ] (Address: 0x100 - 0x10F)
+**Approach A: Hash Map ($O(n)$ extra space):**
+- Pass 1: allocate each clone and record `mp[orig] = copy`.
+- Pass 2: wire `mp[cur]->next = mp[cur->next]` and `mp[cur]->random = mp[cur->random]`.
 
-Linked List Heap:
-[ 10 | 0x480 ] ----> [ 20 | 0x120 ] ----> [ 30 | 0x900 ] ----> NULL
-(Addr: 0x300)        (Addr: 0x480)        (Addr: 0x120)
-```
+**Approach B: Interleave / Weave ($O(1)$ extra space):**
+Instead of storing `orig` $\rightarrow$ `copy` in a hash map, place each clone immediately *after* its original node so `orig->next` **is** its clone:
+1. **Weave:** Insert `copy` right between `cur` and `cur->next`: `A` $\rightarrow$ `A'` $\rightarrow$ `B` $\rightarrow$ `B'`.
+2. **Wire `random`:** Whenever `cur->random != nullptr`, `cur->random->next` is guaranteed to be the clone of `cur->random`. Assign `cur->next->random = cur->random->next`.
+3. **Unweave:** Restore original `next` links while detaching clones into the result list.
 
-On 64-bit systems, an 8-byte pointer accompanying a 4-byte integer incurs significant memory overhead and destroys CPU cache prefetching.
+<figure class="diagram-figure">
+<svg width="680" viewBox="0 0 680 264" class="diagram-svg" role="img" aria-label="Three-pass interleave technique for Copy List with Random Pointer">
+  <defs>
+    <marker id="ch17-wv-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
+    </marker>
+    <marker id="ch17-wv-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <text x="20" y="42" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">1. Weave</text>
+  <rect x="134" y="20" width="64" height="34" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="166" y="42" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">A</text>
+  <rect x="242" y="20" width="64" height="34" rx="5" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="274" y="42" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">A'</text>
+  <rect x="350" y="20" width="64" height="34" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="382" y="42" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">B</text>
+  <rect x="458" y="20" width="64" height="34" rx="5" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="490" y="42" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">B'</text>
+  <text x="572" y="42" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">null</text>
+  <line x1="198" y1="37" x2="236" y2="37" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-wv-arr)"/>
+  <line x1="306" y1="37" x2="344" y2="37" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-wv-arr)"/>
+  <line x1="414" y1="37" x2="452" y2="37" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-wv-arr)"/>
+  <line x1="522" y1="37" x2="560" y2="37" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-wv-arr)"/>
+  <text x="20" y="128" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">2. Wire</text>
+  <path d="M 166 105 Q 274 68 382 105" fill="none" stroke="var(--text-secondary)" stroke-width="1.4" stroke-opacity="0.7" marker-end="url(#ch17-wv-arr)"/>
+  <text x="274" y="83" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">A.random = B</text>
+  <path d="M 274 143 Q 382 178 490 143" fill="none" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch17-wv-acc)"/>
+  <text x="382" y="177" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">A'.random = B'</text>
+  <rect x="134" y="106" width="64" height="34" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="166" y="128" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">A</text>
+  <rect x="242" y="106" width="64" height="34" rx="5" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="274" y="128" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">A'</text>
+  <rect x="350" y="106" width="64" height="34" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="382" y="128" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">B</text>
+  <rect x="458" y="106" width="64" height="34" rx="5" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="490" y="128" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">B'</text>
+  <line x1="198" y1="123" x2="236" y2="123" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch17-wv-arr)"/>
+  <line x1="306" y1="123" x2="344" y2="123" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch17-wv-arr)"/>
+  <line x1="414" y1="123" x2="452" y2="123" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch17-wv-arr)"/>
+  <text x="20" y="228" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">3. Split</text>
+  <text x="134" y="212" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">orig:</text>
+  <rect x="192" y="192" width="54" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="219" y="211" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">A</text>
+  <line x1="246" y1="206" x2="284" y2="206" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch17-wv-arr)"/>
+  <rect x="290" y="192" width="54" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="317" y="211" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">B</text>
+  <text x="134" y="248" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15">copy:</text>
+  <rect x="192" y="228" width="54" height="28" rx="4" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="219" y="247" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">A'</text>
+  <line x1="246" y1="242" x2="284" y2="242" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch17-wv-acc)"/>
+  <rect x="290" y="228" width="54" height="28" rx="4" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="317" y="247" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">B'</text>
+  <text x="372" y="229" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Original intact · O(n) time, O(1) space</text>
+</svg>
+<figcaption>LC 138 interleave trick: placing each clone directly after its original replaces the hash map with a single .next dereference.</figcaption>
+</figure>
 
-$$\text{Pointer Overhead} = \frac{\text{sizeof}(\text{pointer})}{\text{sizeof}(\text{val}) + \text{sizeof}(\text{pointer})} = \frac{8}{4 + 8} = 66.7\% \text{ overhead}$$
+### 2. Hash Map + Doubly Linked List (LC 146: LRU Cache)
 
-Let's write the C++ struct definitions for Singly and Doubly linked list nodes.
+An **LRU (Least Recently Used) Cache** holds up to `capacity` key-value pairs. Every `get(key)` and `put(key, value)` counts as *using* that key, promoting it to **most recently used (MRU)**. Inserting a new key at full capacity evicts the **least recently used (LRU)** key, all in **$O(1)$**.
+
+A **doubly** linked list is required because unlinking an interior node found by the hash map needs `prev` as well as `next` (`node->prev->next = node->next`). In C++, `std::list` gives a doubly linked list where `dq.splice(dq.begin(), dq, it)` relinks any node to the front in **$O(1)$ without reallocating or invalidating iterators**.
+
+<figure class="diagram-figure">
+<svg width="680" viewBox="0 0 680 218" class="diagram-svg" role="img" aria-label="LRU Cache architecture combining HashMap with Doubly Linked List">
+  <defs>
+    <marker id="ch17-lru-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
+    </marker>
+    <marker id="ch17-lru-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <text x="150" y="28" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">HashMap (key → list iterator)</text>
+  <rect x="148" y="40" width="126" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="211" y="63" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">3 → iter</text>
+  <rect x="288" y="40" width="126" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="351" y="63" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">1 → iter</text>
+  <rect x="428" y="40" width="126" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="491" y="63" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2 → iter</text>
+  <line x1="211" y1="76" x2="211" y2="128" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch17-lru-acc)"/>
+  <line x1="351" y1="76" x2="351" y2="128" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-lru-arr)"/>
+  <line x1="491" y1="76" x2="491" y2="128" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch17-lru-arr)"/>
+  <rect x="22" y="134" width="76" height="40" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="60" y="159" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">HEAD</text>
+  <rect x="156" y="134" width="110" height="40" rx="6" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="211" y="159" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">(3, 30)</text>
+  <rect x="296" y="134" width="110" height="40" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="351" y="159" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">(1, 10)</text>
+  <rect x="436" y="134" width="110" height="40" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="491" y="159" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">(2, 20)</text>
+  <rect x="582" y="134" width="76" height="40" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="620" y="159" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">TAIL</text>
+  <text x="127" y="159" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">⇄</text>
+  <text x="281" y="159" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">⇄</text>
+  <text x="421" y="159" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">⇄</text>
+  <text x="564" y="159" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">⇄</text>
+  <text x="211" y="200" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">MRU (front)</text>
+  <text x="491" y="200" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15">LRU (evict back)</text>
+</svg>
+<figcaption>LRU Cache: the hash map jumps straight to any list node in O(1), while the doubly linked list promotes hits to the front and evicts from the back in O(1).</figcaption>
+</figure>
+
+Step through `get`/`put` promotions and tail evictions interactively:
+
+<div class="viz-widget" data-viz="lru-cache"></div>
+
+**Why store `{key, val}` in each list node?** On eviction, we pop `dq.back()`. We need `dq.back().first` (the key) to delete the evicted entry from the hash map in $O(1)$.
+
+### 3. Dynamic Array + Index Map (LC 380: Insert Delete GetRandom O(1))
+
+A hash set cannot select a uniformly random element in $O(1)$, while a `vector` shifts elements in $O(n)$ when deleting from the middle. Because set order does not matter, delete `val` at `idx = mp[val]` by **swapping with the tail**:
+1. Copy `last = arr.back()` into `arr[idx]`.
+2. Update `mp[last] = idx`.
+3. Call `arr.pop_back()` and `mp.erase(val)`.
+
+Updating `arr[idx]` and `mp[last]` **before** erasing `val` handles `val == last` cleanly with zero special cases.
+
+<figure class="diagram-figure">
+<svg width="700" viewBox="0 0 700 208" class="diagram-svg" role="img" aria-label="RandomizedSet swap-with-last O(1) deletion diagram">
+  <defs>
+    <marker id="ch17-rs-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+    <marker id="ch17-rs-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
+    </marker>
+  </defs>
+  <text x="155" y="26" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">Before remove(20)</text>
+  <path d="M 248 70 Q 186 34 124 70" fill="none" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch17-rs-acc)"/>
+  <text x="186" y="48" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">move back()</text>
+  <rect x="32" y="76" width="56" height="38" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="60" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">10</text>
+  <rect x="96" y="76" width="56" height="38" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="124" y="100" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">20</text>
+  <rect x="160" y="76" width="56" height="38" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="188" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">30</text>
+  <rect x="224" y="76" width="56" height="38" rx="5" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="252" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">40</text>
+  <text x="60" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">0</text>
+  <text x="124" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">1</text>
+  <text x="188" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
+  <text x="252" y="132" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">3</text>
+  <text x="156" y="162" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">mp: 10→0, 20→1, 30→2, 40→3</text>
+  <line x1="306" y1="95" x2="358" y2="95" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#ch17-rs-arr)"/>
+  <text x="526" y="26" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">After pop_back &amp; erase(20)</text>
+  <rect x="394" y="76" width="56" height="38" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="422" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">10</text>
+  <rect x="458" y="76" width="56" height="38" rx="5" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="486" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">40</text>
+  <rect x="522" y="76" width="56" height="38" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="550" y="100" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">30</text>
+  <rect x="586" y="76" width="76" height="38" rx="5" fill="none" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="624" y="100" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">popped</text>
+  <text x="422" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">0</text>
+  <text x="486" y="132" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">1</text>
+  <text x="550" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
+  <text x="526" y="162" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">mp: 10→0, 40→1, 30→2</text>
+  <text x="350" y="194" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Write arr[idx] and mp[last] before erasing val (handles val == last automatically)</text>
+</svg>
+<figcaption>Swap-with-last turns O(n) vector deletion into O(1) while keeping all remaining elements packed contiguously for uniform getRandom().</figcaption>
+</figure>
+
+### 4. Trie / Prefix Tree (LC 208: Implement Trie)
+
+A **Trie** stores strings in a prefix tree where edges correspond to characters and every node marks `isEnd` if the root-to-node prefix is a complete inserted word:
+- **`insert(word)`:** Walk from `root`, allocating missing child nodes, then mark the final node `isEnd = true`.
+- **`startsWith(prefix)`:** Walk the prefix; return `true` if the path stays non-null.
+- **`search(word)`:** Same walk, **plus** require `node->isEnd == true`. After inserting `"dog"`, `startsWith("do")` is `true` while `search("do")` is `false`.
+
+All three operations run in $O(L)$ where $L$ is the query string length, independent of how many words are stored. For lowercase English letters, `Node* child[26] = {}` avoids hashing overhead; for larger alphabets, use `unordered_map<char, Node*>`.
+
+<figure class="diagram-figure">
+<svg width="680" viewBox="0 0 680 246" class="diagram-svg" role="img" aria-label="Trie prefix tree containing cat, car, do, and dog">
+  <line x1="340" y1="36" x2="220" y2="92" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="340" y1="36" x2="460" y2="92" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="220" y1="92" x2="220" y2="148" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="220" y1="148" x2="152" y2="208" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="220" y1="148" x2="288" y2="208" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="460" y1="92" x2="460" y2="148" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <line x1="460" y1="148" x2="460" y2="208" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <rect x="304" y="18" width="72" height="34" rx="17" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <text x="340" y="40" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">root</text>
+  <circle cx="220" cy="92" r="20" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <text x="220" y="98" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">c</text>
+  <circle cx="220" cy="148" r="20" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <text x="220" y="154" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">a</text>
+  <circle cx="152" cy="208" r="21" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="2"/>
+  <text x="152" y="214" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">t*</text>
+  <circle cx="288" cy="208" r="21" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="2"/>
+  <text x="288" y="214" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">r*</text>
+  <circle cx="460" cy="92" r="20" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <text x="460" y="98" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">d</text>
+  <circle cx="460" cy="148" r="21" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="2"/>
+  <text x="460" y="154" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">o*</text>
+  <circle cx="460" cy="208" r="21" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="2"/>
+  <text x="460" y="214" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">g*</text>
+  <text x="494" y="154" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15">isEnd ("do")</text>
+  <text x="494" y="214" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15">isEnd ("dog")</text>
+  <text x="118" y="214" text-anchor="end" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">"cat"</text>
+  <text x="322" y="214" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">"car"</text>
+  <text x="20" y="38" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Accent * = isEnd (word)</text>
+  <text x="20" y="60" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Prefix "ca" stored once</text>
+</svg>
+<figcaption>Trie after inserting "cat", "car", "do", and "dog": words share prefix nodes, and isEnd separates valid words from mere prefixes.</figcaption>
+</figure>
+
+Step through character-by-character Trie insertion and prefix lookup:
+
+<div class="viz-widget" data-viz="trie-insert"></div>
+
+### 5. Wildcard DFS Backtracking on a Trie (LC 211: Add and Search Words)
+
+When queries include wildcard `.` matching any single character (such as `".ad"`), a simple loop cannot branch. Run DFS from `(idx, node)`:
+- Base case `idx == word.size()`: return `node->isEnd`.
+- Exact character `c != '.'`: follow `node->child[c - 'a']` directly.
+- Wildcard `c == '.'`: iterate all 26 children; if `node->child[k]` is non-null and `dfs(idx + 1, node->child[k])` returns `true`, short-circuit `true`.
+
+Known characters prune non-matching branches immediately, while an all-dot query explores at most all existing trie nodes up to depth $L$.
+
+---
+
+## Templates (C++)
+
+### Copy List with Random Pointer: O(1) Space Weave (LC 138)
 
 ```cpp
-// Singly and Doubly Linked List Node Structs
-struct ListNode {
-    int val;
-    ListNode* next;
-    ListNode(int x) : val(x), next(nullptr) {}
+// Time: O(n) | Space: O(1) extra (excluding cloned nodes)
+Node* copyRandomList(Node* head) {
+    if (!head) return nullptr;
+    // Pass 1: weave each clone right after its original
+    for (Node* cur = head; cur; ) {
+        Node* copy = new Node(cur->val);
+        copy->next = cur->next;
+        cur->next = copy;
+        cur = copy->next;
+    }
+    // Pass 2: wire random pointers via adjacent clone node
+    for (Node* cur = head; cur; cur = cur->next->next) {
+        if (cur->random)
+            cur->next->random = cur->random->next;
+    }
+    // Pass 3: separate original and cloned lists
+    Node dummy(0);
+    Node* tail = &dummy;
+    for (Node* cur = head; cur; ) {
+        Node* copy = cur->next;
+        cur->next = copy->next;     // restore original link
+        tail->next = copy;          // append clone to copy list
+        tail = copy;
+        cur = cur->next;
+    }
+    return dummy.next;
+}
+```
+
+### LRU Cache: `std::list` + `unordered_map` (LC 146)
+
+```cpp
+// get / put: O(1) | Space: O(capacity)
+class LRUCache {
+    int cap;
+    list<pair<int, int>> dq; // {key, val}: front = MRU, back = LRU
+    unordered_map<int, list<pair<int, int>>::iterator> mp;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+
+    int get(int key) {
+        auto it = mp.find(key);
+        if (it == mp.end()) return -1;
+        dq.splice(dq.begin(), dq, it->second); // move to front in O(1)
+        return it->second->second;
+    }
+
+    void put(int key, int value) {
+        auto it = mp.find(key);
+        if (it != mp.end()) {                  // update existing key → NO eviction
+            it->second->second = value;
+            dq.splice(dq.begin(), dq, it->second);
+            return;
+        }
+        if ((int)dq.size() == cap) {           // erase from map BEFORE pop_back
+            mp.erase(dq.back().first);
+            dq.pop_back();
+        }
+        dq.emplace_front(key, value);
+        mp[key] = dq.begin();
+    }
 };
+```
 
-struct DoublyListNode {
-    int val;
-    DoublyListNode* prev;
-    DoublyListNode* next;
-    DoublyListNode(int x) : val(x), prev(nullptr), next(nullptr) {}
+### Insert Delete GetRandom O(1) (LC 380)
+
+```cpp
+// insert / remove / getRandom: O(1) average | Space: O(n)
+class RandomizedSet {
+    vector<int> arr;
+    unordered_map<int, int> mp; // val → index in arr
+public:
+    bool insert(int val) {
+        if (mp.count(val)) return false;
+        mp[val] = (int)arr.size();
+        arr.push_back(val);
+        return true;
+    }
+
+    bool remove(int val) {
+        auto it = mp.find(val);
+        if (it == mp.end()) return false;
+        int idx = it->second;
+        int last = arr.back();
+        arr[idx] = last;   // overwrite target with last element
+        mp[last] = idx;    // update moved element's index BEFORE erasing val
+        arr.pop_back();
+        mp.erase(it);      // safe even when val == last
+        return true;
+    }
+
+    int getRandom() {
+        return arr[rand() % arr.size()];
+    }
 };
 ```
 
-In a circular linked list, the tail node's `next` pointer loops back to the `head` node instead of terminating at `nullptr`.
+### Standard Trie + Wildcard Search (LC 208 & LC 211)
 
 ```cpp
-// Circular Linked List Loop Detector
-bool is_circular(ListNode* head) {
-    if (!head) return false;
-    ListNode* curr = head->next;
-    while (curr && curr != head) {
-        curr = curr->next;
-    }
-    return curr == head;
-}
-```
+// insert / search / startsWith: O(L) | Space: O(total chars * 26)
+class Trie {
+    struct Node {
+        Node* child[26] = {}; // MUST zero-initialize
+        bool isEnd = false;
+    };
+    Node* root = new Node();
 
-| Structure | Predecessor Access | Memory per Node | Cache Locality | Random Access ($O(1)$) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Array / Vector** | $O(1)$ by index | $0$ pointer overhead | Excellent (Contiguous) | Yes |
-| **Singly Linked List** | $O(N)$ traversal | 1 pointer ($8$ bytes) | Poor (Scattered) | No ($O(N)$ sequential) |
-| **Doubly Linked List** | $O(1)$ via `prev` | 2 pointers ($16$ bytes) | Poor (Scattered) | No ($O(N)$ sequential) |
-| **Circular List** | $O(N)$ wrap around | 1 pointer ($8$ bytes) | Poor (Scattered) | No ($O(N)$ sequential) |
-
-```text
-Singly Linked:  [ A ] ------> [ B ] ------> [ C ] ------> NULL
-Doubly Linked:  [ A ] <=====> [ B ] <=====> [ C ] <=====> NULL
-Circular List:  [ A ] ------> [ B ] ------> [ C ]
-                  ^                          |
-```
-
-> [!WARNING]
-> When deleting nodes manually, always save `ListNode* next_node = curr->next` before calling `delete curr`. Deleting `curr` first causes an illegal use-after-free error when reading `curr->next`.
-
-Let's now examine structural node insertions and deletions.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ insertion/deletion at known node pointer; $O(N)$ to access index $k$.
-- **Auxiliary Space:** $O(1)$ memory per operation.
-
----
-
-
-## Core Operations & Traversal Tricks
-
-
-### Structural Node Mutations — Insertions, Deletions, and Node Reference Pruning
-
-Inserting or deleting a node in a linked list requires updating pointer links in a specific order to avoid losing access to the rest of the chain.
-
-To insert a new node after `curr`, we first point `newNode->next` to `curr->next`, and only then update `curr->next` to point to `newNode`.
-
-```text
-Initial: [ curr ] ------------------------------> [ next_node ]
-Step 1 : [ newNode ] --------> [ next_node ]      (Set newNode->next)
-Step 2 : [ curr ] -----------> [ newNode ]        (Set curr->next)
-New Chain: [ curr ] -> [ newNode ] -> [ next_node ]
-```
-
-To delete an interior node, we reroute the predecessor node's `next` pointer to bypass the target node.
-
-$$\text{curr}\to\text{next} = \text{curr}\to\text{next}\to\text{next}$$
-
-Let's implement insertion and deletion routines with memory management.
-
-```cpp
-// Linked List Insertion and Deletion Subroutines
-void insert_after(ListNode* curr, int val) {
-    if (!curr) return;
-    ListNode* new_node = new ListNode(val);
-    new_node->next = curr->next;
-    curr->next = new_node;
-}
-
-void delete_after(ListNode* curr) {
-    if (!curr || !curr->next) return;
-    ListNode* to_delete = curr->next;
-    curr->next = to_delete->next;
-    delete to_delete;
-}
-
-// Delete Node Given ONLY Pointer to Target (Not Head)
-void delete_node_without_head(ListNode* node) {
-    // Copy data from next node and bypass it
-    ListNode* next_node = node->next;
-    node->val = next_node->val;
-    node->next = next_node->next;
-    delete next_node;
-}
-```
-
-| Operation | Pointer Manipulations | Memory Freed? | Edge Case Caution |
-| :--- | :--- | :--- | :--- |
-| **Insert Head** | `newNode->next = head; head = newNode;` | No (Allocates) | Update `head` pointer |
-| **Insert Interior** | `newNode->next = curr->next; curr->next = newNode;` | No (Allocates) | Order of pointer writes |
-| **Delete Interior** | `temp = curr->next; curr->next = temp->next; delete temp;` | Yes (`delete temp`) | Check `curr->next != nullptr` |
-| Delete Without Head | `node->val = next->val; node->next = next->next;` | Yes (`delete next`) | Cannot delete tail node! |
-
-```text
-Target: Node with value 'B'
-List  : [ A ] ----> [ B ] ----> [ C ] ----> [ D ]
-Step 1: Copy value 'C' into target node: [ B ] becomes [ C ]
-Step 2: Bypass real node 'C': [ C (old B) ] ----> [ D ]
-Step 3: Deallocate original node 'C' from heap memory
-```
-
-> [!CAUTION]
-> The `deleteNodeWithoutHead` trick copies the successor's data and bypasses it. This trick CANNOT delete the tail node of a singly linked list because there is no successor node to copy data from.
-
-Let's now examine sentinel dummy nodes and fast/slow pointer navigation.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ for direct pointer mutations; $O(N)$ if searching for target value first.
-- **Auxiliary Space:** $O(1)$ scalar pointers.
-
----
-
-
-### Traversal Patterns — Sentinel Nodes & Tortoise-Hare Navigation
-
-Managing special-case logic for mutating the `head` node often leads to cluttered code with repeated `if (head == nullptr)` checks.
-
-A Sentinel Dummy Node sits immediately before `head`, ensuring that every real list node—including the first element—always has a non-null predecessor.
-
-```text
-[ Dummy Node (0) ] ------> [ Head Node (10) ] ------> [ Node (20) ]
-        ^
-        |
-Operating on dummy->next unifies head insertions and deletions!
-Return dummy.next as the final valid head of the modified list.
-```
-
-Floyd's Tortoise and Hare algorithm uses two pointers moving at different speeds: `slow` advances 1 step while `fast` advances 2 steps.
-
-$$\text{Speed Ratio: } v_{\text{fast}} = 2 \cdot v_{\text{slow}} \implies \text{When } \text{fast reaches end}, \; \text{slow is at } \lfloor N/2 \rfloor$$
-
-Let's implement sorted list insertion with a dummy head alongside Floyd's midpoint and cycle detectors.
-
-```cpp
-// Dummy Sentinel Head and Tortoise-Hare Algorithms
-ListNode* insert_sorted(ListNode* head, int val) {
-    ListNode dummy(0); // Stack-allocated sentinel dummy
-    dummy.next = head;
-    ListNode* curr = &dummy;
-
-    while (curr->next && curr->next->val < val) {
-        curr = curr->next;
-    }
-    ListNode* new_node = new ListNode(val);
-    new_node->next = curr->next;
-    curr->next = new_node;
-    return dummy.next;
-}
-
-ListNode* find_middle_node(ListNode* head) {
-    ListNode* slow = head;
-    ListNode* fast = head;
-    while (fast && fast->next) {
-        slow = slow->next;       // 1 step
-        fast = fast->next->next; // 2 steps
-    }
-    return slow; // Points to middle node
-}
-
-bool has_cycle(ListNode* head) {
-    ListNode *slow = head, *fast = head;
-    while (fast && fast->next) {
-        slow = slow->next;
-        fast = fast->next->next;
-        if (slow == fast) return true; // Cycle detected
-    }
-    return false;
-}
-```
-
-| Step Count $t$ | `slow` Position | `fast` Position | Distance Closure in Cycle of Length $C$ |
-| :--- | :--- | :--- | :--- |
-| $0$ | Node $0$ | Node $0$ | Initial state |
-| $1$ | Node $1$ | Node $2$ | Distance gap $= 1$ |
-| $2$ | Node $2$ | Node $4$ | Distance gap $= 2$ |
-| $k$ | Node $k$ | Node $2k$ | $2k - k = k \equiv 0 \pmod C \implies \text{Collision!}$ |
-
-```text
-Head ---- F steps ----> [ Cycle Entry ] ---- a steps ----> [ Meeting ]
-                            ^                                   |
-                            +-------------- b steps <-----------+
-Distance Slow = F + a,  Distance Fast = F + a + k*C
-2*(F + a) = F + a + k*C  ===>  F = k*C - a = b
-Advancing one pointer from Head and one from Meeting meets at Entry!
-```
-
-> [!TIP]
-> Use a stack-allocated sentinel `ListNode dummy(0); dummy.next = head;` and return `dummy.next`. This avoids dynamic heap allocation while simplifying head modifications.
-
-Let's now examine pointer redirections, full list reversals, and $K$-group inversions.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear scan for midpoint and cycle detection.
-- **Auxiliary Space:** $O(1)$ memory using two pointers.
-
----
-
-
-## Classic List Algorithms & Sorting
-
-
-### In-Place Pointer Redirections — Reversals, K-Group Inversion, and Swaps
-
-Reversing a singly linked list in place requires three tracking pointers: `prev` (reversed prefix), `curr` (active node), and `next` (unreversed suffix).
-
-At each node, we save `curr->next`, point `curr->next` backward to `prev`, and advance both pointers forward.
-
-```text
-[ Prev ]       [ Curr ] ------> [ Next ]
-                 |
-Step 1: next = curr->next
-Step 2: curr->next = prev     (Reverse pointer backward)
-Step 3: prev = curr; curr = next (Advance forward)
-```
-
-The loop invariant guarantees that at any step, `prev` points to the head of the fully reversed prefix.
-
-$$\text{Invariant: } \text{ReversedPrefix} \leftarrow \text{prev}, \quad \text{curr} \to \text{UnreversedSuffix}$$
-
-Let's implement iterative list reversal alongside Reverse Nodes in $K$-Group.
-
-```cpp
-// 3-Pointer List Reversal and Reverse Nodes in K-Group
-ListNode* reverse_list(ListNode* head) {
-    ListNode* prev = nullptr;
-    ListNode* curr = head;
-
-    while (curr) {
-        ListNode* next_node = curr->next;
-        curr->next = prev;
-        prev = curr;
-        curr = next_node;
-    }
-    return prev; // New head of reversed list
-}
-
-ListNode* reverse_k_group(ListNode* head, int k) {
-    ListNode dummy(0);
-    dummy.next = head;
-    ListNode* group_prev = &dummy;
-
-    while (true) {
-        // 1. Check if at least k nodes remain
-        ListNode* kth = group_prev;
-        for (int i = 0; i < k && kth; ++i) kth = kth->next;
-        if (!kth) break;
-
-        ListNode* group_next = kth->next;
-        ListNode* prev = group_next;
-        ListNode* curr = group_prev->next;
-
-        // 2. Reverse k nodes in place
-        while (curr != group_next) {
-            ListNode* tmp = curr->next;
-            curr->next = prev;
-            prev = curr;
-            curr = tmp;
+    Node* findNode(const string& s) const {
+        Node* cur = root;
+        for (char c : s) {
+            int i = c - 'a';
+            if (!cur->child[i]) return nullptr;
+            cur = cur->child[i];
         }
-
-        // 3. Connect previous group tail to new group head
-        ListNode* next_group_prev = group_prev->next;
-        group_prev->next = kth;
-        group_prev = next_group_prev;
+        return cur;
     }
-    return dummy.next;
-}
+
+    bool dfsWild(const string& w, int idx, Node* node) const {
+        if (!node) return false;
+        if (idx == (int)w.size()) return node->isEnd;
+        if (w[idx] != '.') return dfsWild(w, idx + 1, node->child[w[idx] - 'a']);
+        for (Node* nxt : node->child)
+            if (nxt && dfsWild(w, idx + 1, nxt)) return true;
+        return false;
+    }
+public:
+    void insert(const string& word) {
+        Node* cur = root;
+        for (char c : word) {
+            int i = c - 'a';
+            if (!cur->child[i]) cur->child[i] = new Node();
+            cur = cur->child[i];
+        }
+        cur->isEnd = true;
+    }
+    bool search(const string& word) const {
+        Node* n = findNode(word);
+        return n && n->isEnd; // complete word, not just prefix
+    }
+    bool startsWith(const string& prefix) const {
+        return findNode(prefix) != nullptr;
+    }
+    bool searchWildcard(const string& word) const { // LC 211
+        return dfsWild(word, 0, root);
+    }
+};
 ```
-
-| Iteration ($K=2$) | Group Probed | Subsegment Reversed | Stitch Action |
-| :--- | :--- | :--- | :--- |
-| Group 1 | `[1, 2]` | `[2, 1]` | `dummy->next = 2; 1->next = 3` |
-| Group 2 | `[3, 4]` | `[4, 3]` | `1->next = 4; 3->next = 5` |
-| Remaining | `[5]` (Length $< K$) | Left as `[5]` | `3->next = 5` (Done) |
-
-```text
-Before: ... [ group_prev ] ---> [ 1 ] -> [ 2 ] ---> [ group_next ] ...
-Reversal of [1, 2] yields:       [ 2 ] -> [ 1 ]
-Reconnect:  group_prev->next = [ 2 ]
-            [ 1 ]->next      = group_next
-```
-
-> [!WARNING]
-> In $K$-Group Reversal, if the remaining tail has fewer than $K$ nodes, standard problem requirements leave them in their original order without reversing.
-
-Let's now examine merging sorted linked lists.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear time to traverse and redirect pointers.
-- **Auxiliary Space:** $O(1)$ memory using three scalar pointers.
 
 ---
 
+## Worked Walkthrough
 
-### Merging Sorted Linked Lists — Iterative vs Recursive Approaches
+Trace **LRUCache (`capacity = 2`)** step by step:
 
-Merging two sorted linked lists $L_1$ and $L_2$ into a single sorted list splices existing nodes together without creating new heap allocations.
-
-The iterative approach uses a dummy head node and a `tail` pointer, repeatedly attaching the node with the smaller value and advancing forward.
-
-```text
-L1:   [ 1 ] ----> [ 3 ] ----> [ 5 ]
-L2:   [ 2 ] ----> [ 4 ] ----> [ 6 ]
-Spliced Chain:
-[ Dummy ] -> [ 1 ] -> [ 2 ] -> [ 3 ] -> [ 4 ] -> [ 5 ] -> [ 6 ]
-```
-
-The merge loop performs at most $N + M$ comparisons, where $N$ and $M$ are the lengths of the lists.
-
-$$\text{Total Comparisons} \le N + M = O(N + M)$$
-
-Let's implement both the iterative and recursive merge algorithms.
-
-```cpp
-// Iterative vs Recursive List Merging: O(N + M) Time
-ListNode* merge_two_lists_iterative(ListNode* l1, ListNode* l2) {
-    ListNode dummy(0);
-    ListNode* tail = &dummy;
-
-    while (l1 && l2) {
-        if (l1->val <= l2->val) {
-            tail->next = l1;
-            l1 = l1->next;
-        } else {
-            tail->next = l2;
-            l2 = l2->next;
-        }
-        tail = tail->next;
-    }
-    // Attach remaining non-empty list
-    tail->next = l1 ? l1 : l2;
-    return dummy.next;
-}
-
-ListNode* merge_two_lists_recursive(ListNode* l1, ListNode* l2) {
-    if (!l1) return l2;
-    if (!l2) return l1;
-
-    if (l1->val <= l2->val) {
-        l1->next = merge_two_lists_recursive(l1->next, l2);
-        return l1;
-    } else {
-        l2->next = merge_two_lists_recursive(l1, l2->next);
-        return l2;
-    }
-}
-```
-
-| Step | $L_1$ Value | $L_2$ Value | Selected Node | `tail->next` Updated To |
-| :--- | :--- | :--- | :--- | :--- |
-| $1$ | $1$ | $2$ | $1$ (from $L_1$) | `tail->next = 1` |
-| $2$ | $3$ | $2$ | $2$ (from $L_2$) | `tail->next = 2` |
-| $3$ | $3$ | $4$ | $3$ (from $L_1$) | `tail->next = 3` |
-| $4$ | $5$ | $4$ | $4$ (from $L_2$) | `tail->next = 4` |
-
-```text
-Instead of copying node data into a new vector, we splice existing
-pointers directly in memory, achieving true O(1) auxiliary space!
-```
-
-> [!CAUTION]
-> The recursive merge allocates $O(N + M)$ stack frames. For large lists ($N > 100,000$), recursion triggers a stack overflow crash. Always prefer the iterative merge in production.
-
-Let's now examine list arithmetic and Merge Sort on linked lists.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N + M)$ linear time.
-- **Auxiliary Space:** $O(1)$ for iterative merge; $O(N + M)$ stack space for recursive merge.
+| Operation | Hash Map keys | Doubly Linked List (`MRU` $\rightarrow$ `LRU`) | Output | Why |
+|---|---|---|---|---|
+| `put(1, 1)` | `{1}` | `[(1,1)]` | nil | Insert at front (MRU) |
+| `put(2, 2)` | `{1, 2}` | `[(2,2), (1,1)]` | nil | `2` is now newest |
+| `get(1)` | `{1, 2}` | `[(1,1), (2,2)]` | `1` | Hit: `splice` key `1` to MRU |
+| `put(3, 3)` | `{1, 3}` | `[(3,3), (1,1)]` | nil | Full: evict back `(2,2)`, insert `3` |
+| `get(2)` | `{1, 3}` | `[(3,3), (1,1)]` | `-1` | Key `2` was evicted |
+| `put(1, 99)` | `{1, 3}` | `[(1,99), (3,3)]` | nil | Update existing: move `1` to MRU, **no eviction** |
 
 ---
 
+## Edge Cases & Pitfalls
 
-### Linked List Math & Merge Sort on Linked Lists
-
-Linked lists represent arbitrary-precision integers by storing digits sequentially across node chains.
-
-When adding two large integer node streams, we traverse both lists simultaneously, computing the column sum along with any running carry digit.
-
-```text
-List 1 (342 as reverse digits):  (2) -> (4) -> (3)
-List 2 (465 as reverse digits):  (5) -> (6) -> (4)
-Addition:
-Col 0: 2 + 5 + carry(0) = 7,  carry = 0 -> Node(7)
-Col 1: 4 + 6 + carry(0) = 10, carry = 1 -> Node(0)
-Col 2: 3 + 4 + carry(1) = 8,  carry = 0 -> Node(8)
-Result List (807 as reverse):    (7) -> (0) -> (8)
-```
-
-```text
-List:       (4) ----> (2) ----> (1) ----> (3) ----> NULL
-Pointers:  head      slow      mid       fast
-Sever:     slow->next = nullptr
-Left Half:  (4) ----> (2) ----> NULL
-Right Half: (1) ----> (3) ----> NULL  (Now recursively sort & merge!)
-```
-
-The column sum recurrence propagates the carry digit forward to higher-order places:
-
-$$\text{sum} = \text{val}_1 + \text{val}_2 + \text{carry}, \quad \text{digit} = \text{sum} \bmod 10, \quad \text{carry} = \lfloor \text{sum} / 10 \rfloor$$
-
-Let's implement big-integer node addition alongside full Merge Sort on linked lists.
-
-```cpp
-// Add Two Big-Integer Node Chains: O(max(N, M)) Time, O(max(N, M)) Space
-ListNode* add_digit_node_chains(ListNode* l1, ListNode* l2) {
-    ListNode dummy(0);
-    ListNode* curr = &dummy;
-    int carry = 0;
-
-    while (l1 != nullptr || l2 != nullptr || carry != 0) {
-        int sum = carry;
-        if (l1 != nullptr) {
-            sum += l1->val;
-            l1 = l1->next;
-        }
-        if (l2 != nullptr) {
-            sum += l2->val;
-            l2 = l2->next;
-        }
-
-        carry = sum / 10;
-        curr->next = new ListNode(sum % 10);
-        curr = curr->next;
-    }
-    return dummy.next;
-}
-
-// Split and Merge Sort Linked List in O(N log N) Time
-ListNode* merge_sorted_chains(ListNode* l1, ListNode* l2) {
-    ListNode dummy(0);
-    ListNode* tail = &dummy;
-
-    while (l1 && l2) {
-        if (l1->val <= l2->val) {
-            tail->next = l1;
-            l1 = l1->next;
-        } else {
-            tail->next = l2;
-            l2 = l2->next;
-        }
-        tail = tail->next;
-    }
-    tail->next = l1 ? l1 : l2;
-    return dummy.next;
-}
-
-ListNode* sort_linked_list(ListNode* head) {
-    if (!head || !head->next) return head;
-
-    // Fast and slow pointers to find midpoint
-    ListNode* slow = head;
-    ListNode* fast = head->next;
-    while (fast && fast->next) {
-        slow = slow->next;
-        fast = fast->next->next;
-    }
-
-    ListNode* mid = slow->next;
-    slow->next = nullptr; // Disconnect into two halves
-
-    ListNode* left = sort_linked_list(head);
-    ListNode* right = sort_linked_list(mid);
-    return merge_sorted_chains(left, right);
-}
-```
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N \log N)$ for Merge Sort; $\Theta(\max(N, M))$ for Big-Integer Chain Addition.
-- **Auxiliary Space:** $O(\log N)$ stack space for Merge Sort; $O(\max(N, M))$ output nodes for Big-Integer Chain Addition.
+| Pitfall / Variation | Why It Breaks | Clean Fix |
+|---|---|---|
+| Updating existing key in `LRUCache::put` without promoting (or evicting) | Leaves recency stale or wrongly evicts when capacity is full | Handle existing key first: overwrite value, `splice` to front, `return` |
+| Calling `dq.pop_back()` before `mp.erase(dq.back().first)` | Reads freed memory / wrong key | Read `dq.back().first` and erase from `mp` **before** `pop_back()` |
+| Failing on `val == arr.back()` in `RandomizedSet::remove` | Erasing `val` before updating `mp[last]` breaks single-element removal | Write `arr[idx] = last; mp[last] = idx;` **then** `mp.erase(val)` |
+| Returning `true` for a prefix in `Trie::search` | `"app"` falsely matches when only `"apple"` was inserted | `startsWith` checks `n != nullptr`; `search` checks `n && n->isEnd` |
+| Uninitialized `Node* child[26]` in C++ | Garbage pointers cause immediate segfaults | Always write `Node* child[26] = {};` |
+| `cur->random == nullptr` in LC 138 weave | Dereferencing `cur->random->next` crashes | Guard with `if (cur->random)` in Pass 2 |
+| Variation: **LFU Cache** (Least Frequently Used) | Needs frequency buckets alongside recency | Map `freq` $\rightarrow$ DLL + track `minFreq` |
 
 ---
 
+## Key Takeaways
 
-## Cheat Sheet & Quick Reference
+1. **Compose complementary containers:** pair two structures with direct handles (`HashMap + DLL`, `HashMap + vector`) whenever one structure alone cannot hit $O(1)$ for every operation.
+2. **Eliminate edge cases structurally:** dummy head/tail sentinels simplify DLL links, and interleaving replaces an entire hash map in LC 138.
+3. **Respect cleanup ordering:** in `LRU`, erase from the map *before* `pop_back()`; in `RandomizedSet`, update `mp[last]` *before* erasing `val`.
+4. **Tries trade node memory for $O(L)$ prefix speed:** shared prefixes keep query time independent of dictionary size $N$.
 
-| Technique | Goal | Core Invariant / Mechanism | Complexity |
-| :--- | :--- | :--- | :--- |
-| **Sentinel Dummy Head** | Simplify edge cases | `ListNode dummy(0); dummy.next = head;` | $O(1)$ / $O(1)$ Space |
-| **Delete Without Head** | $O(1)$ node removal | Copy data from next node and bypass it | $O(1)$ / $O(1)$ Space |
-| **Floyd's Tortoise & Hare**| Midpoint / Cycle check | `slow` (1 step), `fast` (2 steps) | $\Theta(N)$ / $O(1)$ Space |
-| **Cycle Entry Point** | Find loop start | Reset 1 pointer to head after collision | $\Theta(N)$ / $O(1)$ Space |
-| **3-Pointer Reversal** | In-place list invert | `next = curr->next; curr->next = prev;` | $\Theta(N)$ / $O(1)$ Space |
-| **Reverse in K-Group** | Subsegment inversion | Reverse chunks of $K$; stitch boundary links | $\Theta(N)$ / $O(1)$ Space |
-| **Merge Two Lists** | Interleave sorted nodes | Dummy head + tail pointer splice | $\Theta(N+M)$ / $O(1)$ Space |
-| **Linked List Merge Sort**| In-place list sorting | Bisect with Tortoise-Hare; sever and merge | $\Theta(N \log N)$ / $O(\log N)$ |
+---
+
+## Problems in This Pattern
+
+- [138. Copy List with Random Pointer](../solutions/lc-0138.md)
+- [146. LRU Cache](../solutions/lc-0146.md)
+- [380. Insert Delete GetRandom O(1)](../solutions/lc-0380.md)
+- [208. Implement Trie (Prefix Tree)](../solutions/lc-0208.md)
+- [211. Design Add and Search Words Data Structure](../solutions/lc-0211.md)

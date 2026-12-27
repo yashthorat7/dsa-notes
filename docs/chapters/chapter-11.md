@@ -1,582 +1,446 @@
-# Chapter 11: Subarrays & Prefix Sums
+# Chapter 11: Stack
 
----
+> **Pattern 11 · 5 Problems · 2 Easy · 3 Medium**
 
+A **stack** restricts insertion and removal to one end (**Last-In, First-Out / LIFO**), while its linear siblings (**Queue**, **Circular Queue**, and **Deque**) handle **First-In, First-Out (FIFO)** and **double-ended** access in $O(1)$ time. That LIFO discipline matches function call stacks, bracket nesting, expression evaluation, and paused outer state.
 
-## Subarray Segment Math
+## Core Intuition
 
+Linear sequence adapters differ only in which ends support $O(1)$ operations:
 
-### Subarray vs Subsequence vs Subset Structural Invariants
-
-Let's step up to the whiteboard and clarify three terms that candidates mix up constantly during technical interviews: subarrays, subsequences, and subsets.
-
-A subarray is a contiguous slice, a subsequence preserves original relative order while dropping elements, and a subset is an arbitrary unordered collection.
-
-```text
-Contiguous Slice (Subarray)     : [ B, C ]      (Contiguous & Ordered)
-Sparse Order (Subsequence)      : [ A, C, D ]   (Sparse & Ordered)
-Unordered Selection (Subset)    : { D, A }      (Arbitrary & Set)
-```
-
-An array of size $N$ yields quadratically many subarrays, exponentially many subsequences, and an identical power set of subsets.
-
-$$N_{\text{subarrays}} = \frac{N(N+1)}{2} = \Theta(N^2), \quad N_{\text{subsequences}} = 2^N - 1 = \Theta(2^N), \quad N_{\text{subsets}} = 2^N = \Theta(2^N)$$
-
-Let's write generator routines contrasting polynomial contiguous slices against exponential bitmask selections.
-
-```cpp
-// Generate all contiguous subarrays: O(N^2) Time, O(1) Aux Space
-void print_all_subarrays(const vector<int>& arr) {
-    int n = arr.size();
-    for (int start = 0; start < n; ++start) {
-        for (int end = start; end < n; ++end) {
-            // arr[start..end] is a valid contiguous slice
-        }
-    }
-}
-
-// Generate all subsets via bitmask: O(N * 2^N) Time, O(1) Aux Space
-void print_all_subsets(const vector<int>& arr) {
-    int n = arr.size();
-    int total_masks = 1 << n;
-    for (int mask = 0; mask < total_masks; ++mask) {
-        for (int i = 0; i < n; ++i) {
-            if (mask & (1 << i)) {
-                // arr[i] included in current subset
-            }
-        }
-    }
-}
-```
-
-We can also generate subsequences recursively by branching on whether we include or skip each element.
-
-```cpp
-// Recursive subsequence generation preserving relative order
-void generate_subsequences(const vector<int>& arr, int idx, vector<int>& current) {
-    if (idx == arr.size()) {
-        // current holds a complete subsequence
-        return;
-    }
-    // Choice 1: Pick current element
-    current.push_back(arr[idx]);
-    generate_subsequences(arr, idx + 1, current);
-    current.pop_back();
-
-    // Choice 2: Skip current element
-    generate_subsequences(arr, idx + 1, current);
-}
-```
-
-| Structure Type | Contiguity Required? | Relative Order Preserved? | Total Count for Size $N$ | Enumeration Time |
-| :--- | :--- | :--- | :--- | :--- |
-| **Subarray** | Yes (Strictly adjacent) | Yes | $\frac{N(N+1)}{2}$ | $O(N^2)$ |
-| **Subsequence** | No (Gaps allowed) | Yes | $2^N - 1$ (non-empty) | $O(2^N)$ |
-| **Subset** | No (Arbitrary grouping) | No (Order irrelevant) | $2^N$ | $O(2^N)$ |
-
-```text
-End \ Start   0       1       2       3
-  0         [0,0]
-  1         [0,1]   [1,1]
-  2         [0,2]   [1,2]   [2,2]
-  3         [0,3]   [1,3]   [2,3]   [3,3]
-Total Cells = 1 + 2 + 3 + ... + N = N*(N+1)/2
-```
-
-> [!WARNING]
-> Algorithms requiring contiguity like Kadane's or Sliding Window fail completely if applied to non-contiguous subsequences.
-
-Let's now investigate Kadane's optimal strategy for finding the maximum contiguous subarray sum.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N^2)$ for generating all subarrays, $\Theta(2^N)$ for subsequences and subsets.
-- **Auxiliary Space:** $O(1)$ for iterative generation, $O(N)$ recursion depth for subsequences.
-
----
-
-
-### Kadane's Algorithm & Maximum Contiguous Accumulation
-
-Imagine you are tracking continuous sensor flux variations with mixed positive gains and negative drops, looking for the single most productive continuous interval.
-
-Kadane's algorithm makes an optimal greedy choice at each element: either append the current element to our running accumulator, or dump the past and start a fresh interval.
-
-```text
-If running_sum + A[i] > A[i]  ---> EXTEND existing interval
-If A[i] >= running_sum + A[i] ---> RESTART new interval at index i
-Core Rule: running_sum = max(A[i], running_sum + A[i])
-```
-
-The dynamic programming recurrence establishes the maximum contiguous sum ending precisely at index $i$:
-
-$$dp[i] = \max(A[i], \; dp[i - 1] + A[i])$$
-
-Because $dp[i]$ depends solely on $dp[i-1]$, space drops from $O(N)$ down to $O(1)$ using a scalar accumulator.
-
-```text
-Array:        [ -5,   -2,   -8,   -1,   -4 ]
-current_max:  [ -5 ] [-2]   [-8]  [-1]  [-4]  (Restart at every step)
-max_so_far:   [ -5 ] [-2]   [-2]  [-1]  [-1]  (Correct answer: -1)
-Rule: Initializing to 0 fails on all-negative inputs; use arr[0]!
-```
-
-```cpp
-// Maximum Net Energy Gain Window with Boundary Indices: O(N) Time, O(1) Space
-int max_net_energy_gain(const vector<int>& energy_deltas, int& best_l, int& best_r) {
-    int n = energy_deltas.size();
-    int max_so_far = energy_deltas[0];
-    int current_max = energy_deltas[0];
-
-    int temp_l = 0;
-    best_l = 0;
-    best_r = 0;
-
-    for (int i = 1; i < n; ++i) {
-        if (energy_deltas[i] > current_max + energy_deltas[i]) {
-            current_max = energy_deltas[i]; // Start new window
-            temp_l = i;
-        } else {
-            current_max += energy_deltas[i]; // Extend existing window
-        }
-
-        if (current_max > max_so_far) {
-            max_so_far = current_max;
-            best_l = temp_l;
-            best_r = i;
-        }
-    }
-    return max_so_far;
-}
-```
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ single pass through the array.
-- **Auxiliary Space:** $O(1)$ scalar variables for tracking sums and indices.
-
----
-
-
-## Prefix Sum Operations
-
-
-### 1D Prefix Sums & O(1) Range Sum Queries
-
-When our application handles thousands of range sum requests over static array intervals, querying each range naively in $O(N)$ time causes unacceptable latency.
-
-By building a prefix sum array in a single $O(N)$ pass, we precalculate cumulative totals and answer any subsequent range sum in deterministic $O(1)$ time.
-
-```text
-Original:  [ A0,   A1,   A2,   A3,   A4,   A5 ]
-Query range:              [<--- L to R --->]
-Prefix[R]: [===============================]
-Prefix[L-1]:[===========]
-Result:    Prefix[R] - Prefix[L-1] = [ A2 + A3 + A4 + A5 ]
-```
-
-The mathematical identity defines prefix values and isolates any interval sum in constant time.
-
-$$P[i] = \sum_{k=0}^i A[k], \quad \text{Sum}(L, R) = P[R] - P[L-1] \quad (\text{with } P[-1] = 0)$$
-
-Contrasting an un-indexed $O(N)$ query loop against prefix sums demonstrates why prefix table precomputation is essential for repeated queries.
-
-```cpp
-// Naive Range Sum Query: O(N) Time per Query
-long long query_naive(const vector<int>& arr, int L, int R) {
-    long long total = 0;
-    for (int i = L; i <= R; ++i) {
-        total += arr[i];
-    }
-    return total;
-}
-```
-
-Let's build a production-ready `NumArray` class using 1-based indexing to eliminate boundary checks.
-
-```cpp
-// 1-Based Prefix Sum Structure: O(N) Build, O(1) Query
-class NumArray {
-    vector<long long> prefix;
-public:
-    NumArray(const vector<int>& nums) {
-        int n = nums.size();
-        prefix.assign(n + 1, 0);
-        for (int i = 0; i < n; ++i) {
-            prefix[i + 1] = prefix[i] + nums[i];
-        }
-    }
-
-    long long sum_range(int left, int right) const {
-        // Query [left, right] mapped into 1-based prefix table
-        return prefix[right + 1] - prefix[left];
-    }
-};
-```
-
-| Index $i$ (0-based) | Array $A[i]$ | 1-Based Prefix Index | Prefix Value $P[i+1]$ | Evaluated Range Query |
-| :--- | :--- | :--- | :--- | :--- |
-| - | - | $0$ | $0$ | Baseline zero |
-| $0$ | $3$ | $1$ | $0 + 3 = 3$ | $\text{Query}(0,0) = 3 - 0 = 3$ |
-| $1$ | $2$ | $2$ | $3 + 2 = 5$ | $\text{Query}(0,1) = 5 - 0 = 5$ |
-| $2$ | $-1$ | $3$ | $5 - 1 = 4$ | $\text{Query}(1,2) = 4 - 3 = 1$ |
-| $3$ | $6$ | $4$ | $4 + 6 = 10$ | $\text{Query}(1,3) = 10 - 3 = 7$ |
-| $4$ | $4$ | $5$ | $10 + 4 = 14$ | $\text{Query}(2,4) = 14 - 5 = 9$ |
-
-```text
-Height
-14 |                                       +----+ (P[5] = 14)
-10 |                             +----+----+
- 4 |                   +----+----+
- 5 |         +----+----+
- 3 |----+----+
- 0 +----+----+----+----+----+----+----+----+----+---> Prefix Index
-      0    1    2    3    4    5
-Range [2, 4] = Height(5) - Height(2) = 14 - 5 = 9
-```
-
-> [!CAUTION]
-> Cumulative prefix sums readily exceed the 32-bit signed integer limit ($2 \times 10^9$) on large arrays. Always use `long long` for prefix tables.
-
-Let's now apply modular arithmetic to prefix sums to find subarrays divisible by $K$.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ preprocessing time; $O(1)$ worst-case time per range sum query.
-- **Auxiliary Space:** $O(N)$ auxiliary space to store the prefix array.
-
----
-
-
-### Modular Prefix Sums & Subarrays Divisible by K
-
-Suppose you need to count all contiguous subarrays whose element sum is perfectly divisible by an integer $K$.
-
-Two prefix indices $i < j$ share identical remainder values modulo $K$ if and only if the intervening subarray sum $A[i+1 \dots j]$ is a multiple of $K$.
-
-```text
-Prefix Sum P[j] = q2 * K + r
-Prefix Sum P[i] = q1 * K + r
-Subarray Sum = P[j] - P[i] = (q2 - q1) * K + (r - r) = Q * K
-Remainder matches -> Subarray between them is perfectly divisible!
-```
-
-The modular congruence formula validates this prefix property.
-
-$$\sum_{m=i+1}^j A[m] \equiv 0 \pmod K \iff P[j] \equiv P[i] \pmod K$$
-
-Let's look at the naive quadratic check first.
-
-```cpp
-// Naive Subarrays Divisible by K: O(N^2) Time, O(1) Space
-int count_divisible_naive(const vector<int>& nums, int k) {
-    int n = nums.size(), count = 0;
-    for (int i = 0; i < n; ++i) {
-        long long current_sum = 0;
-        for (int j = i; j < n; ++j) {
-            current_sum += nums[j];
-            if (current_sum % k == 0) count++;
-        }
-    }
-    return count;
-}
-```
-
-Now let's build the optimal $O(N)$ solver using a frequency map and normalized remainder math.
-
-```cpp
-// Subarrays Divisible by K: O(N) Time, O(K) Space
-int subarrays_div_by_k(const vector<int>& nums, int k) {
-    vector<int> remainder_count(k, 0);
-    remainder_count[0] = 1; // Base case: prefix sum 0 has remainder 0
-
-    long long running_sum = 0;
-    int total_subarrays = 0;
-
-    for (int num : nums) {
-        running_sum += num;
-        // Normalize C++ negative modulo to valid range [0, k-1]
-        int rem = ((running_sum % k) + k) % k;
-
-        total_subarrays += remainder_count[rem];
-        remainder_count[rem]++;
-    }
-    return total_subarrays;
-}
-```
-
-| Step $i$ | Num $A[i]$ | Running Sum $P[i]$ | Remainder $R = (P \bmod 5 + 5) \bmod 5$ | Pairs Added | Total Subarrays |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Init | - | $0$ | $0$ | - | $0$ |
-| $0$ | $4$ | $4$ | $4$ | $0$ | $0$ |
-| $1$ | $5$ | $9$ | $4$ | $+1$ (matches step 0) | $1$ |
-| $2$ | $0$ | $9$ | $4$ | $+2$ (matches init & 1) | $3$ |
-| $3$ | $-2$ | $7$ | $2$ | $0$ | $3$ |
-| $4$ | $-3$ | $4$ | $4$ | $+3$ (matches 0, 1, 2) | $6$ |
-| $5$ | $1$ | $5$ | $0$ | $+1$ (matches init) | **7** |
-
-```text
-Bucket Rem 0: [ Init, Step 5 ]       ---> Pairs: C(2, 2) = 1
-Bucket Rem 2: [ Step 3 ]             ---> Pairs: C(1, 2) = 0
-Bucket Rem 4: [ Step 0, 1, 2, 4 ]    ---> Pairs: C(4, 2) = 6
-Total Divisible Subarrays = 1 + 0 + 6 = 7
-```
-
-> [!WARNING]
-> In C++, the `%` operator preserves the sign of negative dividends (e.g. `-7 % 5 = -2`). Always use `((val % k) + k) % k` to prevent negative array indexing.
-
-Let's now expand prefix sum techniques into two-dimensional matrices.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear pass over the input array.
-- **Auxiliary Space:** $O(K)$ array or hash table to store remainder frequencies.
-
----
-
-
-### 2D Prefix Sums & Matrix Region Sums (Inclusion-Exclusion Principle)
-
-Imagine querying the total pixel brightness across thousands of arbitrary rectangular screen regions in a high-performance graphics engine.
-
-By computing a 2D prefix table using the Principle of Inclusion-Exclusion, any arbitrary rectangular subgrid sum can be evaluated in exactly 4 memory lookups.
-
-```text
-(0,0)--------------+-------------------+
-  |  Top-Left (D)  |      Top (B)      |
-  |  [r1-1, c1-1]  |    [r1-1, c2]     |
-  +----------------+-------------------+
-  |  Left (C)      | TARGET REGION (A) |
-  |  [r2, c1-1]    |    [r2, c2]       |
-  +----------------+-------------------+
-Area(A) = Pref[r2][c2] - Pref[r1-1][c2] - Pref[r2][c1-1] + Pref[r1-1][c1-1]
-```
-
-The 2D prefix precomputation and region query formulas apply inclusion-exclusion symmetrically.
-
-$$P[r][c] = A[r][c] + P[r-1][c] + P[r][c-1] - P[r-1][c-1]$$
-
-$$\text{RegionSum}(r_1, c_1, r_2, c_2) = P[r_2][c_2] - P[r_1-1][c_2] - P[r_2][c_1-1] + P[r_1-1][c_1-1]$$
-
-Let's implement the complete `NumMatrix` class with safe 1-based indexing.
-
-```cpp
-// 2D Prefix Sum Matrix: O(R * C) Precomputation, O(1) Query
-class NumMatrix {
-    vector<vector<long long>> pref;
-public:
-    NumMatrix(const vector<vector<int>>& matrix) {
-        if (matrix.empty() || matrix[0].empty()) return;
-        int R = matrix.size(), C = matrix[0].size();
-        pref.assign(R + 1, vector<long long>(C + 1, 0));
-
-        for (int r = 0; r < R; ++r) {
-            for (int c = 0; c < C; ++c) {
-                pref[r + 1][c + 1] = matrix[r][c] 
-                                   + pref[r][c + 1] 
-                                   + pref[r + 1][c] 
-                                   - pref[r][c];
-            }
-        }
-    }
-
-    long long sum_region(int r1, int c1, int r2, int c2) const {
-        return pref[r2 + 1][c2 + 1] 
-             - pref[r1][c2 + 1] 
-             - pref[r2 + 1][c1] 
-             + pref[r1][c1];
-    }
-};
-```
-
-| Region $(r_1, c_1) \to (r_2, c_2)$ | Positive Terms | Subtracted Terms | Re-added Corner | Final Region Sum |
-| :--- | :--- | :--- | :--- | :--- |
-| $(0, 0) \to (1, 1)$ | $P[2][2] = 18$ | $P[0][2]=0, P[2][0]=0$ | $P[0][0] = 0$ | $18$ |
-| $(1, 1) \to (2, 2)$ | $P[3][3] = 45$ | $P[1][3]=12, P[3][1]=15$ | $P[1][1] = 4$ | $45 - 12 - 15 + 4 = 22$ |
-| $(0, 1) \to (2, 2)$ | $P[3][3] = 45$ | $P[0][3]=0, P[3][1]=15$ | $P[0][1] = 0$ | $45 - 15 = 30$ |
-
-```text
-Step 1: Take full bottom-right bounding box: +Pref[r2][c2]
-Step 2: Subtract entire top slab:            -Pref[r1-1][c2]
-Step 3: Subtract entire left slab:           -Pref[r2][c1-1]
-Step 4: Add back corner subtracted twice:    +Pref[r1-1][c1-1]
-```
-
-> [!TIP]
-> Always size the 2D prefix table as $(R+1) \times (C+1)$ with zero-initialized borders to completely avoid branching checks on grid boundaries.
-
-Let's now invert prefix summation into difference arrays to handle batch range updates in $O(1)$ time.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(R \cdot C)$ constructor precomputation; $O(1)$ per rectangular subgrid query.
-- **Auxiliary Space:** $O(R \cdot C)$ auxiliary memory to store the 2D prefix table.
-
----
-
-
-## Difference Array Techniques
-
-
-### Difference Arrays & Static Range Updates
-
-Suppose you need to execute thousands of interval updates of the form "add value $V$ to all elements from index $L$ to $R$" on an array of size $N$.
-
-Instead of updating all elements naively in $O(N)$ time per query, a difference array applies two boundary adjustments in $O(1)$ time and reconstructs the array in a single final pass.
-
-```text
-Operation: Add +V across index range [ L ... R ]
-Diff Array:  D[L] += V                (Step UP creates plateau)
-             D[R+1] -= V              (Step DOWN ends plateau)
-Prefix Sum:  ... 0, 0, V, V, V, V, 0, 0 ...
-                       ^           ^
-                       L          R+1
-```
-
-The differential invariant confirms that prefix integrating the difference array reproduces the updated values.
-
-$$D[i] = A[i] - A[i-1] \implies \text{PrefixSum}(D)[k] = A[k]$$
-
-$$D[L] \mathrel{+}= V, \quad D[R+1] \mathrel{-}= V \implies \Delta(\text{PrefixSum})[k] = V \quad \forall k \in [L, R]$$
-
-Let's build a clean `DifferenceArray` class.
-
-```cpp
-// 1D Difference Array: O(1) Range Update, O(N) Reconstruction
-class DifferenceArray {
-    int n;
-    vector<long long> diff;
-public:
-    DifferenceArray(const vector<int>& initial) {
-        n = initial.size();
-        diff.assign(n + 1, 0);
-        diff[0] = initial[0];
-        for (int i = 1; i < n; ++i) {
-            diff[i] = initial[i] - initial[i - 1];
-        }
-    }
-
-    void add_range(int L, int R, long long val) {
-        diff[L] += val;
-        if (R + 1 < n) diff[R + 1] -= val;
-    }
-
-    vector<long long> reconstruct() {
-        vector<long long> result(n);
-        result[0] = diff[0];
-        for (int i = 1; i < n; ++i) {
-            result[i] = result[i - 1] + diff[i];
-        }
-        return result;
-    }
-};
-```
-
-| Index $i$ | Initial Array $A[i]$ | Query 1: $+5$ on $[1,3]$ | Query 2: $+2$ on $[2,4]$ | Final Reconstructed Value |
-| :--- | :--- | :--- | :--- | :--- |
-| $0$ | $10$ | No change | No change | $10$ |
-| $1$ | $10$ | $+5$ applied | No change | $10 + 5 = 15$ |
-| $2$ | $10$ | $+5$ maintained | $+2$ applied | $10 + 5 + 2 = 17$ |
-| $3$ | $10$ | $+5$ maintained | $+2$ maintained | $10 + 5 + 2 = 17$ |
-| $4$ | $10$ | $-5$ canceled | $+2$ maintained | $10 + 2 = 12$ |
-
-```text
-Diff Array D:   [ +10,   +5,   +2,    0,   -5,   -2 ]
-                  |       |     |     |     |     |
-Prefix Sum  :     10  -> 15 -> 17 -> 17 -> 12 -> 10
-Final Array :   [ 10,    15,   17,   17,   12,   10 ]
-```
-
-> [!WARNING]
-> Always verify that $R + 1 < N$ before decrementing `diff[R+1]`. Writing to index $N$ when $R = N-1$ requires sizing the buffer to at least $N+1$.
-
-Let's now generalize the difference technique to two-dimensional grids.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ per range update; $O(N)$ for full array reconstruction.
-- **Auxiliary Space:** $O(N)$ memory to maintain the difference array buffer.
-
----
-
-
-### 2D Difference Arrays & Grid Range Updates
-
-When applying batch modifications to 2D matrices—such as incrementing rectangular subgrids—applying updates naively takes $O(R \cdot C)$ per operation.
-
-A 2D difference array applies 4 corner delta adjustments in $O(1)$ time, allowing all updates to be accumulated and restored in a single $O(R \cdot C)$ prefix sweep.
-
-```text
-(r1, c1) : +V  (Start row & col)     (r1, c2+1)   : -V  (End col)
-(r2+1, c1): -V (End row)             (r2+1, c2+1) : +V  (Corner fix)
-```
-
-The 4-corner formula ensures that standard 2D prefix integration produces a uniform $+V$ plateau across the bounding box $[r_1 \dots r_2] \times [c_1 \dots c_2]$.
-
-$$D[r_1][c_1] \mathrel{+}= V, \quad D[r_1][c_2+1] \mathrel{-}= V, \quad D[r_2+1][c_1] \mathrel{-}= V, \quad D[r_2+1][c_2+1] \mathrel{+}= V$$
-
-Let's implement the `DifferenceMatrix2D` class.
-
-```cpp
-// 2D Difference Matrix: O(1) Region Update, O(R * C) Reconstruction
-class DifferenceMatrix2D {
-    int R, C;
-    vector<vector<long long>> diff;
-public:
-    DifferenceMatrix2D(int rows, int cols) : R(rows), C(cols) {
-        diff.assign(R + 2, vector<long long>(C + 2, 0));
-    }
-
-    void update_region(int r1, int c1, int r2, int c2, long long val) {
-        diff[r1 + 1][c1 + 1] += val;
-        diff[r1 + 1][c2 + 2] -= val;
-        diff[r2 + 2][c1 + 1] -= val;
-        diff[r2 + 2][c2 + 2] += val;
-    }
-
-    vector<vector<long long>> reconstruct() {
-        vector<vector<long long>> grid(R, vector<long long>(C, 0));
-        for (int r = 1; r <= R; ++r) {
-            for (int c = 1; c <= C; ++c) {
-                diff[r][c] += diff[r - 1][c] + diff[r][c - 1] - diff[r - 1][c - 1];
-                grid[r - 1][c - 1] = diff[r][c];
-            }
-        }
-        return grid;
-    }
-};
-```
-
-| Operation | Top-Left $(r_1, c_1)$ | Top-Right $(r_1, c_2+1)$ | Bottom-Left $(r_2+1, c_1)$ | Bottom-Right $(r_2+1, c_2+1)$ |
-| :--- | :--- | :--- | :--- | :--- |
-| Add $+3$ on $[0,0] \to [1,1]$ | $+3$ at $(0,0)$ | $-3$ at $(0,2)$ | $-3$ at $(2,0)$ | $+3$ at $(2,2)$ |
-| Add $+2$ on $[1,1] \to [2,2]$ | $+2$ at $(1,1)$ | $-2$ at $(1,3)$ | $-2$ at $(3,1)$ | $+2$ at $(3,3)$ |
-
-```text
-Sweeping 2D Prefix over Delta Matrix restores exact values:
-Row by row, column by column integration spreads +V across rectangle
-Negative boundary markers cancel the wave at column c2+1 and row r2+1
-```
-
-> [!TIP]
-> Size the difference array buffer to $(R+2) \times (C+2)$ to safely handle 1-based offset writes at $r_2+2$ and $c_2+2$ without conditional bounds checks.
-
-This completes the Subarrays and Prefix Sums chapter, mastering contiguous slice math, Kadane's algorithm, 1D/2D range sum lookups, modular prefix remainder pairing, and 1D/2D difference updates.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ per rectangular subgrid update; $O(R \cdot C)$ for single-pass matrix reconstruction.
-- **Auxiliary Space:** $O(R \cdot C)$ auxiliary buffer for the 2D difference matrix.
-
----
-
-
-## Cheat Sheet & Quick Reference
-
-| Technique | Primary Purpose | Core Formula / Invariant | Complexity (Query / Update) |
+| Structure | Rule | Core $O(1)$ Operations | Backing Storage |
 | :--- | :--- | :--- | :--- |
-| **Kadane's Algorithm** | Maximum Contiguous Sum | `current_max = max(A[i], current_max + A[i])` | $\Theta(N)$ / $O(1)$ |
-| **1D Prefix Sums** | Static Range Sum Queries | `Sum(L, R) = Pref[R+1] - Pref[L]` | $O(1)$ / $O(N)$ Build |
-| **Modular Prefix Sums** | Subarrays Divisible by $K$ | `(Pref[j] % K == Pref[i] % K) => Divisible` | $\Theta(N)$ / $O(K)$ Space |
-| **2D Prefix Sums** | Static Matrix Region Sums | `P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]` | $O(1)$ / $O(R \cdot C)$ Build |
-| **1D Difference Array** | Batch Static Range Updates | `D[L] += V; D[R+1] -= V; PrefixSum(D)` | $O(1)$ Update / $O(N)$ Reconstruct |
-| **2D Difference Array** | Batch Grid Region Updates | 4-Corner: `+V, -V, -V, +V; 2D-Prefix(D)` | $O(1)$ Update / $O(R \cdot C)$ Reconstruct |
+| **Stack** | LIFO (one end) | `push`, `pop`, `top` | Contiguous `vector` / `deque` |
+| **Queue** | FIFO (back in, front out) | `push`, `pop`, `front` | Linked list / segmented `deque` |
+| **Circular Queue** | Fixed-capacity FIFO ring | `enQueue`, `deQueue`, `Front`, `Rear` | Fixed array + `(idx + 1) % cap` |
+| **Deque** | Double-ended | `push_front`, `push_back`, `pop_front`, `pop_back` | Ring buffer / `std::deque` |
+
+Whenever a problem asks you to **"resolve the most recent unfinished item first, then resume the outer context,"** a stack processes every character once in $O(n)$ instead of repeatedly rescanning nested layers in $O(n^2)$.
+
+---
+
+## When to Use This Pattern
+
+| Problem Cue | Approach | When NOT to Use |
+| :--- | :--- | :--- |
+| Matching pairs like `()`, `{}`, `[]`, or tags | Push expected closers; verify match with `st.top()` | Single bracket type (`balance` integer uses $O(1)$ space) |
+| Arbitrary nesting (`k[str]`, nested paths) | Save `(prevStr, count)` on `[`, restore on `]` | Flat delimiters with no nesting (`split` suffices) |
+| Postfix expression evaluation (RPN) | Push operands; on operator pop `b` then `a`, push `a op b` | Standard infix with precedence (needs two stacks / shunting-yard) |
+| Running aggregate synced to push/pop (`Min Stack`) | Store `{val, minSoFar}` pairs so `pop` restores prior min | Arbitrary middle deletions ($\rightarrow$ `multiset` / heap) |
+| Fixed-capacity FIFO stream without reallocations | **Circular Queue (Ring Buffer)** `(head + 1) % cap` | Unbounded dynamic queue (`std::queue`) |
+| Building FIFO queue from LIFO stacks | Lazy transfer `in` $\rightarrow$ `out` only when `out` is empty | When `std::queue` is allowed directly |
+| "Next greater/smaller element" or sliding max | **Monotonic Stack** (Ch 12) / **Monotonic Deque** (Ch 20) | Unordered global extrema |
+
+---
+
+## Deep Concepts
+
+### 1. Stack, Queue, Circular Queue (Ring Buffer) & Deque Fundamentals
+
+- **Array-Backed Stack:** Pushing and popping at the back of a `std::vector` gives $O(1)$ amortized `push`, $O(1)$ `pop`, and $O(1)$ `top`.
+- **Why Naive Array Queues Fail:** Removing from index `0` of a plain array shifts $n - 1$ elements left ($O(n)$), and advancing a `head` pointer without wrapping wastes all slots before `head`.
+- **Circular Queue (Ring Buffer):** Allocate a fixed array `buf(cap)` and wrap indices modulo capacity: `tail = (tail + 1) % cap` on enqueue, `head = (head + 1) % cap` on dequeue. Tracking an explicit `count` (or `size`) cleanly separates **empty (`count == 0`)** from **full (`count == cap`)** without wasting a sentinel slot.
+- **Deque (Double-Ended Queue):** Supports $O(1)$ push and pop at **both** front and back (`push_front`, `push_back`, `pop_front`, `pop_back`), combining stack and queue behavior and powering **Sliding Window Maximum** (Chapter 20).
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 264" class="diagram-svg" role="img" aria-label="Comparison of Stack LIFO, Queue FIFO, Circular Queue ring buffer, and Deque double-ended access">
+  <defs>
+    <marker id="ch11-lin-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ch11-lin-sec" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="var(--text-secondary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="14" y="16" width="174" height="232" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="101" y="42" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Stack (LIFO)</text>
+  <text x="101" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">one open end</text>
+  <line x1="65" y1="202" x2="137" y2="202" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="65" y1="108" x2="65" y2="202" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="137" y1="108" x2="137" y2="202" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="73" y="168" width="56" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="101" y="188" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">1</text>
+  <rect x="73" y="136" width="56" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="101" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2</text>
+  <rect x="73" y="104" width="56" height="28" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="101" y="124" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">3</text>
+  <line x1="88" y1="74" x2="88" y2="98" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch11-lin-acc)"/>
+  <line x1="114" y1="100" x2="114" y2="76" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#ch11-lin-sec)"/>
+  <text x="101" y="228" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">push / pop top</text>
+  <rect x="206" y="16" width="174" height="232" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="293" y="42" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Queue (FIFO)</text>
+  <text x="293" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">in back, out front</text>
+  <rect x="226" y="128" width="42" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <rect x="272" y="128" width="42" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <rect x="318" y="128" width="42" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <text x="247" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">1</text>
+  <text x="293" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2</text>
+  <text x="339" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">3</text>
+  <text x="247" y="114" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--accent-color)">pop</text>
+  <text x="339" y="114" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">push</text>
+  <line x1="266" y1="184" x2="226" y2="184" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch11-lin-acc)"/>
+  <line x1="360" y1="184" x2="320" y2="184" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#ch11-lin-sec)"/>
+  <text x="293" y="228" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">front → back</text>
+  <rect x="398" y="16" width="174" height="232" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="485" y="42" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Circular Queue</text>
+  <text x="485" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">fixed ring buffer</text>
+  <rect x="462" y="78" width="46" height="32" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="485" y="100" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">H:0</text>
+  <rect x="514" y="122" width="46" height="32" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <text x="537" y="144" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">1</text>
+  <rect x="462" y="166" width="46" height="32" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <text x="485" y="188" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">T:2</text>
+  <rect x="410" y="122" width="46" height="32" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="433" y="144" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">3</text>
+  <path d="M 510 94 Q 536 96 537 118" fill="none" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-lin-acc)"/>
+  <path d="M 537 156 Q 536 178 512 182" fill="none" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-lin-acc)"/>
+  <path d="M 460 182 Q 436 178 433 158" fill="none" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch11-lin-sec)"/>
+  <path d="M 433 120 Q 436 96 458 94" fill="none" stroke="var(--text-secondary)" stroke-width="1.4" marker-end="url(#ch11-lin-sec)"/>
+  <text x="485" y="228" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">(i + 1) % cap</text>
+  <rect x="590" y="16" width="176" height="232" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="678" y="42" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Deque</text>
+  <text x="678" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">both ends open</text>
+  <rect x="611" y="128" width="42" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <rect x="657" y="128" width="42" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <rect x="703" y="128" width="42" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="632" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">1</text>
+  <text x="678" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2</text>
+  <text x="724" y="152" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">3</text>
+  <text x="632" y="106" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--accent-color)">front</text>
+  <text x="724" y="106" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--accent-color)">back</text>
+  <line x1="600" y1="184" x2="646" y2="184" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch11-lin-acc)"/>
+  <line x1="756" y1="184" x2="710" y2="184" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch11-lin-acc)"/>
+  <text x="678" y="228" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">O(1) both ends</text>
+</svg>
+<figcaption>All four linear adapters deliver O(1) operations by restricting access to the top, opposite ends, a modular ring, or both ends.</figcaption>
+</figure>
+
+### 2. LIFO Matching & Nesting Order (`Valid Parentheses`, `LC 20`)
+
+A bracket string is valid iff counts balance **and** nesting order matches (`([)]` balances counts but breaks nesting). Push the **expected closing bracket** (`')'` for `'('`, `'}'` for `'{'`, `']'` for `'['`). On any closing bracket, fail if `st.empty() || st.top() != c`; at the end, return `st.empty()`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 225" class="diagram-svg" role="img" aria-label="LIFO stack trace matching valid parentheses ({[]}) step by step">
+  <defs>
+    <marker id="ch11-stk-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text x="390" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Input: "({[]})": Most Recently Opened Closes First</text>
+  <text x="70" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">push '('</text>
+  <line x1="34" y1="178" x2="106" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="34" y1="74" x2="34" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="106" y1="74" x2="106" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="42" y="144" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="70" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">(</text>
+  <line x1="112" y1="60" x2="132" y2="60" stroke="var(--text-tertiary)" stroke-width="1.4" marker-end="url(#ch11-stk-arr)"/>
+  <text x="196" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">push '{'</text>
+  <line x1="160" y1="178" x2="232" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="160" y1="74" x2="160" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="232" y1="74" x2="232" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="168" y="144" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="196" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">(</text>
+  <rect x="168" y="110" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="196" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">{</text>
+  <line x1="238" y1="60" x2="258" y2="60" stroke="var(--text-tertiary)" stroke-width="1.4" marker-end="url(#ch11-stk-arr)"/>
+  <text x="322" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">push '['</text>
+  <line x1="286" y1="178" x2="358" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="286" y1="74" x2="286" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="358" y1="74" x2="358" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="294" y="144" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="322" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">(</text>
+  <rect x="294" y="110" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="322" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">{</text>
+  <rect x="294" y="76" width="56" height="28" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="322" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">[</text>
+  <text x="322" y="204" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">peak = 3</text>
+  <line x1="364" y1="60" x2="384" y2="60" stroke="var(--text-tertiary)" stroke-width="1.4" marker-end="url(#ch11-stk-arr)"/>
+  <text x="448" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">']' pop</text>
+  <line x1="412" y1="178" x2="484" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="412" y1="74" x2="412" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="484" y1="74" x2="484" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="420" y="144" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="448" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">(</text>
+  <rect x="420" y="110" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="448" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">{</text>
+  <rect x="420" y="76" width="56" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="448" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[</text>
+  <line x1="490" y1="60" x2="510" y2="60" stroke="var(--text-tertiary)" stroke-width="1.4" marker-end="url(#ch11-stk-arr)"/>
+  <text x="574" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">'}' pop</text>
+  <line x1="538" y1="178" x2="610" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="538" y1="74" x2="538" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="610" y1="74" x2="610" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="546" y="144" width="56" height="28" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="574" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">(</text>
+  <rect x="546" y="110" width="56" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="574" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">{</text>
+  <line x1="616" y1="60" x2="636" y2="60" stroke="var(--text-tertiary)" stroke-width="1.4" marker-end="url(#ch11-stk-arr)"/>
+  <text x="700" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">')' pop</text>
+  <line x1="664" y1="178" x2="736" y2="178" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="664" y1="74" x2="664" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="736" y1="74" x2="736" y2="178" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="672" y="144" width="56" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="700" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">(</text>
+  <text x="700" y="204" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">empty → valid</text>
+</svg>
+<figcaption>Each opening bracket pushes onto the stack; each closing bracket must match and pop the top. Ending empty confirms validity.</figcaption>
+</figure>
+
+### 3. Queue Using Two Stacks & Amortized O(1) (`LC 232`)
+
+Reversing twice turns LIFO into FIFO. Push new items onto `in`. Only when `out` is empty, pour all items from `in` into `out`. Because every element is pushed onto `in` once, moved to `out` at most once, and popped from `out` at most once, total work over $m$ operations is $\le 4m$, giving **amortized $O(1)$** per operation.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="740" viewBox="0 0 740 225" class="diagram-svg" role="img" aria-label="Pouring in stack [1,2,3] into out stack reverses order to [3,2,1] for FIFO dequeue">
+  <defs>
+    <marker id="ch11-q-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ch11-q-out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--text-primary)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text x="118" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">1. Enqueue 1, 2, 3</text>
+  <text x="118" y="46" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">in (top = 3)</text>
+  <line x1="60" y1="168" x2="176" y2="168" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="60" y1="60" x2="60" y2="168" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="176" y1="60" x2="176" y2="168" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="68" y="132" width="100" height="30" rx="4" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="118" y="153" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">1 (oldest)</text>
+  <rect x="68" y="96" width="100" height="30" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="118" y="117" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2</text>
+  <rect x="68" y="60" width="100" height="30" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="118" y="81" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">3 (top)</text>
+  <path d="M 192 78 C 254 34, 316 34, 378 78" fill="none" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch11-q-arr)"/>
+  <text x="285" y="34" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">pour only when out empty</text>
+  <text x="285" y="106" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">pop 3 → push 3</text>
+  <text x="285" y="128" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">pop 2 → push 2</text>
+  <text x="285" y="150" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">pop 1 → push 1</text>
+  <text x="452" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">2. Dequeue</text>
+  <text x="452" y="46" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">out (top = 1)</text>
+  <line x1="394" y1="168" x2="510" y2="168" stroke="var(--border-color-hover)" stroke-width="2"/>
+  <line x1="394" y1="60" x2="394" y2="168" stroke="var(--border-color)" stroke-width="1.2"/>
+  <line x1="510" y1="60" x2="510" y2="168" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="402" y="132" width="100" height="30" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="452" y="153" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">3</text>
+  <rect x="402" y="96" width="100" height="30" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="452" y="117" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2</text>
+  <rect x="402" y="60" width="100" height="30" rx="4" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="452" y="81" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">1 (top)</text>
+  <line x1="518" y1="75" x2="582" y2="75" stroke="var(--text-primary)" stroke-width="1.6" marker-end="url(#ch11-q-out)"/>
+  <text x="652" y="72" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">pop() → 1</text>
+  <text x="652" y="94" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">FIFO order</text>
+  <text x="370" y="206" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Each element moves in → out at most once (≤ 3n stack ops across n ops).</text>
+</svg>
+<figcaption>Lazy transfer (pour only when out is empty) preserves FIFO order and gives amortized O(1) time.</figcaption>
+</figure>
+
+### 4. Min Stack (`LC 155`), RPN (`LC 150`) & Decode String (`LC 394`)
+
+- **Min Stack:** Store `{val, minSoFar}` pairs on one stack (or a secondary `minSt` pushing when `val <= minSt.top()`). Popping automatically restores the previous minimum in $O(1)$.
+- **RPN Evaluation:** Pop the **right** operand `b` first, then the **left** operand `a`, and push `a op b` (crucial for `-` and `/`).
+- **Decode String:** On `'['`, push `{curStr, curNum}` onto the stack and reset both; on `']'`, pop `{prevStr, k}` and set `curStr = prevStr + repeat(curStr, k)`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 218" class="diagram-svg" role="img" aria-label="Decode String stack frames for 3[a2[c]] saving prevStr and count at brackets">
+  <defs>
+    <marker id="ch11-dec-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text x="390" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Tracing "3[a2[c]]": Save (prevStr, k) on '[', Stitch on ']'</text>
+  <rect x="14" y="44" width="166" height="92" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="97" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">see '3['</text>
+  <text x="97" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">push ("", 3)</text>
+  <text x="97" y="120" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">cur = ""</text>
+  <text x="97" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">st:[("",3)]</text>
+  <line x1="184" y1="90" x2="202" y2="90" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-dec-arr)"/>
+  <rect x="206" y="44" width="174" height="92" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="293" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">see 'a2['</text>
+  <text x="293" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">push ("a", 2)</text>
+  <text x="293" y="120" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">cur = ""</text>
+  <text x="293" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">+[("a",2)]</text>
+  <line x1="384" y1="90" x2="402" y2="90" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-dec-arr)"/>
+  <rect x="406" y="44" width="172" height="92" rx="6" fill="var(--accent-color)" fill-opacity="0.12" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="492" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">see 'c]'</text>
+  <text x="492" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">pop ("a", 2)</text>
+  <text x="492" y="120" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">"a" + 2*"c"</text>
+  <text x="492" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">cur = "acc"</text>
+  <line x1="582" y1="90" x2="600" y2="90" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-dec-arr)"/>
+  <rect x="604" y="44" width="162" height="92" rx="6" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="685" y="68" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">see ']'</text>
+  <text x="685" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">pop ("", 3)</text>
+  <text x="685" y="120" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">"" + 3*"acc"</text>
+  <text x="685" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">"accaccacc"</text>
+  <text x="390" y="202" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Each stack frame acts like a paused recursive call while the inner substring evaluates.</text>
+</svg>
+<figcaption>Explicitly stacking (prevStr, repeatCount) mirrors the call stack in one left-to-right pass.</figcaption>
+</figure>
+
+---
+
+## Templates (C++)
+
+### Circular Queue (Ring Buffer) & Deque Usage
+
+```cpp
+// Fixed-capacity Ring Buffer: all ops O(1) | Space: O(cap)
+class CircularQueue {
+    vector<int> buf;
+    int head = 0, tail = 0, count = 0, cap;
+public:
+    CircularQueue(int k) : buf(k), cap(k) {}
+    bool enQueue(int val) {
+        if (count == cap) return false;
+        buf[tail] = val;
+        tail = (tail + 1) % cap;
+        ++count;
+        return true;
+    }
+    bool deQueue() {
+        if (count == 0) return false;
+        head = (head + 1) % cap;
+        --count;
+        return true;
+    }
+    int front() const { return count == 0 ? -1 : buf[head]; }
+    int rear()  const { return count == 0 ? -1 : buf[(tail - 1 + cap) % cap]; }
+    bool isEmpty() const { return count == 0; }
+    bool isFull()  const { return count == cap; }
+};
+
+// STL Stack, Queue & Deque basics
+void linearAdaptersDemo() {
+    stack<int> st;   st.push(1); st.pop();
+    queue<int> q;    q.push(1);  q.pop();
+    deque<int> dq;   dq.push_front(1); dq.push_back(2);
+    dq.pop_front();  dq.pop_back();
+}
+```
+
+### Bracket Matching (`LC 20`) & Decode String (`LC 394`)
+
+```cpp
+// LC 20: Time: O(n) | Space: O(n)
+bool isValid(const string& s) {
+    stack<char> st;
+    for (char c : s) {
+        if (c == '(') st.push(')');
+        else if (c == '{') st.push('}');
+        else if (c == '[') st.push(']');
+        else {
+            if (st.empty() || st.top() != c) return false;
+            st.pop();
+        }
+    }
+    return st.empty();
+}
+
+// LC 394: Time: O(output length) | Space: O(output length)
+string decodeString(const string& s) {
+    stack<pair<string, int>> st;
+    string cur;
+    int num = 0;
+    for (char c : s) {
+        if (isdigit(static_cast<unsigned char>(c))) {
+            num = num * 10 + (c - '0');
+        } else if (c == '[') {
+            st.push({cur, num});
+            cur.clear();
+            num = 0;
+        } else if (c == ']') {
+            auto [prev, k] = st.top(); st.pop();
+            string expanded;
+            expanded.reserve(cur.size() * k);
+            while (k--) expanded += cur;
+            cur = prev + expanded;
+        } else {
+            cur += c;
+        }
+    }
+    return cur;
+}
+```
+
+### Queue Using Two Stacks (`LC 232`) & Min Stack (`LC 155`)
+
+```cpp
+// LC 232: push: O(1) | pop/peek: amortized O(1) | Space: O(n)
+class MyQueue {
+    stack<int> in, out;
+    void shift() {
+        if (!out.empty()) return;
+        while (!in.empty()) {
+            out.push(in.top());
+            in.pop();
+        }
+    }
+public:
+    void push(int x) { in.push(x); }
+    int pop()  { shift(); int v = out.top(); out.pop(); return v; }
+    int peek() { shift(); return out.top(); }
+    bool empty() { return in.empty() && out.empty(); }
+};
+
+// LC 155: all ops O(1) | Space: O(n)
+class MinStack {
+    stack<pair<int, int>> st;
+public:
+    void push(int val) {
+        int mn = st.empty() ? val : min(val, st.top().second);
+        st.push({val, mn});
+    }
+    void pop()   { st.pop(); }
+    int top()    { return st.top().first; }
+    int getMin() { return st.top().second; }
+};
+```
+
+---
+
+## Worked Walkthrough
+
+Trace RPN evaluation (`LC 150`) on `tokens = ["4", "13", "5", "/", "+"]`:
+
+| Step | Token | Action | Stack (bottom $\rightarrow$ top) |
+| :---: | :---: | :--- | :--- |
+| 1 | `"4"` | Number $\rightarrow$ push `4` | `[4]` |
+| 2 | `"13"` | Number $\rightarrow$ push `13` | `[4, 13]` |
+| 3 | `"5"` | Number $\rightarrow$ push `5` | `[4, 13, 5]` |
+| 4 | `"/"` | Pop `b = 5` (right), then `a = 13` (left); push `13 / 5 = 2` | `[4, 2]` |
+| 5 | `"+"` | Pop `b = 2` (right), then `a = 4` (left); push `4 + 2 = 6` | `[6]` |
+
+Result: `6`.
+
+---
+
+## Edge Cases & Pitfalls
+
+| Pitfall / Edge Case | Why It Breaks | Safe Fix |
+| :--- | :--- | :--- |
+| Calling `st.top()` / `st.pop()` on an empty stack | Undefined behavior / crash | Guard with `if (st.empty())` first |
+| Returning `true` after bracket loop without checking `st.empty()` | Unclosed openers like `"((("` pass | Return `st.empty()` |
+| Swapping RPN operands (`b - a` instead of `a - b`) | Non-commutative `-` and `/` get wrong sign/quotient | Pop `b` (right) **first**, then `a` (left) |
+| Assuming single-digit repeat counts in `Decode String` | Breaks on `"10[a]"` | Accumulate `num = num * 10 + (c - '0')` |
+| Pouring `in` $\rightarrow$ `out` when `out` is non-empty | Breaks FIFO order and degrades `pop()` to $O(n)$ | Add `if (!out.empty()) return;` in `shift()` |
+| Negative wrap in Circular Queue `rear()` | `(tail - 1) % cap` is `-1` when `tail == 0` | Use `(tail - 1 + cap) % cap` |
+| Pushing only `<` in separate `minSt` | Popping duplicate min erases it prematurely | Use `val <= minSt.top()` |
+
+---
+
+## Key Takeaways
+
+1. **Stack = paused outer context:** finish the newest inner item first, then resume the outer frame.
+2. **Circular Queue avoids shifting:** modular indexing `(idx + 1) % cap` + `count` gives true $O(1)$ ring-buffer FIFO.
+3. **Pop right before left:** in binary operator evaluation, the stack top is the right operand `b`.
+4. **Lazy transfer makes FIFO from LIFO:** pouring `in` $\rightarrow$ `out` only when `out` is empty yields amortized $O(1)$.
+
+---
+
+## Problems in This Pattern
+
+- [20. Valid Parentheses](../solutions/lc-0020.md)
+- [232. Implement Queue using Stacks](../solutions/lc-0232.md)
+- [155. Min Stack](../solutions/lc-0155.md)
+- [150. Evaluate Reverse Polish Notation](../solutions/lc-0150.md)
+- [394. Decode String](../solutions/lc-0394.md)

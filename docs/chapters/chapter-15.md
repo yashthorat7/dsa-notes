@@ -1,736 +1,285 @@
-# Chapter 15: String Matching Algorithms
+# Chapter 15: Heap
+
+> **Pattern 15 · 5 Problems · 1 Easy · 2 Medium · 2 Hard**
+
+When you only need the current **minimum or maximum** (or top $K$ items) rather than a fully sorted collection, a **Binary Heap** (`std::priority_queue`) gives $O(1)$ peek, $O(\log n)$ push/pop, and $O(n)$ bottom-up build inside a flat array.
+
+## Core Intuition
+
+A binary heap enforces two invariants:
+1. **Shape property:** A **complete binary tree**, filled left to right with height $\lfloor \log_2 n \rfloor$ and zero node pointers.
+2. **Order property:** Every parent is $\le$ its children (min-heap) or $\ge$ its children (max-heap).
 
 ---
 
-## Basic String Search
+## When to Use This Pattern
 
-### Naive String Matching & Distinct-Character Skip Optimization
-
-Let's stand at the whiteboard and slide a pattern $P$ of length $M$ across text $T$ of length $N$ to introduce exact substring matching.
-
-The brute-force naive approach aligns $P$ at every text position $i$, comparing characters until finding a match or a mismatch.
-
-```text
-Text T:    [ A, A, A, A, A, A, A, A, A, B ]    (Length N = 10)
-Shift 0:   [ A, A, A, A, B ]  -> Mismatch at index 4 (4 comparisons)
-Shift 1:      [ A, A, A, A, B ]  -> Mismatch at index 5 (4 comps)
-Total Comparisons in Worst-Case = (N - M + 1) * M = 6 * 5 = 30 ops!
-```
-
-When text and pattern contain repetitive prefixes, the naive scan degrades to quadratic time.
-
-$$\text{Worst-Case Complexity} = (N - M + 1) \cdot M = \Theta(N \cdot M)$$
-
-Let's inspect the naive search implementation alongside the distinct-character skip optimization.
-
-```cpp
-// Naive String Matching: O(N * M) Worst Case
-vector<int> search_naive(const string& text, const string& pattern) {
-    int n = text.size(), m = pattern.size();
-    vector<int> matches;
-
-    for (int i = 0; i <= n - m; ++i) {
-        int j = 0;
-        while (j < m && text[i + j] == pattern[j]) {
-            j++;
-        }
-        if (j == m) matches.push_back(i); // Full pattern matched
-    }
-    return matches;
-}
-
-// Distinct-Character Fast Skip Search: O(N) Time, O(1) Space
-vector<int> search_distinct_pattern(const string& text, const string& pattern) {
-    int n = text.size(), m = pattern.size();
-    vector<int> matches;
-    int i = 0;
-
-    while (i <= n - m) {
-        int j = 0;
-        while (j < m && text[i + j] == pattern[j]) j++;
-        if (j == m) {
-            matches.push_back(i);
-            i += m; // Jump forward by full pattern length
-        } else if (j == 0) {
-            i += 1;
-        } else {
-            i += j; // Skip all j matched characters (all distinct!)
-        }
-    }
-    return matches;
-}
-```
-
-| Shift Step | Text Window Examined | Pattern Alignment | Shift Distance (Naive vs Distinct) |
-| :--- | :--- | :--- | :--- |
-| Step 1 | `"ABCDEF"` | `"ABCDX"` | Mismatch at 4 $\to$ Naive: $+1$, Distinct: $+4$ |
-| Step 2 | `"EFGHIJ"` | `"ABCDX"` | Mismatch at 0 $\to$ Naive: $+1$, Distinct: $+1$ |
-
-```text
-Text:    [ A,  B,  C,  D,  E,  F,  G ]
-Pattern: [ A,  B,  C,  D,  X ]
-Match fails at 'E' vs 'X' (j = 4 characters matched).
-Because all chars in P are distinct, no earlier slice of P can match!
-We safely leap i forward by j = 4 positions in a single jump!
-```
-
-> [!WARNING]
-> The distinct-character skip trick is ONLY valid when all characters in $P$ are unique. Applying it to patterns with duplicate characters like `"AABA"` will skip valid matches.
-
-Let's now study algebraic fingerprints with Polynomial Rolling Hash and Rabin-Karp.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N \cdot M)$ worst-case naive; $O(N)$ for patterns with distinct characters.
-- **Auxiliary Space:** $O(1)$ scalar pointers.
+| Problem Cue | Heap Strategy | When NOT to Use |
+| :--- | :--- | :--- |
+| "Top $K$ largest" / "$K$-th largest" | **Min-heap** of fixed size $K$ ($O(n \log K)$) | $K = 1$ (linear scan is $O(n)$); $K \approx n$ (sort) |
+| "Top $K$ smallest" / "$K$ closest points" | **Max-heap** of fixed size $K$ ($O(n \log K)$) | All elements needed sorted |
+| Repeatedly pull max/min, transform, push back | Max/min-heap simulation (`Last Stone Weight`) | Values never change (sort once) |
+| Merge $K$ sorted lists / streams | **Min-heap frontier** of at most $K$ heads ($O(N \log K)$) | Only 2 lists (two-pointer merge is $O(N)$) |
+| Online running **median** of a stream | **Two heaps**: max-heap (`lo`) + min-heap (`hi`) | Static array (`nth_element` runs in $O(n)$ avg) |
 
 ---
 
-### Polynomial Rolling Hash & Rabin-Karp Search
+## Deep Concepts
 
-The Rabin-Karp algorithm converts substring matching into numerical equality checks by computing a polynomial hash fingerprint for pattern $P$ and comparing it against sliding text windows.
+### 1. Array Math, Sift-Up / Sift-Down & O(n) Heapify
 
-By using a rolling hash function, we remove the outgoing left character and add the incoming right character in deterministic $O(1)$ time.
+Because a complete binary tree has no gaps, 0-indexed array arithmetic replaces pointers: `parent(i) = (i - 1) / 2`, `left(i) = 2*i + 1`, `right(i) = 2*i + 2`. Bottom-up heapify calls sift-down from `n / 2 - 1` down to `0` in **$O(n)$** total time because half the nodes are leaves (0 work) and deeper levels decay geometrically.
 
-```text
-Window 0: H("abc") = ('a'*B^2 + 'b'*B^1 + 'c'*B^0) mod Q
-Slide ->: 1. Subtract outgoing 'a'*B^2
-          2. Multiply remainder by base B
-          3. Add incoming 'd'*B^0 mod Q
-Window 1: H("bcd") computed in O(1) arithmetic operations!
-```
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 232" class="diagram-svg" role="img" aria-label="Min-heap complete binary tree mapped to 0-indexed array [2,5,3,9,6,7] with parent/left/right formulas">
+  <line x1="176" y1="46" x2="104" y2="108" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="176" y1="46" x2="248" y2="108" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="104" y1="108" x2="60" y2="174" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="104" y1="108" x2="148" y2="174" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="248" y1="108" x2="210" y2="174" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <circle cx="176" cy="46" r="19" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="176" y="52" font-weight="600" fill="var(--text-primary)">2</text>
+    <text x="216" y="42" fill="var(--accent-color)">[0]</text>
+    <circle cx="104" cy="108" r="19" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+    <text x="104" y="114" fill="var(--text-primary)">5</text>
+    <text x="64" y="104" fill="var(--text-tertiary)">[1]</text>
+    <circle cx="248" cy="108" r="19" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+    <text x="248" y="114" fill="var(--text-primary)">3</text>
+    <text x="288" y="104" fill="var(--text-tertiary)">[2]</text>
+    <circle cx="60" cy="174" r="18" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="60" y="180" fill="var(--text-primary)">9</text>
+    <text x="60" y="212" fill="var(--text-tertiary)">[3]</text>
+    <circle cx="148" cy="174" r="18" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="148" y="180" fill="var(--text-primary)">6</text>
+    <text x="148" y="212" fill="var(--text-tertiary)">[4]</text>
+    <circle cx="210" cy="174" r="18" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="210" y="180" fill="var(--text-primary)">7</text>
+    <text x="210" y="212" fill="var(--text-tertiary)">[5]</text>
+  </g>
+  <text x="360" y="44" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">0-Indexed Array Storage</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <rect x="360" y="62" width="58" height="38" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+    <text x="389" y="87" font-weight="600" fill="var(--text-primary)">2</text>
+    <text x="389" y="120" fill="var(--accent-color)">0</text>
+    <rect x="424" y="62" width="58" height="38" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+    <text x="453" y="87" fill="var(--text-primary)">5</text>
+    <text x="453" y="120" fill="var(--text-tertiary)">1</text>
+    <rect x="488" y="62" width="58" height="38" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+    <text x="517" y="87" fill="var(--text-primary)">3</text>
+    <text x="517" y="120" fill="var(--text-tertiary)">2</text>
+    <rect x="552" y="62" width="58" height="38" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="581" y="87" fill="var(--text-primary)">9</text>
+    <text x="581" y="120" fill="var(--text-tertiary)">3</text>
+    <rect x="616" y="62" width="58" height="38" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="645" y="87" fill="var(--text-primary)">6</text>
+    <text x="645" y="120" fill="var(--text-tertiary)">4</text>
+    <rect x="680" y="62" width="58" height="38" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="709" y="87" fill="var(--text-primary)">7</text>
+    <text x="709" y="120" fill="var(--text-tertiary)">5</text>
+  </g>
+  <rect x="360" y="140" width="380" height="68" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="380" y="166" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">parent(i) = (i - 1) / 2</text>
+  <text x="380" y="192" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">left=2*i+1   right=2*i+2</text>
+</svg>
+<figcaption>A complete binary tree packs into an array with zero pointers: index 1 (5) has children 3 (9) and 4 (6).</figcaption>
+</figure>
 
-The mathematical recurrence relation updates the rolling hash in constant time per character shift.
+Step through heap insertion and parent-child sift-up swaps:
 
-$$H(i+1) = \left( (H(i) - T[i] \cdot B^{M-1}) \cdot B + T[i+M] \right) \bmod Q$$
+<div class="viz-widget" data-viz="heap-sift"></div>
 
-Let's implement Rabin-Karp using Double Hashing with two distinct prime moduli to eliminate collisions.
+### 2. C++ `std::priority_queue` Syntax & Opposite Heap Rule
 
-```cpp
-// Rabin-Karp with Double Hashing: Expected O(N + M) Time
-vector<int> rabin_karp_double_hash(const string& text, const string& pattern) {
-    int n = text.size(), m = pattern.size();
-    if (m > n) return {};
+- **Default max-heap:** `priority_queue<int> maxH;`
+- **Min-heap:** `priority_queue<int, vector<int>, greater<int>> minH;`
+- **Custom comparator:** `cmp(a, b)` returns `true` if `a` has **lower** priority than `b` (opposite of `std::sort`). So `a->val > b->val` builds a **min-heap**.
+- **Opposite Heap Rule for Top-$K$:** Use a **min-heap** of size $K$ to protect the **$K$ largest** elements (`LC 215`), and a **max-heap** of size $K$ to protect the **$K$ smallest/closest** (`LC 973`, comparing squared distance `x*x + y*y`).
 
-    const long long B = 257;
-    const long long Q1 = 1e9 + 7, Q2 = 1e9 + 9;
-    long long p_h1 = 0, p_h2 = 0, t_h1 = 0, t_h2 = 0;
-    long long pow1 = 1, pow2 = 1;
+### 3. K-Way Merge Frontier (`LC 23`) & Two-Heap Median (`LC 295`)
 
-    for (int i = 0; i < m - 1; ++i) {
-        pow1 = (pow1 * B) % Q1;
-        pow2 = (pow2 * B) % Q2;
-    }
+- **Merge $K$ Sorted Lists:** Keep at most one active head per list in a min-heap of size $\le k$ ($O(N \log k)$ time, $O(k)$ space).
+- **Two-Heap Running Median:** Split values between `lo` (max-heap, lower half) and `hi` (min-heap, upper half), maintaining `lo.top() <= hi.top()` and `|lo| == |hi|` or `|lo| == |hi| + 1`.
 
-    for (int i = 0; i < m; ++i) {
-        p_h1 = (p_h1 * B + pattern[i]) % Q1;
-        p_h2 = (p_h2 * B + pattern[i]) % Q2;
-        t_h1 = (t_h1 * B + text[i]) % Q1;
-        t_h2 = (t_h2 * B + text[i]) % Q2;
-    }
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 225" class="diagram-svg" role="img" aria-label="Merge k Sorted Lists min-heap frontier holding one current head from each of k=3 sorted lists">
+  <defs>
+    <marker id="ch15-mk-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ch15-mk-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--text-tertiary)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">
+    <text x="16" y="48" fill="var(--text-tertiary)">L1:</text>
+    <rect x="54" y="24" width="46" height="34" rx="4" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="77" y="47" text-anchor="middle" font-weight="600" fill="var(--text-primary)">1</text>
+    <line x1="102" y1="41" x2="122" y2="41" stroke="var(--text-tertiary)" stroke-width="1.3" marker-end="url(#ch15-mk-dim)"/>
+    <rect x="126" y="24" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="149" y="47" text-anchor="middle" fill="var(--text-secondary)">4</text>
+    <line x1="174" y1="41" x2="194" y2="41" stroke="var(--text-tertiary)" stroke-width="1.3" marker-end="url(#ch15-mk-dim)"/>
+    <rect x="198" y="24" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="221" y="47" text-anchor="middle" fill="var(--text-secondary)">5</text>
+    <text x="16" y="106" fill="var(--text-tertiary)">L2:</text>
+    <rect x="54" y="82" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--accent-color)" stroke-width="1.5"/>
+    <text x="77" y="105" text-anchor="middle" font-weight="600" fill="var(--text-primary)">1</text>
+    <line x1="102" y1="99" x2="122" y2="99" stroke="var(--text-tertiary)" stroke-width="1.3" marker-end="url(#ch15-mk-dim)"/>
+    <rect x="126" y="82" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="149" y="105" text-anchor="middle" fill="var(--text-secondary)">3</text>
+    <line x1="174" y1="99" x2="194" y2="99" stroke="var(--text-tertiary)" stroke-width="1.3" marker-end="url(#ch15-mk-dim)"/>
+    <rect x="198" y="82" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="221" y="105" text-anchor="middle" fill="var(--text-secondary)">4</text>
+    <text x="16" y="164" fill="var(--text-tertiary)">L3:</text>
+    <rect x="54" y="140" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--accent-color)" stroke-width="1.5"/>
+    <text x="77" y="163" text-anchor="middle" font-weight="600" fill="var(--text-primary)">2</text>
+    <line x1="102" y1="157" x2="122" y2="157" stroke="var(--text-tertiary)" stroke-width="1.3" marker-end="url(#ch15-mk-dim)"/>
+    <rect x="126" y="140" width="46" height="34" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+    <text x="149" y="163" text-anchor="middle" fill="var(--text-secondary)">6</text>
+  </g>
+  <path d="M 250 41 C 288 41, 294 86, 328 92" fill="none" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch15-mk-arr)"/>
+  <path d="M 250 99 L 328 99" fill="none" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch15-mk-arr)"/>
+  <path d="M 250 157 C 288 157, 294 112, 328 106" fill="none" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch15-mk-arr)"/>
+  <rect x="334" y="28" width="212" height="142" rx="8" fill="var(--bg-secondary)" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="440" y="56" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Min-Heap (size ≤ k)</text>
+  <rect x="364" y="72" width="152" height="32" rx="4" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)"/>
+  <text x="440" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">top: 1 (L1)</text>
+  <text x="440" y="128" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">1 (L2) · 2 (L3)</text>
+  <text x="440" y="154" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">pop min, push next</text>
+  <line x1="552" y1="99" x2="588" y2="99" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch15-mk-arr)"/>
+  <rect x="594" y="66" width="172" height="66" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+  <text x="680" y="92" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Merged Output</text>
+  <text x="680" y="118" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">1 → 1 → 2 → ...</text>
+  <text x="390" y="208" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Each of N nodes enters and leaves the heap once → O(N log k) time, O(k) space.</text>
+</svg>
+<figcaption>The heap tracks only the k-element frontier of unmerged list heads.</figcaption>
+</figure>
 
-    vector<int> matches;
-    for (int i = 0; i <= n - m; ++i) {
-        if (t_h1 == p_h1 && t_h2 == p_h2) {
-            matches.push_back(i); // Fingerprints match with probability > 1 - 10^-18
-        }
-        if (i < n - m) {
-            t_h1 = ((t_h1 - text[i] * pow1) % Q1 + Q1) % Q1;
-            t_h1 = (t_h1 * B + text[i + m]) % Q1;
-
-            t_h2 = ((t_h2 - text[i] * pow2) % Q2 + Q2) % Q2;
-            t_h2 = (t_h2 * B + text[i + m]) % Q2;
-        }
-    }
-    return matches;
-}
-```
-
-| Window Index $i$ | Text Substring | Double Hash $(H_1, H_2)$ | Pattern Match? | Action |
-| :--- | :--- | :--- | :--- | :--- |
-| $0$ | `"cba"` | $(104239, 874112)$ | No | Slide window |
-| $3$ | `"aeb"` | $(553912, 102944)$ | No | Slide window |
-| $6$ | `"abc"` | $(774910, 339102)$ | **Yes (Both match!)** | Record match at 6 |
-
-```text
-Single Modulo (10^9): Collision Probability ~ 1 / 10^9
-Double Modulo (10^9 * 10^9): Collision Probability ~ 1 / 10^18
-Eliminates spurious hash collisions completely on competitive tests!
-```
-
-> [!IMPORTANT]
-> When subtracting `text[i] * pow` in modular arithmetic, the result can become negative. Always write `((val % Q) + Q) % Q` to prevent negative remainder values in C++.
-
-Let's now examine deterministic linear-time matching with the Knuth-Morris-Pratt (KMP) algorithm.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N + M)$ average expected time; $O(N \cdot M)$ worst case if hash collisions occur without double hashing.
-- **Auxiliary Space:** $O(1)$ scalar hash accumulators.
-
----
-
-## Linear Time Matching
-
-### Knuth-Morris-Pratt (KMP) & The LPS Array Pipeline
-
-The Knuth-Morris-Pratt (KMP) algorithm guarantees deterministic $O(N + M)$ matching by ensuring the text pointer $i$ never steps backward.
-
-KMP uses a precomputed Longest Prefix Suffix (LPS) array: $\text{LPS}[i]$ stores the length of the longest proper prefix of $P[0 \dots i]$ that is also a suffix of $P[0 \dots i]$.
-
-```text
-Pattern: [ A,  B,  A,  B,  C,  A,  B,  A,  B ]
-LPS:     [ 0,  0,  1,  2,  0,  1,  2,  3,  4 ]
-Notice: At index 8 ('B'), suffix "ABAB" matches prefix "ABAB" (len=4)
-On mismatch after "ABAB", fall back to LPS[3] = 2 without rescanning!
-```
-
-When a mismatch occurs at pattern index $j$, we fall back to $j = \text{LPS}[j-1]$ while keeping text index $i$ fixed.
-
-$$\text{Mismatch at } P[j] \implies j \leftarrow \text{LPS}[j-1] \quad (\text{if } j > 0)$$
-
-$$\text{Invariant: } \text{LPS}[i] \le \text{LPS}[i-1] + 1$$
-
-Notice that $\text{LPS}[i]$ can increase by at most $1$ per character step (when $P[i] == P[\text{len}]$), while mismatches fall back recursively through $\text{len} = \text{LPS}[\text{len}-1]$ until finding a match or reaching 0.
-
-Let's implement the LPS precomputation and KMP search functions.
-
-```cpp
-// KMP String Matching: O(N + M) Guaranteed Deterministic Time
-vector<int> compute_lps(const string& pattern) {
-    int m = pattern.size();
-    vector<int> lps(m, 0);
-    int len = 0, i = 1;
-
-    while (i < m) {
-        if (pattern[i] == pattern[len]) {
-            len++;
-            lps[i++] = len;
-        } else {
-            if (len != 0) {
-                len = lps[len - 1]; // Fallback to previous longest prefix
-            } else {
-                lps[i++] = 0;
-            }
-        }
-    }
-    return lps;
-}
-
-vector<int> kmp_search(const string& text, const string& pattern) {
-    int n = text.size(), m = pattern.size();
-    vector<int> lps = compute_lps(pattern);
-    vector<int> matches;
-    int i = 0, j = 0;
-
-    while (i < n) {
-        if (text[i] == pattern[j]) {
-            i++; j++;
-        }
-        if (j == m) {
-            matches.push_back(i - j); // Found match at index i - j
-            j = lps[j - 1];           // Fallback for overlapping matches
-        } else if (i < n && text[i] != pattern[j]) {
-            if (j != 0) {
-                j = lps[j - 1];       // Do NOT advance i!
-            } else {
-                i++;
-            }
-        }
-    }
-    return matches;
-}
-```
-
-| Index $i$ | Pattern Char $P[i]$ | `len` (Previous LPS) | LPS Value Assigned $\text{LPS}[i]$ |
-| :--- | :--- | :--- | :--- |
-| $0$ | `'A'` | $0$ | $0$ |
-| $1$ | `'B'` | $0$ | $0$ |
-| $2$ | `'A'` | $0 \to 1$ ($P[2] == P[0]$) | $1$ |
-| $3$ | `'B'` | $1 \to 2$ ($P[3] == P[1]$) | $2$ |
-| $4$ | `'A'` | $2 \to 3$ ($P[4] == P[2]$) | $3$ |
-
-```text
-Text:    [ A, B, A, B, A, B, C ]
-Pointer:   ------------------> (Index i advances strictly forward)
-Pattern: [ A, B, A, B, C ]
-Match fails at 'A' vs 'C' -> Pattern pointer j drops from 4 to 2
-Text pointer i never rewinds!
-```
-
-> [!CAUTION]
-> In KMP, never increment `i` on a mismatch when `j > 0`. Incrementing `i` during a pattern fallback will skip valid matching prefixes in the text stream.
-
-Let's now study the Z-Algorithm as an intuitive prefix-matching alternative.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(M)$ for LPS precomputation; $O(N)$ for text scanning $\implies \Theta(N + M)$ total.
-- **Auxiliary Space:** $O(M)$ memory to store the LPS array.
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 198" class="diagram-svg" role="img" aria-label="Two-heap streaming median: max-heap lo holds lower half, min-heap hi holds upper half, meeting at the median">
+  <rect x="24" y="28" width="320" height="96" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="184" y="54" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">lo: Max-Heap (lower)</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <rect x="44" y="70" width="58" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+    <text x="73" y="94" fill="var(--text-secondary)">1</text>
+    <rect x="114" y="70" width="58" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+    <text x="143" y="94" fill="var(--text-secondary)">2</text>
+    <rect x="184" y="70" width="140" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="254" y="94" font-weight="600" fill="var(--text-primary)">top = 3</text>
+  </g>
+  <line x1="390" y1="18" x2="390" y2="132" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="390" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" font-weight="700" fill="var(--accent-color)">≤</text>
+  <rect x="436" y="28" width="320" height="96" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="596" y="54" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">hi: Min-Heap (upper)</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <rect x="456" y="70" width="140" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="526" y="94" font-weight="600" fill="var(--text-primary)">top = 5</text>
+    <rect x="608" y="70" width="58" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+    <text x="637" y="94" fill="var(--text-secondary)">8</text>
+    <rect x="678" y="70" width="58" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+    <text x="707" y="94" fill="var(--text-secondary)">9</text>
+  </g>
+  <text x="390" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">lo.top() ≤ hi.top()  AND  |lo| == |hi| or |lo| == |hi| + 1</text>
+  <text x="390" y="182" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Odd → lo.top() · Even → (lo.top() + hi.top()) / 2.0</text>
+</svg>
+<figcaption>Both heaps meet at the median. Routing new items through lo → hi and rebalancing preserves both invariants.</figcaption>
+</figure>
 
 ---
 
-### Z-Algorithm & Linear Prefix Match Boxes
+## Templates (C++)
 
-The Z-Algorithm computes array $Z$, where $Z[i]$ represents the length of the longest substring starting at $S[i]$ that matches the prefix $S[0 \dots]$.
-
-By maintaining a rightmost matched bounding box $[L, R]$, the algorithm copies previous $Z$-values in $O(1)$ time, achieving linear runtime.
-
-```text
-String S:  [ a,  b,  a,  c,  a,  b,  a,  e ]
-Active Z-Box:                [ L = 4 ... R = 6 ] ("aba")
-Current Index:                      i = 5
-Symmetrical Prefix Index:    k = i - L = 5 - 4 = 1
-Reuse Z[1] = 0 -> Avoid redundant character comparisons!
-```
-
-If current index $i$ lies within the active Z-box $[L, R]$, we initialize $Z[i]$ using its prefix mirror index $k = i - L$.
-
-$$Z[i] = \min(R - i + 1, Z[i - L]) \quad (\text{for } i \le R)$$
-
-Let's implement the Z-array builder and the delimiter concatenation pattern matcher.
+### Kth Largest (`LC 215`), Merge K Lists (`LC 23`) & MedianFinder (`LC 295`)
 
 ```cpp
-// Z-Algorithm for Pattern Matching: O(N + M) Time, O(N + M) Space
-vector<int> compute_z_array(const string& s) {
-    int n = s.size();
-    vector<int> z(n, 0);
-    int l = 0, r = 0;
-
-    for (int i = 1; i < n; ++i) {
-        if (i <= r) {
-            z[i] = min(r - i + 1, z[i - l]);
-        }
-        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) {
-            z[i]++;
-        }
-        if (i + z[i] - 1 > r) {
-            l = i;
-            r = i + z[i] - 1;
-        }
+// LC 215: Time: O(n log k) | Space: O(k)
+int findKthLargest(const vector<int>& nums, int k) {
+    priority_queue<int, vector<int>, greater<int>> minH;
+    for (int x : nums) {
+        minH.push(x);
+        if ((int)minH.size() > k) minH.pop();
     }
-    return z;
+    return minH.top();
 }
 
-vector<int> search_z_algorithm(const string& text, const string& pattern) {
-    string combined = pattern + "$" + text;
-    vector<int> z = compute_z_array(combined);
-    vector<int> matches;
-    int m = pattern.size();
+// LC 23: Time: O(N log k) | Space: O(k)
+ListNode* mergeKLists(vector<ListNode*>& lists) {
+    auto cmp = [](ListNode* a, ListNode* b) { return a->val > b->val; }; // min-heap
+    priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> pq(cmp);
+    for (ListNode* h : lists) if (h) pq.push(h);
 
-    for (size_t i = m + 1; i < z.size(); ++i) {
-        if (z[i] == m) {
-            matches.push_back(i - m - 1); // Exact pattern match found!
-        }
+    ListNode dummy(0), *tail = &dummy;
+    while (!pq.empty()) {
+        ListNode* node = pq.top(); pq.pop();
+        tail->next = node;
+        tail = node;
+        if (node->next) pq.push(node->next);
     }
-    return matches;
+    return dummy.next;
 }
-```
 
-| Index $i$ | Character $S[i]$ in `"aab$aabaab"` | Active Z-Box $[L, R]$ | Mirror $k = i - L$ | Calculated $Z[i]$ |
-| :--- | :--- | :--- | :--- | :--- |
-| $0$ | `'a'` | - | - | $0$ (Base) |
-| $1$ | `'a'` | $[1, 1]$ | - | $1$ |
-| $2$ | `'b'` | $[1, 1]$ | - | $0$ |
-| $4$ | `'a'` | $[4, 6]$ | - | $3$ (Matches `"aab"`) |
-| $7$ | `'a'` | $[7, 9]$ | - | $3$ (Matches `"aab"`) |
-
-```text
-Combined String:  [ P a t t e r n ] $ [ T  e  x  t  . . . ]
-Indices        :    0 ... M-1       M   M+1 ... M+N
-Every index i > M where Z[i] == M marks a full occurrence of P!
-```
-
-> [!TIP]
-> Always use a unique delimiter like `'$'` or `'#'` that does not appear in $P$ or $T$. This prevents $Z$-values from expanding beyond the boundary of the pattern.
-
-Let's now examine linear-time palindrome search with Manacher's Algorithm.
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N + M)$ linear time.
-- **Auxiliary Space:** $\Theta(N + M)$ auxiliary space for the combined string and Z-array.
-
----
-
-## Advanced Palindromic & Automata Structures
-
-### Manacher's Algorithm & Linear Palindromic Symmetry
-
-Manacher's Algorithm finds the longest symmetric palindromic substring in strictly linear $O(N)$ time by exploiting reflection symmetry.
-
-By inserting delimiter `#` characters between letters and sentinels at ends (`"^#a#b#a#$"`), Manacher handles both odd and even palindromes uniformly.
-
-```text
-Center C = 5, Right Boundary R = 9
-Current Index:               i = 7
-Mirror Index:                i' = 2*C - i = 10 - 7 = 3
-Palindrome Radius at i' is mirrored into P[i] = min(R - i, P[i'])
-```
-
-If current index $i < R$, the palindrome radius $P[i]$ is initialized directly from its mirror index $i' = 2C - i$.
-
-$$P[i] = \min(R - i, P[2C - i]) \quad (\text{for } i < R)$$
-
-Let's implement Manacher's Algorithm.
-
-```cpp
-// Manacher's Algorithm: O(N) Time, O(N) Space
-string longest_palindrome_manacher(const string& s) {
-    if (s.empty()) return "";
-
-    // Step 1: Transform string with delimiters and sentinels
-    string t = "^";
-    for (char c : s) {
-        t += "#";
-        t += c;
-    }
-    t += "#$";
-
-    int n = t.size();
-    vector<int> p(n, 0);
-    int c = 0, r = 0;
-
-    // Step 2: Linear palindrome radius expansion
-    for (int i = 1; i < n - 1; ++i) {
-        int i_mirror = 2 * c - i;
-        if (r > i) {
-            p[i] = min(r - i, p[i_mirror]);
-        }
-
-        // Expand outward around center i
-        while (t[i + 1 + p[i]] == t[i - 1 - p[i]]) {
-            p[i]++;
-        }
-
-        // Update center and right boundary
-        if (i + p[i] > r) {
-            c = i;
-            r = i + p[i];
-        }
-    }
-
-    // Step 3: Extract maximum palindrome span
-    int max_len = 0, center_idx = 0;
-    for (int i = 1; i < n - 1; ++i) {
-        if (p[i] > max_len) {
-            max_len = p[i];
-            center_idx = i;
-        }
-    }
-    int start = (center_idx - 1 - max_len) / 2;
-    return s.substr(start, max_len);
-}
-```
-
-| Index $i$ in `^#a#b#a#$` | Character $T[i]$ | Active Center $C$ | Right Boundary $R$ | Radius $P[i]$ |
-| :--- | :--- | :--- | :--- | :--- |
-| $2$ | `'a'` | $2$ | $3$ | $1$ |
-| $4$ | `'b'` | $4$ | $7$ | $3$ (Span `"aba"`) |
-| $6$ | `'a'` (Mirror of 2) | $4$ | $7$ | $1$ (Mirrored from 2) |
-
-```text
-Because R only advances forward and never rewinds, the total number
-of character comparisons across the entire algorithm is bounded by 2N
-Result: Strictly linear O(N) execution time!
-```
-
-> [!TIP]
-> The sentinels `'^'` at the start and `'$'` at the end eliminate boundary checks in the while loop because `'^'` never equals `'$'`.
-
-Let's now examine multi-pattern dictionary matching with the Aho-Corasick Automaton.
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ strictly linear time.
-- **Auxiliary Space:** $\Theta(N)$ memory for the transformed string and radius array.
-
----
-
-### Aho-Corasick Automaton & Multi-Pattern Dictionary Matching
-
-When searching for hundreds of keywords simultaneously in a text stream (such as in antivirus signatures or content moderation), running KMP for each keyword takes $O(K \cdot N)$ time.
-
-The Aho-Corasick Automaton combines a Trie with KMP-style failure links, locating all occurrences of all dictionary keywords simultaneously in $O(N + \sum |P_i| + \text{matches})$ time.
-
-```text
-Patterns: { "he", "she", "his", "hers" }
-Trie Edges (Solid):    (root) --s--> (s) --h--> (sh) --e--> (she)*
-                               |
-Failure Link (Dashed): (sh) ------------------------> (h)
-When matching text "ush...", failing at 's' jumps directly to 'h'!
-```
-
-Failure links are constructed breadth-first using a queue: node $u$'s failure link points to the longest proper suffix of the string ending at $u$.
-
-$$\text{Build Time} = O\left(\sum |P_i| \cdot |\Sigma|\right), \quad \text{Search Time} = O(|T| + \text{Total Matches})$$
-
-Let's implement the Aho-Corasick Automaton.
-
-```cpp
-// Aho-Corasick Multi-Pattern Matcher
-struct ACNode {
-    vector<int> next;
-    int fail = 0;
-    vector<int> pattern_indices;
-    ACNode() : next(26, 0) {}
-};
-
-class AhoCorasick {
-    vector<ACNode> trie;
+// LC 295: addNum: O(log n) | findMedian: O(1) | Space: O(n)
+class MedianFinder {
+    priority_queue<int> lo;
+    priority_queue<int, vector<int>, greater<int>> hi;
 public:
-    AhoCorasick() { trie.emplace_back(); }
-
-    void insert(const string& word, int id) {
-        int u = 0;
-        for (char c : word) {
-            int ch = c - 'a';
-            if (!trie[u].next[ch]) {
-                trie[u].next[ch] = trie.size();
-                trie.emplace_back();
-            }
-            u = trie[u].next[ch];
+    void addNum(int num) {
+        lo.push(num);
+        hi.push(lo.top()); lo.pop();
+        if (hi.size() > lo.size()) {
+            lo.push(hi.top()); hi.pop();
         }
-        trie[u].pattern_indices.push_back(id);
     }
-
-    void build_failure_links() {
-        queue<int> q;
-        for (int ch = 0; ch < 26; ++ch) {
-            if (trie[0].next[ch]) q.push(trie[0].next[ch]);
-        }
-
-        while (!q.empty()) {
-            int u = q.front(); q.pop();
-            for (int ch = 0; ch < 26; ++ch) {
-                int v = trie[u].next[ch];
-                if (v) {
-                    int f = trie[u].fail;
-                    while (f && !trie[f].next[ch]) f = trie[f].fail;
-                    trie[v].fail = trie[f].next[ch];
-                    // Propagate output matches
-                    for (int id : trie[trie[v].fail].pattern_indices) {
-                        trie[v].pattern_indices.push_back(id);
-                    }
-                    q.push(v);
-                }
-            }
-        }
+    double findMedian() {
+        if (lo.size() > hi.size()) return lo.top();
+        return ((double)lo.top() + hi.top()) / 2.0;
     }
 };
 ```
-
-| Queue Step | Node $v$ (Word Path) | Parent $u$ | Resolved Failure Target | Output Matches Inherited |
-| :--- | :--- | :--- | :--- | :--- |
-| Level 1 | `"s"`, `"h"` | Root $0$ | Root $0$ | None |
-| Level 2 | `"sh"` | `"s"` | `"h"` | None |
-| Level 3 | `"she"` | `"sh"` | `"he"` | Inherits match `"he"` |
-
-```text
-Processing Text Stream: "a h e r s"
-Text Character 'e' arrives -> State "he" reached -> MATCH "he"!
-Text Character 'r' arrives -> State "her" reached
-Text Character 's' arrives -> State "hers" reached -> MATCH "hers"!
-```
-
-> [!IMPORTANT]
-> Always propagate dictionary match lists across failure links during BFS setup. This ensures that reaching a state like `"she"` simultaneously reports substrings like `"he"`.
-
-Let's now examine Suffix Trees and Ukkonen's linear-time construction foundations.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(\sum |P_i| \cdot |\Sigma|)$ build time; $O(|T| + \text{matches})$ streaming search time.
-- **Auxiliary Space:** $O(\sum |P_i| \cdot |\Sigma|)$ trie node state table.
 
 ---
 
-### Suffix Trees & Ukkonen's Algorithm Foundations
+## Worked Walkthrough
 
-A Suffix Tree is a compressed trie containing all $N$ suffixes of string $S$, enabling substring search in $O(M)$ time independent of text length $N$.
+Trace `findKthLargest([3, 2, 1, 5, 6, 4], k = 2)` using a min-heap capped at size `2`:
 
-Ukkonen's Algorithm constructs the suffix tree online in linear $O(N)$ time using suffix links, active point navigation, and edge label compression $[L, R]$.
+| `x` | Action | Evicted | Min-Heap (`top` = threshold) |
+| :---: | :--- | :--- | :--- |
+| `3` | push `3` | | `[3]` |
+| `2` | push `2` | | `[2, 3]` |
+| `1` | push `1` | pop `1` | `[2, 3]` |
+| `5` | push `5` | pop `2` | `[3, 5]` |
+| `6` | push `6` | pop `3` | `[5, 6]` |
+| `4` | push `4` | pop `4` | `[5, 6]` |
 
-```text
-(Root)
-  |-- [0, 6] ("BANANA$") -------------------------> Leaf 0
-  |-- [1, 1] ("A")
-  |     |-- [6, 6] ("$") -------------------------> Leaf 5
-  |     |-- [2, 3] ("NA")
-  |           |-- [6, 6] ("$") -------------------> Leaf 3
-  |           |-- [4, 6] ("NA$") -----------------> Leaf 1
-```
-
-By storing edge labels as index pairs $[L, R]$ referencing the original string, the tree uses linear memory.
-
-$$\text{Nodes} \le 2N, \quad \text{Leaves} = N, \quad \text{Memory} = O(N)$$
-
-Let's write a `SuffixTreeNode` struct and substring query helper.
-
-```cpp
-// Suffix Tree Node Representation with Compressed Edges
-struct SuffixTreeNode {
-    int start;
-    int* end;
-    int suffix_link;
-    unordered_map<char, SuffixTreeNode*> children;
-
-    SuffixTreeNode(int s, int* e) : start(s), end(e), suffix_link(0) {}
-};
-
-bool search_suffix_tree(SuffixTreeNode* root, const string& text, const string& pattern) {
-    SuffixTreeNode* curr = root;
-    int i = 0, m = pattern.size();
-
-    while (i < m) {
-        char c = pattern[i];
-        if (curr->children.find(c) == curr->children.end()) return false;
-
-        SuffixTreeNode* child = curr->children[c];
-        int edge_len = *(child->end) - child->start + 1;
-
-        for (int j = 0; j < edge_len && i < m; ++j, ++i) {
-            if (text[child->start + j] != pattern[i]) return false;
-        }
-        curr = child;
-    }
-    return true; // Pattern completely traversed on suffix tree path
-}
-```
-
-| Query Pattern | Edge Path Followed | Characters Matched | Search Result |
-| :--- | :--- | :--- | :--- |
-| `"ANA"` | Root $\to$ `[1, 1]` (`"A"`) $\to$ `[2, 3]` (`"NA"`) | $3 / 3$ matched | **Found (Substring)** |
-| `"NAN"` | Root $\to$ `[2, 3]` (`"NA"`) $\to$ `[4, 4]` (`"N"`) | $3 / 3$ matched | **Found (Substring)** |
-| `"BAN"` | Root $\to$ `[0, 6]` (`"BANANA$"`) | $3 / 3$ matched | **Found (Substring)** |
-
-```text
-Before: (Parent) -------- [0, 5] ("ABCDEF") --------> (OldLeaf)
-Insert "ABCXYZ":
-Split : (Parent) --- [0, 2] ("ABC") ---> (InternalNode)
-                                           |-- [3, 5] ("DEF") -> (Old)
-                                           |-- [3, 5] ("XYZ") -> (New)
-```
-
-> [!CAUTION]
-> Always append a unique terminal character like `'$'` to the input string. This ensures that no suffix is a prefix of another, guaranteeing that every suffix terminates at a unique leaf.
-
-Let's now examine Suffix Automata (SAM) for minimal-state suffix processing.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ Ukkonen construction; $O(M)$ substring pattern search.
-- **Auxiliary Space:** $O(N)$ auxiliary tree nodes and edge records.
+Result: `minH.top() = 5`.
 
 ---
 
-### Suffix Automata (SAM) & Directed Acyclic Word Graphs
+## Edge Cases & Pitfalls
 
-The Suffix Automaton (SAM) is the minimal Deterministic Finite Automaton (DFA) that recognizes all suffixes of a string $S$.
-
-For a string of length $N$, the SAM contains at most $2N - 1$ states and $3N - 4$ transitions, providing an efficient alternative to suffix trees.
-
-```text
-String = "aab"
-State 0 (Root, Len 0) --a--> State 1 (Len 1, "a")
-State 1 --a--> State 2 (Len 2, "aa") --b--> State 3 (Len 3, "aab")
-State 0 --b--> State 3 (Direct transition for suffix "b"!)
-Suffix Link from State 2 -> State 1 (Longest shared suffix)
-```
-
-The SAM bounds prove linear memory allocation and state transitions.
-
-$$|\text{States}| \le 2N - 1, \quad |\text{Transitions}| \le 3N - 4 \implies \text{Linear Memory } O(N)$$
-
-Let's implement the incremental online SAM extension algorithm.
-
-```cpp
-// Suffix Automaton (SAM): O(N) Construction Time and Linear Space
-struct SAMState {
-    int len = 0, link = -1;
-    vector<int> next;
-    SAMState() : next(26, 0) {}
-};
-
-class SuffixAutomaton {
-    vector<SAMState> st;
-    int last = 0;
-public:
-    SuffixAutomaton(int maxlen) {
-        st.reserve(2 * maxlen);
-        st.emplace_back(); // Root state 0
-        last = 0;
-    }
-
-    void extend(char c) {
-        int cur = st.size();
-        st.emplace_back();
-        st[cur].len = st[last].len + 1;
-        int ch = c - 'a';
-
-        int p = last;
-        while (p != -1 && !st[p].next[ch]) {
-            st[p].next[ch] = cur;
-            p = st[p].link;
-        }
-
-        if (p == -1) {
-            st[cur].link = 0;
-        } else {
-            int q = st[p].next[ch];
-            if (st[p].len + 1 == st[q].len) {
-                st[cur].link = q;
-            } else {
-                int clone = st.size();
-                st.push_back(st[q]); // Clone state q
-                st[clone].len = st[p].len + 1;
-                while (p != -1 && st[p].next[ch] == q) {
-                    st[p].next[ch] = clone;
-                    p = st[p].link;
-                }
-                st[q].link = st[cur].link = clone;
-            }
-        }
-        last = cur;
-    }
-
-    long long count_distinct_substrings() const {
-        long long total = 0;
-        for (size_t i = 1; i < st.size(); ++i) {
-            total += st[i].len - st[st[i].link].len;
-        }
-        return total;
-    }
-};
-```
-
-| Step | Char Appended | New State `cur` | Cloned State? | Suffix Link Target |
-| :--- | :--- | :--- | :--- | :--- |
-| Init | - | State $0$ (Root) | - | $-1$ |
-| $1$ | `'a'` | State $1$ ($\text{len}=1$) | No | $0$ |
-| $2$ | `'a'` | State $2$ ($\text{len}=2$) | No | $1$ |
-| $3$ | `'b'` | State $3$ ($\text{len}=3$) | No | $0$ |
-
-```text
-Each state u in SAM represents substrings of lengths:
-           ( st[link[u]].len, st[u].len ]
-Total Distinct Substrings = Sum( st[u].len - st[link[u]].len )
-Computes distinct substring count in a single O(N) pass!
-```
-
-> [!TIP]
-> Suffix Automata can count distinct substrings, calculate substring frequencies, and locate the lexicographical $K$-th substring in $O(N)$ time with fewer pointer operations than Suffix Trees.
-
-This completes the String Matching Algorithms chapter, covering naive skips, rolling hashes, KMP, Z-algorithm, Manacher, Aho-Corasick, Suffix Trees, and Suffix Automata.
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ amortized linear construction time.
-- **Auxiliary Space:** $O(N \cdot |\Sigma|)$ state transition graph.
+| Pitfall / Edge Case | Why It Breaks | Safe Fix |
+| :--- | :--- | :--- |
+| Reversed `priority_queue` comparator | `cmp(a, b) == true` sinks `a` below `b` | Write `a->val > b->val` for a min-heap |
+| Using max-heap of size $k$ for $K$-th largest | Evicts largest items instead of protecting them | Use **opposite** heap (min-heap for largest) |
+| Pushing `nullptr` into heap in `Merge K Lists` | Comparator dereferences null | Guard `if (h)` and `if (node->next)` |
+| Using `sqrt(x*x + y*y)` in `K Closest` | Precision loss and overhead | Compare `1LL * x * x + 1LL * y * y` |
+| Integer division `(lo.top() + hi.top()) / 2` | Truncates `.5` and can overflow `int` | Compute `((double)lo.top() + hi.top()) / 2.0` |
 
 ---
 
-## Cheat Sheet & Quick Reference
+## Key Takeaways
 
-| Matching Technique | Problem Scope | Core Data Structure | Time (Build / Search) |
-| :--- | :--- | :--- | :--- |
-| **Naive / Distinct Skip** | Single pattern | Sliding pointer comparison | $O(N \cdot M)$ worst / $O(N)$ distinct |
-| **Rabin-Karp** | Single pattern | Double polynomial rolling hash | $O(M)$ / Expected $O(N)$ |
-| **KMP** | Single pattern | Longest Prefix Suffix (LPS) array | $O(M)$ / Guaranteed $O(N)$ |
-| **Z-Algorithm** | Single pattern | Z-box boundary interval array | $O(N + M)$ total |
-| **Manacher's Algorithm**| All palindromes | Delimiter `#` string & radius array | $\Theta(N)$ linear time |
-| **Aho-Corasick** | Dictionary ($K$ patterns) | Trie + BFS Failure Links | $O(\sum |P_i|) \ / \ O(N + \text{matches})$ |
-| **Suffix Tree** | All suffixes of text | Compressed edge-index suffix trie | $O(N)$ Ukkonen / $O(M)$ query |
-| **Suffix Automaton (SAM)**| All substrings of text | Minimal DFA DAG + Suffix links | $O(N)$ online / $O(M)$ query |
+1. **Opposite heap for Top-$K$:** min-heap guards $K$ largest; max-heap guards $K$ smallest.
+2. **Frontier size $K$, not $N$:** merging $K$ sorted lists takes $O(N \log K)$ time.
+3. **Bounce through `lo` $\rightarrow$ `hi`:** keeps the two-heap streaming median invariant airtight.
+
+---
+
+## Problems in This Pattern
+
+- [1046. Last Stone Weight](../solutions/lc-1046.md)
+- [215. Kth Largest Element in an Array](../solutions/lc-0215.md)
+- [973. K Closest Points to Origin](../solutions/lc-0973.md)
+- [23. Merge k Sorted Lists](../solutions/lc-0023.md)
+- [295. Find Median from Data Stream](../solutions/lc-0295.md)

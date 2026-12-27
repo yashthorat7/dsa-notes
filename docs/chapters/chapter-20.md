@@ -1,517 +1,354 @@
-# Chapter 20: Monotonic Structures
+# Chapter 20: Hard Capstone
+
+> **Pattern 20 · 5 Problems · 5 Hard**
+
+Hard interview problems rarely introduce unfamiliar data structures. Instead, they fuse **two core patterns from earlier chapters** (two pointers, sliding window, monotonic stack, monotonic deque, or post-order tree DP) around **one decisive invariant**.
+
+When tackling a Hard problem, start with the clean $O(n^2)$ or $O(n)$-space version, ask *"Which side is already decided, or which candidates are permanently dominated?"*, and tighten the invariant one step at a time.
+
+## Core Intuition
+
+Every capstone problem traces directly back to earlier building blocks:
+
+| Problem | Earlier Foundation | The One Insight That Enables $O(n)$ |
+|---|---|---|
+| **LC 42. Trapping Rain Water** | Two Pointers + Prefix/Suffix (Ch 4, 5) | Whichever endpoint has the smaller wall already bottlenecks water, resolving it in $O(1)$ space |
+| **LC 239. Sliding Window Maximum** | Sliding Window + Monotonic Order (Ch 8, 12) | A monotonic decreasing deque of **indices** drops expired heads and dominated tails in amortized $O(1)$ |
+| **LC 84. Largest Rectangle in Histogram** | Monotonic Stack (Ch 12) | Popping bar `i` on the first shorter bar right exposes both boundaries at once (`width = R - L - 1`) |
+| **LC 76. Minimum Window Substring** | Variable Sliding Window (Ch 8) | Track `formed == required` (distinct chars satisfied) to validate the window in $O(1)$ |
+| **LC 124. Binary Tree Max Path Sum** | Bottom-Up Tree DFS (Ch 14) | Separate global arch update (`L + node + R`) from single-branch return value (`node + max(L, R)`) |
 
 ---
 
+## When to Use This Pattern
 
-
-
-## Monotonic Stacks & Queues
-
-
-
-
-### Monotonic Stack Mechanics & Nearest Smaller/Greater Invariants
-
-Let's begin at the whiteboard by examining Monotonic Stacks: maintaining elements in strictly increasing or decreasing order to resolve nearest-element relationship queries in linear time.
-
-Whenever an incoming element violates the stack's monotonic order, we repeatedly pop violating elements, recording boundary relationships before pushing the incoming element.
-
-```text
-Stack stores elements in decreasing order: [ 25, 10, 5 ]
-Incoming element: 12
-1. Element 5 < 12 (Violates decreasing order!) -> Pop 5
-   For popped item 5, Next Greater Element is 12!
-2. Element 10 < 12 (Violates decreasing order!) -> Pop 10
-   For popped item 10, Next Greater Element is 12!
-3. Element 25 > 12 -> Push 12: Stack becomes [ 25, 12 ]
-```
-
-Because every element is pushed onto the stack exactly once and popped at most once, the amortized runtime across the entire array is strictly linear.
-
-$$\text{Total Stack Operations} \le 2N \implies \Theta(N) \text{ Amortized Linear Time}$$
-
-Let's implement Next Greater Element and Previous Smaller Element using monotonic stacks.
-
-```cpp
-// Next Greater Element (NGE) & Previous Smaller Element (PSE)
-vector<int> next_greater_element(const vector<int>& arr) {
-    int n = arr.size();
-    vector<int> nge(n, -1);
-    stack<int> st; // Stores indices
-
-    for (int i = n - 1; i >= 0; --i) {
-        while (!st.empty() && arr[st.top()] <= arr[i]) {
-            st.pop();
-        }
-        if (!st.empty()) {
-            nge[i] = arr[st.top()];
-        }
-        st.push(i);
-    }
-    return nge;
-}
-
-vector<int> previous_smaller_element(const vector<int>& arr) {
-    int n = arr.size();
-    vector<int> pse(n, -1);
-    stack<int> st; // Stores indices
-
-    for (int i = 0; i < n; ++i) {
-        while (!st.empty() && arr[st.top()] >= arr[i]) {
-            st.pop();
-        }
-        if (!st.empty()) {
-            pse[i] = arr[st.top()];
-        }
-        st.push(i);
-    }
-    return pse;
-}
-```
-
-| Index $i$ | Element $A[i]$ | Stack Before Pop | Popped Elements | NGE Assigned $A[\text{top}]$ |
-| :--- | :--- | :--- | :--- | :--- |
-| $3$ | $25$ | `[]` | None | $-1$ (None) |
-| $2$ | $2$ | `[3 (25)]` | None | $25$ |
-| $1$ | $5$ | `[3 (25), 2 (2)]` | Pop index 2 (Val 2) | $25$ |
-| $0$ | $4$ | `[3 (25), 1 (5)]` | None | $5$ |
-
-```text
-Looking rightward across buildings of heights: [ 4,  5,  2,  25 ]
-Building 4 sees Building 5 (Next Greater = 5)
-Building 5 sees Building 25 (Next Greater = 25)
-Taller buildings occlude shorter buildings behind them!
-```
-
-> [!IMPORTANT]
-> To find the Next Greater Element, maintain a monotonic decreasing stack and pop while `!st.empty() && arr[st.top()] <= arr[i]`.
-
-#### Monotonic Stack Invariant Matrix
-
-| Target Query | Traversal Direction | Stack Monotonicity | Pop Condition (`while`) |
-| :--- | :--- | :--- | :--- |
-| **Next Greater Element (NGE)** | Right-to-Left ($N-1 \to 0$) | Decreasing | `arr[st.top()] <= arr[i]` |
-| **Next Smaller Element (NSE)** | Right-to-Left ($N-1 \to 0$) | Increasing | `arr[st.top()] >= arr[i]` |
-| **Previous Greater Element (PGE)** | Left-to-Right ($0 \to N-1$) | Decreasing | `arr[st.top()] <= arr[i]` |
-| **Previous Smaller Element (PSE)** | Left-to-Right ($0 \to N-1$) | Increasing | `arr[st.top()] >= arr[i]` |
-
-Let's now examine monotonic deques for sliding window minimum and maximum tracking.
-
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ amortized linear time across the entire scan.
-- **Auxiliary Space:** $O(N)$ auxiliary stack memory.
+| Signal in Problem | Combined Techniques | Bottleneck Eliminated | When NOT to Use |
+|---|---|---|---|
+| Water / elevation bounded by min of left & right maxima | Two Pointers (`l`, `r`) + running `leftMax` / `rightMax` | Eliminates $O(n)$ prefix/suffix arrays | 2D terrain heightmaps (use Dijkstra / min-heap from borders) |
+| Sliding window extremum over fixed size `k` | Sliding Window + Monotonic Deque of indices | Removes $O(n \log k)$ heap overhead | Dynamic random deletions inside window (use `multiset`) |
+| Max area / span bounded by first smaller bar left & right | Monotonic Increasing Stack + `0` sentinel | Avoids $O(n^2)$ expansion per bar | Unordered area queries without contiguous width constraints |
+| Shortest substring covering target multiset `t` | Variable Sliding Window + `formed`/`required` counters | Avoids $O(\Sigma \cdot n)$ frequency map rescans | Subsequence matching instead of contiguous substring |
+| Any-to-any max sum simple path in binary tree | Post-order DFS separating arch vs return gain | Prevents illegal forked paths when propagating up | Unweighted path count (simple edge-count DFS suffices) |
 
 ---
 
+## Deep Concepts
 
+### 1. Trapping Rain Water: From Prefix Arrays to O(1) Two Pointers (LC 42)
 
+Water trapped above bar `i` depends on the shorter of the tallest walls on its left and right:
+$$\text{water}[i] = \min(\text{leftMax}[i],\; \text{rightMax}[i]) - h[i]$$
 
-### Monotonic Deques & Sliding Window Extremums
+**Step 1 ($O(n)$ time, $O(n)$ space):** Precompute prefix `leftMax[]` and suffix `rightMax[]`, then sum the formula per bar.
 
-Tracking the rolling extremum across continuous telemetry streams requires discarding values that can never become future maximums.
+**Step 2 ($O(n)$ time, $O(1)$ space):** Place `l = 0`, `r = n - 1` with running maxima `leftMax` and `rightMax`. Because we always advance whichever endpoint is strictly smaller (`h[l] < h[r]`), the *other* side holds a wall at least as tall as every bar stepped past so far (`leftMax <= trueRightMax[l]`). Therefore `min(leftMax, trueRightMax[l])` equals `leftMax`:
+- If `h[l] < h[r]`: update `leftMax = max(leftMax, h[l])`, add `leftMax - h[l]`, advance `l++`.
+- Otherwise: update `rightMax = max(rightMax, h[r])`, add `rightMax - h[r]`, retreat `r--`.
 
-In a sliding window of size $K$, as new element $x$ arrives, any smaller elements residing in the deque behind $x$ are permanently dominated by $x$ and can be safely purged.
+Step through the two-pointer water accumulation trace:
 
-```text
-Incoming: Val = 8 at Index = 3,  Window Size K = 3
-Deque before: [ (idx 1, val 5), (idx 2, val 3) ]
-8 is >= 3 and 8 >= 5 -> Pop both 3 and 5 from back!
-Deque after:  [ (idx 3, val 8) ]
-Front element is ALWAYS the peak maximum of the active window!
-```
+<div class="viz-widget" data-viz="trapping-rain-water"></div>
 
-The monotonic decreasing property guarantees that the front of the deque always holds the active window maximum:
+### 2. Sliding Window Maximum: Monotonic Decreasing Deque (LC 239)
 
-$$\forall i < j \in \text{Deque}, \; A[\text{Deque}[i]] > A[\text{Deque}[j]]$$
+Given window size `k`, if element `a` precedes `b` inside the same window and `a <= b`, `a` can **never** be the maximum of this or any later window (`b` is both larger and expires later). Evict dominated elements immediately.
 
-Let's implement the rolling peak sensor tracker using `deque`.
+Maintain `deque<int> dq` storing **indices** in strictly decreasing value order (`nums[dq[0]] > nums[dq[1]] > ...`):
+1. **Expire front:** if `!dq.empty() && dq.front() <= i - k`, `dq.pop_front()`.
+2. **Maintain decreasing invariant:** while `!dq.empty() && nums[dq.back()] <= nums[i]`, `dq.pop_back()`.
+3. **Push index:** `dq.push_back(i)`.
+4. **Emit max:** once `i >= k - 1`, record `nums[dq.front()]`.
+
+Each index enters and leaves `dq` at most once, giving **$O(n)$** total time and $O(k)$ space.
+
+<figure class="diagram-figure">
+<svg width="700" viewBox="0 0 700 202" class="diagram-svg" role="img" aria-label="Monotonic decreasing deque rules: expire front out of window, pop dominated back">
+  <defs>
+    <marker id="ch20-dq-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
+    </marker>
+    <marker id="ch20-dq-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <text x="350" y="26" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">Deque stores indices in decreasing value order</text>
+  <rect x="166" y="46" width="368" height="72" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <rect x="180" y="56" width="106" height="52" rx="5" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="233" y="78" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">idx = 4</text>
+  <text x="233" y="100" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">v=5 max</text>
+  <rect x="296" y="56" width="106" height="52" rx="5" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="349" y="78" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">idx = 5</text>
+  <text x="349" y="100" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">val = 3</text>
+  <rect x="412" y="56" width="108" height="52" rx="5" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="466" y="78" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">idx = 6</text>
+  <text x="466" y="100" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">pop ≤ cur</text>
+  <line x1="162" y1="82" x2="112" y2="82" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#ch20-dq-arr)"/>
+  <text x="60" y="68" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">pop_front</text>
+  <text x="60" y="89" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">idx ≤ i-k</text>
+  <text x="60" y="109" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">(expired)</text>
+  <line x1="538" y1="68" x2="594" y2="68" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#ch20-dq-arr)"/>
+  <text x="646" y="73" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15">pop_back</text>
+  <line x1="598" y1="98" x2="542" y2="98" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch20-dq-acc)"/>
+  <text x="646" y="103" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">push i</text>
+  <text x="350" y="156" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">nums[front] ≥ ... ≥ nums[back] → max = nums[dq.front()]</text>
+  <text x="350" y="182" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Each index enters and leaves at most once → O(n) time</text>
+</svg>
+<figcaption>Monotonic decreasing deque for Sliding Window Maximum (LC 239): front tracks the window max, back evicts elements permanently dominated by nums[i].</figcaption>
+</figure>
+
+Step through front expiration and back eviction in the monotonic deque:
+
+<div class="viz-widget" data-viz="monotonic-deque"></div>
+
+### 3. Largest Rectangle in Histogram: Monotonic Increasing Stack (LC 84)
+
+Every maximal rectangle has height equal to some bar `heights[mid]`, spanning left and right until hitting the first **strictly shorter** bar on either side (`L` and `R`), giving width **`R - L - 1`**.
+
+Maintain a **monotonic increasing stack** of bar indices. Whenever incoming height `cur = heights[i]` is smaller than `heights[st.top()]`:
+- Pop `mid = st.top()`. Its right boundary is `i`.
+- Because the stack is increasing, the **new** `st.top()` beneath it is its left boundary `L` (or `-1` if the stack is empty, giving `width = i`).
+- Score `heights[mid] * width`.
+
+Appending a virtual **`0`-height sentinel at `i == n`** flushes all remaining ascending bars without duplicate post-loop code.
+
+<figure class="diagram-figure">
+<svg width="680" viewBox="0 0 680 232" class="diagram-svg" role="img" aria-label="Histogram bars 2, 1, 5, 6, 2, 3 showing largest rectangle of height 5 and width 2 equals area 10">
+  <line x1="66" y1="168" x2="614" y2="168" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <rect x="96" y="124" width="60" height="44" rx="3" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="126" y="152" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
+  <rect x="176" y="146" width="60" height="22" rx="3" fill="var(--bg-secondary)" stroke="var(--text-secondary)" stroke-width="1.6"/>
+  <text x="206" y="162" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">1</text>
+  <rect x="256" y="58" width="60" height="110" rx="3" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="286" y="48" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">5</text>
+  <rect x="336" y="36" width="60" height="132" rx="3" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="366" y="26" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">6</text>
+  <rect x="256" y="58" width="140" height="110" rx="3" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="2.2"/>
+  <text x="326" y="106" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">area = 10</text>
+  <text x="326" y="128" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">h=5 × w=2</text>
+  <rect x="416" y="124" width="60" height="44" rx="3" fill="var(--bg-secondary)" stroke="var(--text-secondary)" stroke-width="1.6"/>
+  <text x="446" y="152" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
+  <rect x="496" y="102" width="60" height="66" rx="3" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="526" y="140" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">3</text>
+  <line x1="246" y1="54" x2="246" y2="168" stroke="var(--accent-color)" stroke-width="1.4" stroke-opacity="0.55"/>
+  <line x1="406" y1="54" x2="406" y2="168" stroke="var(--accent-color)" stroke-width="1.4" stroke-opacity="0.55"/>
+  <text x="126" y="190" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">0</text>
+  <text x="206" y="190" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">L=1</text>
+  <text x="286" y="190" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
+  <text x="366" y="190" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">3</text>
+  <text x="446" y="190" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">R=4</text>
+  <text x="526" y="190" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">5</text>
+  <text x="340" y="218" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">pop bar 2 at i=4: width = R - L - 1 = 4 - 1 - 1 = 2</text>
+</svg>
+<figcaption>Largest Rectangle in Histogram (LC 84): popping bar 2 on encountering shorter bar 4 immediately exposes both boundaries L = st.top() and R = i.</figcaption>
+</figure>
+
+### 4. Minimum Window Substring: `need` / `have` Window (LC 76)
+
+To validate whether `s[l..r]` covers every character in `t` in **$O(1)$ per step**:
+- `required`: count of distinct characters in `t`.
+- `formed`: count of distinct characters currently satisfying `have[c] >= need[c]`.
+
+1. **Expand `r`:** increment `have[c]`. Increment `formed` only on the exact crossing `have[c] == need[c]`.
+2. **Shrink `l` while `formed == required`:** record minimum window length, decrement `have[out]`, and decrement `formed` only if `need[out] > 0 && have[out] < need[out]`.
+
+Total runtime is **$O(|s| + |t|)$** because `l` and `r` only move forward.
+
+### 5. Binary Tree Maximum Path Sum: Arch vs Single Return (LC 124)
+
+A simple path can bend once through `node` to connect left and right subtrees, or pass straight upward to `node`'s parent, never forking:
+- Clamp negative child gains to `0`: `L = max(0, maxGain(node->left, best))`, `R = max(0, maxGain(node->right, best))`.
+- Update global `best = max(best, node->val + L + R)` (arch path).
+- Return `node->val + max(L, R)` upward (single unbranched stem).
+- Initialize `best = INT_MIN` so all-negative trees (such as `[-3]`) still return `-3`.
+
+<figure class="diagram-figure">
+<svg width="700" viewBox="0 0 700 226" class="diagram-svg" role="img" aria-label="Binary Tree Maximum Path Sum separating arch path updating global best from single gain returned upward">
+  <defs>
+    <marker id="ch20-tp-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <rect x="20" y="18" width="318" height="190" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="179" y="44" text-anchor="middle" fill="var(--text-primary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">Global Update: Arch Path</text>
+  <line x1="114" y1="138" x2="179" y2="86" stroke="var(--accent-color)" stroke-width="2.5"/>
+  <line x1="179" y1="86" x2="244" y2="138" stroke="var(--accent-color)" stroke-width="2.5"/>
+  <circle cx="179" cy="86" r="21" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="179" y="92" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">20</text>
+  <circle cx="114" cy="138" r="19" fill="var(--bg-primary)" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="114" y="144" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">15</text>
+  <circle cx="244" cy="138" r="19" fill="var(--bg-primary)" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="244" y="144" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">7</text>
+  <text x="179" y="188" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">best = max(best, 20+15+7=42)</text>
+  <rect x="362" y="18" width="318" height="190" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="521" y="44" text-anchor="middle" fill="var(--text-primary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">Return Up: Single Branch</text>
+  <line x1="521" y1="80" x2="521" y2="54" stroke="var(--accent-color)" stroke-width="2" marker-end="url(#ch20-tp-acc)"/>
+  <line x1="456" y1="146" x2="521" y2="100" stroke="var(--accent-color)" stroke-width="2.5"/>
+  <line x1="521" y1="100" x2="586" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4" stroke-opacity="0.6"/>
+  <circle cx="521" cy="100" r="21" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="521" y="106" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">20</text>
+  <circle cx="456" cy="146" r="19" fill="var(--bg-primary)" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="456" y="152" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">15</text>
+  <circle cx="586" cy="146" r="19" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.3"/>
+  <text x="586" y="152" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">7</text>
+  <text x="521" y="188" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">return 20 + max(15, 7) = 35</text>
+</svg>
+<figcaption>LC 124 post-order invariant: a path can bend once through a node to update best, but must return one straight branch upward without forking.</figcaption>
+</figure>
+
+---
+
+## Templates (C++)
+
+### Trapping Rain Water: O(1) Space Two Pointers (LC 42)
 
 ```cpp
-// Track Rolling Sensor Anomaly Peaks: O(N) Time, O(K) Space
-vector<int> track_rolling_sensor_peaks(const vector<int>& sensor_readings, int window_k) {
-    deque<int> dq;
-    vector<int> peaks;
-    int n = sensor_readings.size();
-
-    for (int i = 0; i < n; ++i) {
-        // Evict elements outside active sliding horizon
-        if (!dq.empty() && dq.front() <= i - window_k) {
-            dq.pop_front();
+// Time: O(n) | Space: O(1)
+int trap(const vector<int>& h) {
+    int l = 0, r = (int)h.size() - 1;
+    int leftMax = 0, rightMax = 0, water = 0;
+    while (l < r) {
+        if (h[l] < h[r]) {
+            leftMax = max(leftMax, h[l]);
+            water += leftMax - h[l++];    // left wall is guaranteed bottleneck
+        } else {
+            rightMax = max(rightMax, h[r]);
+            water += rightMax - h[r--];   // right wall is guaranteed bottleneck
         }
+    }
+    return water;
+}
+```
 
-        // Maintain monotonic decreasing order in deque
-        while (!dq.empty() && sensor_readings[dq.back()] <= sensor_readings[i]) {
-            dq.pop_back();
-        }
+### Sliding Window Maximum: Monotonic Deque (LC 239)
 
+```cpp
+// Time: O(n) | Space: O(k)
+vector<int> maxSlidingWindow(const vector<int>& nums, int k) {
+    deque<int> dq; // indices with strictly decreasing nums[idx]
+    vector<int> res;
+    for (int i = 0; i < (int)nums.size(); ++i) {
+        if (!dq.empty() && dq.front() <= i - k) dq.pop_front(); // expired
+        while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();
         dq.push_back(i);
-
-        // Record peak once window reaches full capacity k
-        if (i >= window_k - 1) {
-            peaks.push_back(sensor_readings[dq.front()]);
-        }
+        if (i >= k - 1) res.push_back(nums[dq.front()]);
     }
-    return peaks;
+    return res;
 }
 ```
 
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ amortized time; each index is pushed and popped at most once.
-- **Auxiliary Space:** $O(K)$ deque memory storing at most $K$ window indices.
-
----
-
-
-
-
-## Specialized Stack Architectures & Geometry
-
-
-
-
-### Constant-Time Extremum Stack — Auxiliary Memory vs Mathematical Encoding
-
-An extremum metric buffer supports standard stack operations (`push`, `pop`, `top`) while retrieving the minimum element across the stack in deterministic $O(1)$ constant time.
-
-We can implement this using either an auxiliary parallel min-stack, or mathematical delta encoding ($2v - \text{min}$) to achieve $O(1)$ auxiliary space.
-
-```text
-Push Sequence: 5 -> 3 -> 7 -> 2
-Approach 1 (Auxiliary Stack):
-Primary Stack: [ 5,  3,  7,  2 ]
-Extremum Stack:[ 5,  3,  3,  2 ]  (Tracks running minimum at each tier
-Approach 2 (Delta Inversion): Store 2*val - min when new min pushed
-```
-
-The delta encoding formula allows reconstruction of the previous minimum upon popping:
-
-$$\text{encoded} = 2v - \text{old\_min} < v \implies \text{old\_min} = 2v - \text{encoded}$$
-
-Let's implement both the auxiliary stack and the delta-encoded constant-time metric stack in C++.
+### Largest Rectangle in Histogram: Monotonic Stack (LC 84)
 
 ```cpp
-// Approach 1: Dual Auxiliary Stack (O(1) Time, O(N) Auxiliary Space)
-struct ExtremumMetricStackDual {
-    stack<int> main_st;
-    stack<int> min_st;
-
-    void push(int val) {
-        main_st.push(val);
-        if (min_st.empty() || val <= min_st.top()) {
-            min_st.push(val);
-        } else {
-            min_st.push(min_st.top());
-        }
-    }
-
-    void pop() {
-        main_st.pop();
-        min_st.pop();
-    }
-
-    int top() { return main_st.top(); }
-    int get_min() { return min_st.top(); }
-};
-
-// Approach 2: Mathematical Delta Inversion (O(1) Time, O(1) Auxiliary Space)
-struct ExtremumMetricStackOptimized {
-    stack<long long> st;
-    long long current_min;
-
-    void push(int val) {
-        if (st.empty()) {
-            st.push(val);
-            current_min = val;
-        } else if (val >= current_min) {
-            st.push(val);
-        } else {
-            st.push(2LL * val - current_min); // Encoded delta value
-            current_min = val;
-        }
-    }
-
-    void pop() {
-        long long top_val = st.top();
-        st.pop();
-        if (top_val < current_min) {
-            current_min = 2LL * current_min - top_val; // Reconstruct previous min
-        }
-    }
-
-    int top() {
-        long long top_val = st.top();
-        return (top_val < current_min) ? current_min : top_val;
-    }
-
-    int get_min() { return current_min; }
-};
-```
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(1)$ constant time for all operations.
-- **Auxiliary Space:** $O(1)$ extra space beyond standard storage.
-
----
-
-
-
-
-### Geometric Boundary Scans & Monotonic Boundary Width
-
-The discretized column span problem finds the largest contiguous cross-sectional area bounded beneath discrete elevation columns in $O(N)$ time.
-
-For each column $i$ with height $H[i]$, its maximal horizontal rectangle extends leftward to the first column shorter than $H[i]$ and rightward to the first column shorter than $H[i]$.
-
-```text
-Heights: [ 2,  1,  5,  6,  2,  3 ]
-For bar at index 2 (height 5):
-Extends left to index 1 (height 1 < 5)  -> Left boundary = 2
-Extends right to index 4 (height 2 < 5) -> Right boundary = 3
-Width = (4 - 1 - 1) = 2 columns -> Area = 5 * 2 = 10
-```
-
-The geometric rectangle area formula evaluated at each column pivot is:
-
-$$\text{Area}(i) = H[i] \times (\text{NSE}[i] - \text{PSE}[i] - 1)$$
-
-Let's implement the single-pass skyline billboard area solver in C++.
-
-```cpp
-// Maximal Skyline Billboard Area: O(N) Time, O(N) Space
-int maximal_skyline_billboard_area(vector<int>& building_heights) {
-    building_heights.push_back(0); // Sentinel bar to flush remaining stack elements
-    stack<int> st;
-    int max_area = 0;
-    int n = building_heights.size();
-
-    for (int i = 0; i < n; ++i) {
-        while (!st.empty() && building_heights[st.top()] > building_heights[i]) {
-            int h = building_heights[st.top()];
-            st.pop();
-
-            int left_bound = st.empty() ? -1 : st.top();
-            int width = i - left_bound - 1;
-            max_area = max(max_area, h * width);
+// Time: O(n) | Space: O(n)
+int largestRectangleArea(const vector<int>& h) {
+    int n = h.size(), best = 0;
+    stack<int> st; // indices of strictly increasing bar heights
+    for (int i = 0; i <= n; ++i) {
+        int cur = (i == n) ? 0 : h[i]; // sentinel 0 flushes all remaining bars
+        while (!st.empty() && h[st.top()] > cur) {
+            int height = h[st.top()]; st.pop();
+            int width = st.empty() ? i : i - st.top() - 1; // R - L - 1
+            best = max(best, height * width);
         }
         st.push(i);
     }
-    building_heights.pop_back(); // Restore input vector
-    return max_area;
+    return best;
 }
 ```
 
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ for 1D histogram; $O(R \cdot C)$ for 2D maximal rectangle.
-- **Auxiliary Space:** $O(C)$ column height buffer and stack.
-
----
-
-
-
-
-## Algebraic Parsers & Evaluators
-
-
-
-
-### Expression Parsers — Infix to Postfix (Shunting-Yard Algorithm)
-
-Expressions can be represented in Infix ($A + B$), Postfix ($A B +$), or Prefix ($+ A B$) notation.
-
-Dijkstra's Shunting-Yard Algorithm converts standard Infix expressions to Postfix (Reverse Polish Notation) using an operator stack and operator precedence rules.
-
-```text
-Operands (A, B, C)      ----------------------> Output Token Stream
-Operators (+, *, ^)     ------> [ Operator Stack Siding ]
-Higher precedence operators pop lower ones to preserve order.
-Parentheses '(' push as barriers; ')' pops until matching '('.
-```
-
-Operator precedence rules govern when operators on the stack must be popped.
-
-$$\text{Precedence}(\text{'\textasciicircum'}) = 3 \ (\text{right-assoc}) > \text{Precedence}(\text{'*'}, \text{'/'}) = 2 > \text{Precedence}(\text{'+'}, \text{'-'}) = 1$$
-
-Let's implement the Shunting-Yard Infix-to-Postfix converter.
+### Minimum Window Substring: `need` / `have` Window (LC 76)
 
 ```cpp
-// Infix to Postfix Converter (Shunting-Yard Algorithm)
-int precedence(char op) {
-    if (op == '^') return 3;
-    if (op == '*' || op == '/') return 2;
-    if (op == '+' || op == '-') return 1;
-    return 0;
-}
+// Time: O(|s| + |t|) | Space: O(1) (fixed 128 ASCII table)
+string minWindow(const string& s, const string& t) {
+    int need[128] = {}, have[128] = {};
+    int required = 0;
+    for (unsigned char c : t)
+        if (need[c]++ == 0) ++required; // count unique required chars
 
-string infix_to_postfix(const string& expr) {
-    string postfix = "";
-    stack<char> st;
-
-    for (char c : expr) {
-        if (isalnum(c)) {
-            postfix += c; // Operands go directly to output
-        } else if (c == '(') {
-            st.push(c);
-        } else if (c == ')') {
-            while (!st.empty() && st.top() != '(') {
-                postfix += st.top();
-                st.pop();
+    int formed = 0, l = 0, bestLen = INT_MAX, bestStart = 0;
+    for (int r = 0; r < (int)s.size(); ++r) {
+        unsigned char c = s[r];
+        if (++have[c] == need[c]) ++formed; // exact crossing
+        while (formed == required) {
+            if (r - l + 1 < bestLen) {
+                bestLen = r - l + 1;
+                bestStart = l;
             }
-            if (!st.empty()) st.pop(); // Discard '('
-        } else {
-            // Operator encountered: pop operators of >= precedence
-            while (!st.empty() && (precedence(st.top()) > precedence(c) || 
-                  (precedence(st.top()) == precedence(c) && c != '^'))) {
-                postfix += st.top();
-                st.pop();
-            }
-            st.push(c);
+            unsigned char out = s[l++];
+            if (need[out] > 0 && --have[out] < need[out]) --formed;
         }
     }
-    while (!st.empty()) {
-        postfix += st.top();
-        st.pop();
-    }
-    return postfix;
+    return bestLen == INT_MAX ? "" : s.substr(bestStart, bestLen);
 }
 ```
 
-| Token Processed | Token Type | Operator Stack | Postfix Output Buffer |
-| :--- | :--- | :--- | :--- |
-| `'A'` | Operand | `[]` | `"A"` |
-| `'+'` | Operator | `['+']` | `"A"` |
-| `'B'` | Operand | `['+']` | `"AB"` |
-| `'*'` | Operator ($* > +$) | `['+', '*']` | `"AB"` |
-| `'C'` | Operand | `['+', '*']` | `"ABC"` |
-| End | Flush stack | `[]` | `"ABC*+"` |
-
-```text
-Infix  : A + B * C
-Postfix: A B C * +
-Postfix removes all ambiguous parentheses while preserving execution!
-```
-
-> [!IMPORTANT]
-> The exponentiation operator `'^'` is right-associative ($2^{3^2} = 2^9 = 512$). For right-associative operators, do NOT pop identical precedence operators from the stack.
-
-Let's now study arithmetic expression evaluation engines.
-
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear pass over expression characters.
-- **Auxiliary Space:** $O(N)$ operator stack memory.
-
----
-
-
-
-
-### Expression Evaluation Engines & Arithmetic Calculators
-
-Evaluating Postfix expressions uses an operand stack: numbers are pushed onto the stack, and operators pop the top two numbers, apply the operation, and push the result back.
-
-Building a full arithmetic calculator requires handling multi-digit integers, operator precedence, parentheses, and unary signs in a single pass.
-
-```text
-Postfix Expression: " 3  4  +  2  * "
-Push 3, Push 4 -> Stack: [ 3, 4 ]
-Encounter '+': b = 4, a = 3 -> Push (3 + 4 = 7) -> Stack: [ 7 ]
-Push 2         -> Stack: [ 7, 2 ]
-Encounter '*': b = 2, a = 7 -> Push (7 * 2 = 14) -> Stack: [ 14 ]
-Final Result = 14
-```
-
-When evaluating binary operations, operand order is critical for non-commutative operations like subtraction and division.
-
-$$b = \text{pop}(), \quad a = \text{pop}() \implies \text{Result} = a - b \quad (\text{not } b - a)$$
-
-Let's implement the arithmetic calculator evaluating mathematical strings with parentheses and operators.
+### Binary Tree Maximum Path Sum: Tree DP (LC 124)
 
 ```cpp
-// Basic Calculator II: Evaluating Infix Expressions with +, -, *, /
-int calculate_infix(string s) {
-    stack<int> st;
-    long long current_num = 0;
-    char op = '+';
-    s += '+'; // Sentinel to evaluate last number
+// Time: O(n) | Space: O(h)
+int maxGain(TreeNode* node, int& best) {
+    if (!node) return 0;
+    int L = max(0, maxGain(node->left, best));  // discard negative subtree gains
+    int R = max(0, maxGain(node->right, best));
+    best = max(best, node->val + L + R);        // bend here → global answer
+    return node->val + max(L, R);               // single branch upward → no fork
+}
 
-    for (char c : s) {
-        if (isdigit(c)) {
-            current_num = current_num * 10 + (c - '0');
-        } else if (c != ' ') {
-            if (op == '+') {
-                st.push(current_num);
-            } else if (op == '-') {
-                st.push(-current_num);
-            } else if (op == '*') {
-                int top_val = st.top(); st.pop();
-                st.push(top_val * current_num);
-            } else if (op == '/') {
-                int top_val = st.top(); st.pop();
-                st.push(top_val / current_num);
-            }
-            op = c;
-            current_num = 0;
-        }
-    }
-
-    int total = 0;
-    while (!st.empty()) {
-        total += st.top();
-        st.pop();
-    }
-    return total;
+int maxPathSum(TreeNode* root) {
+    int best = INT_MIN; // NOT 0: handles all-negative trees
+    maxGain(root, best);
+    return best;
 }
 ```
 
-| Token Processed | Current Number | Active Op | Stack State | Sub-Result Evaluated |
-| :--- | :--- | :--- | :--- | :--- |
-| `'3'` | $3$ | `'+'` | `[]` | - |
-| `'+'` | $0$ | `'+'` | `[3]` | Pushed $+3$ |
-| `'2'` | $2$ | `'+'` | `[3]` | - |
-| `'*'` | $0$ | `'*'` | `[3, 2]` | Pushed $+2$ |
-| `'2'` | $2$ | `'*'` | `[3, 2]` | - |
-| End (`'+'`) | $0$ | `'+'` | `[3, 4]` | $2 \times 2 = 4$ pushed |
-| Sum Stack | - | - | `[]` | **Final Total = 3 + 4 = 7** |
+---
 
-```text
-When encountering '*' or '/', pop the top operand and immediately
-multiply/divide with current_num before pushing back onto the stack!
-Stack retains only additive terms for final summation.
-```
+## Worked Walkthrough
 
-> [!CAUTION]
-> When popping operands for subtraction or division, the first popped value is the second operand $b$, and the next is the first operand $a$. Always compute $a / b$ and $a - b$.
+Trace **LC 84 (Largest Rectangle in Histogram)** on `h = [2, 1, 5, 6, 2, 3]` (`n = 6`, sentinel `cur = 0` at `i = 6`):
 
-This completes the Monotonic Structures chapter, covering monotonic stacks, sliding window deques, min stacks, histogram geometric scans, shunting-yard parsers, and calculator engines.
+| `i` | `cur` | Popped Bars `(height, L, width, area)` | Stack After Push |
+|---|---|---|---|
+| 0 | 2 | nil | `[0]` |
+| 1 | 1 | `(h=2, L=-1, w=1, area=2)` | `[1]` |
+| 2 | 5 | nil | `[1, 2]` |
+| 3 | 6 | nil | `[1, 2, 3]` |
+| 4 | 2 | `(h=6, L=2, w=1, 6)`, `(h=5, L=1, w=2, 10)` | `[1, 4]` |
+| 5 | 3 | nil | `[1, 4, 5]` |
+| 6 | 0 | `(h=3, L=4, w=1, 3)`, `(h=2, L=1, w=4, 8)`, `(h=1, L=-1, w=6, 6)` | `[6]` |
 
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear pass over expression string.
-- **Auxiliary Space:** $O(N)$ operand stack memory.
+Maximum area = **`10`** (height `5`, width `2`, spanning indices `2..3`).
 
 ---
 
+## Edge Cases & Pitfalls
 
+| Pitfall / Edge Case | Why It Breaks | Clean Fix |
+|---|---|---|
+| Not flushing the stack at end of LC 84 | Ascending bars through the end never pop | Loop `i <= n` with sentinel `cur = (i == n) ? 0 : h[i]` |
+| Returning `node->val + L + R` in LC 124 | Creates an illegal Y-fork path at the parent | Update `best` with `L + R`; return `node->val + max(L, R)` |
+| Initializing `best = 0` in LC 124 | Returns `0` instead of `-3` for tree `[-3]` | Always initialize `best = INT_MIN` |
+| Storing values instead of indices in LC 239 deque | Cannot check window expiration `idx <= i - k` | Push indices and compare `nums[dq.back()] <= nums[i]` |
+| Incrementing `formed` on every match in LC 76 | Duplicate characters inflate `formed` past `required` | Increment only on exact equality `have[c] == need[c]` |
+| Sizing LC 76 table to 26 lowercase letters | Test cases mix uppercase and lowercase ASCII letters | Use `int need[128]` with `unsigned char` indexing |
+| Off-by-one width when stack becomes empty in LC 84 | `L = -1` implies `i - (-1) - 1 == i` | Use `st.empty() ? i : i - st.top() - 1` |
 
+---
 
-## Cheat Sheet & Quick Reference
+## Key Takeaways
 
-| Technique | Goal | Core Invariant / Mechanism | Complexity |
-| :--- | :--- | :--- | :--- |
-| **Monotonic Decreasing Stack**| Next Greater Element | Pop while `top <= arr[i]`; records NGE | $\Theta(N)$ / $O(N)$ Space |
-| **Monotonic Increasing Stack**| Next Smaller Element | Pop while `top >= arr[i]`; records NSE | $\Theta(N)$ / $O(N)$ Space |
-| **Monotonic Deque** | Sliding Window Extrema | Pop dominated back; pop expired front | $\Theta(N)$ / $O(K)$ Space |
-| **Extremum Stack ($O(1)$ Extra)** | Constant time minimum | Store encoded $2x - \text{min}$ on new min | $O(1)$ / $O(1)$ Space |
-| **Histogram Area** | Max bounded rectangle | Width $= \text{NSE} - \text{PSE} - 1$ via stack | $\Theta(N)$ / $O(N)$ Space |
-| **Shunting-Yard Algorithm** | Infix $\to$ Postfix | Operator stack buffers by precedence | $\Theta(N)$ / $O(N)$ Space |
-| **Calculator Evaluator** | Arithmetic parsing | Immediate reduction of $*$ and $/$ on stack | $\Theta(N)$ / $O(N)$ Space |
+1. **Hard problems fuse familiar mechanics with one invariant:** prove which wall bottlenecks (LC 42), which element is dominated (LC 239), or why paths cannot fork upward (LC 124).
+2. **Sentinels remove cleanup code:** virtual `0` height at `i == n` in LC 84 and `L = -1` on empty stack unify every bar pop.
+3. **Store indices when lifespan or width matters:** both LC 239's deque and LC 84's stack require indices rather than values.
+4. **Test extreme inputs directly:** all-negative trees (LC 124), mixed case with duplicates (LC 76), and monotonically increasing bars (LC 84).
+
+---
+
+## Problems in This Pattern
+
+- [42. Trapping Rain Water](../solutions/lc-0042.md)
+- [239. Sliding Window Maximum](../solutions/lc-0239.md)
+- [84. Largest Rectangle in Histogram](../solutions/lc-0084.md)
+- [76. Minimum Window Substring](../solutions/lc-0076.md)
+- [124. Binary Tree Maximum Path Sum](../solutions/lc-0124.md)

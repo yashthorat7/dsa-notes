@@ -1,452 +1,319 @@
-# Chapter 9: Two Pointers
+# Chapter 9: Binary Search
+
+> **Pattern 9 · 10 Problems · 3 Easy · 7 Medium**
+
+Binary search discards half the search space on every comparison. Beyond sorted arrays, it solves any problem built on a **monotonic predicate** `ok(x)`, rotated arrays, local peak slopes, and abstract answer ranges.
+
+## Core Intuition
+
+Any yes/no predicate `ok(x)` whose outputs look like `F, F, ..., F, T, T, ..., T` has a single boundary between false and true. Halving the search range `[lo, hi]` finds the exact **first `T`** (or last `F`) in $O(\log R)$ steps, even when $R = 10^9$ (only ~30 steps).
 
 ---
 
+## When to Use This Pattern
 
-## Pointer Navigation
-
-
-### Converging Opposite-Direction Pointers
-
-Imagine two people starting at opposite ends of a narrow bridge and walking inward toward each other. Every step reduces the distance between them until they meet at the center.
-
-The converging two-pointer technique places `left = 0` and `right = N - 1` on a sorted array, using data monotonicity to eliminate candidate pairs in $O(1)$ time per step.
-
-```text
-Sorted Array: [ 2,  4,  7,  11,  15 ],  Target = 15
-Left -> [ 2 ]                             [ 15 ] <- Right
-Step 1: 2 + 15 = 17 > 15 -> (15 is too large for ANY left) -> R--
-Step 2: Left=[2], Right=[11] -> 2 + 11 = 13 < 15 -> L++
-Step 3: Left=[4], Right=[11] -> 4 + 11 = 15 ===> Target Found!
-```
-
-In a sorted array, if `arr[L] + arr[R] > target`, then `arr[i] + arr[R] > target` for all $i \ge L$. We can safely eliminate index $R$ entirely in a single decrement.
-
-$$\text{Span}(k) = R - L + 1 \implies \text{Strictly terminates when } L \ge R \text{ in at most } N \text{ steps}$$
-
-Let's implement converging two-pointer target pair search on a sorted sequence in $O(N)$ time and $O(1)$ space.
-
-```cpp
-// Converging Two-Pointer Target Pair Search: O(N) Time, O(1) Space
-pair<int, int> two_sum_sorted(const vector<int>& arr, int target) {
-    int left = 0, right = arr.size() - 1;
-    while (left < right) {
-        int current_sum = arr[left] + arr[right];
-        if (current_sum == target) {
-            return {left, right}; // Match found
-        } else if (current_sum < target) {
-            left++; // Need a larger sum -> Advance left pointer
-        } else {
-            right--; // Need a smaller sum -> Retreat right pointer
-        }
-    }
-    return {-1, -1}; // Target not present
-}
-```
-
-| Step | Pointer `left` | Pointer `right` | Values (`arr[L]`, `arr[R]`) | Current Sum | Decision | Search Space Eliminated |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Step 1 | $0$ | $4$ | $2, 15$ | $17 > 15$ | Decrement `right` | Entire column $R=4$ discarded |
-| Step 2 | $0$ | $3$ | $2, 11$ | $13 < 15$ | Increment `left` | Entire row $L=0$ discarded |
-| Step 3 | $1$ | $3$ | $4, 11$ | $15 == 15$ | **Target Found!** | Search completes |
-
-```text
-Pair Matrix (Sorted rows and cols):
-  [ (2,2)   (2,4)   (2,7)   (2,11)  (2,15) ] <--- Check (2,15) > 15
-  [ (4,2)   (4,4)   (4,7)   (4,11)  (4,15) ]      Eliminates col 4!
-  Each pointer step discards a full row or column in O(1) time!
-```
-
-> [!IMPORTANT]
-> Opposite-direction pointer convergence requires the array to be monotonically sorted. Running this technique on unsorted data produces incorrect results.
-
-#### Decision Guide: Two Pointers vs Hash Map
-
-| Criteria | Two Pointers Approach | Hash Map Approach |
+| Cue in the Problem | Approach | When NOT to Use |
 | :--- | :--- | :--- |
-| **Input Requirement** | Requires sorted input ($O(N \log N)$ or pre-sorted) | Works on completely unsorted data |
-| **Time Complexity** | $O(N)$ when pre-sorted / $O(N \log N)$ with sort | $O(N)$ expected average time |
-| **Auxiliary Space** | $O(1)$ strictly constant memory | $O(N)$ dynamic memory allocations |
-| **Index Stability** | Sorting reorders original index positions | Preserves original element indices |
-| **Best Used When** | Array is already sorted or memory is tightly bounded | Input is unsorted and original indices are required |
-
-Let's now examine same-direction fast and slow pointers.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ linear time; at each step either `left` increments or `right` decrements.
-- **Auxiliary Space:** $O(1)$ scalar index workspace.
+| Sorted 1D array: find exact `target` | Classic `[lo, hi]` with `while (lo <= hi)` | Unsorted data without sorting first |
+| Sorted array: insert position, first/last occurrence | **Lower / Upper bound** (`while (lo < hi)`) | Linear scans when $n$ is tiny |
+| Matrix with sorted rows and `row[i][0] > row[i-1][last]` | Virtual 1D index: `mid / cols`, `mid % cols` | Independently sorted rows/cols ($\rightarrow$ top-right staircase walk) |
+| Integer `sqrt(x)` without floats | Search `[0, x]` with `mid <= x / mid` | Never write `mid * mid <= x` in 32-bit `int` (overflows) |
+| Unsorted array asking for **any local peak** | Slope-following: compare `nums[mid]` vs `nums[mid + 1]` | When global maximum is required |
+| **Rotated sorted** array (min or target) | Compare `mid` with `r` (min) or sorted half (target) | Duplicates require shrinking `l++, r--` on ties |
+| *"Minimum speed / capacity / days so task succeeds"* | **Binary search on answer** (`ok(mid)` monotonic) | Verify monotonicity first (`ok(x)` $\Rightarrow$ `ok(x+1)`) |
 
 ---
 
+## Deep Concepts
 
-### Fast & Slow Pointers (Floyd's Tortoise and Hare)
+### 1. Loop Invariants, Midpoint Overflow & Lower/Upper Bound (`LC 704, 35, 34`)
 
-Floyd's Cycle-Finding Algorithm uses two pointers advancing at different speeds (slow moves 1 step, fast moves 2 steps) to find midpoints and detect cycles.
+Two conventions cover every binary search problem:
 
-When navigating a cyclic track, the fast pointer closes the distance gap by 1 step in each iteration, guaranteeing a collision within $C$ loop steps.
+1. **Exact Search (`[lo, hi]`, `while (lo <= hi)`):** Test `nums[mid] == target`, then discard `mid` (`lo = mid + 1` or `hi = mid - 1`). Stops when `lo > hi`.
+2. **Lower Bound / First True (`while (lo < hi)`):** For `F, F, ..., T, T`:
+   - If `ok(mid)` is `T`, keep candidate `mid`: `hi = mid`.
+   - If `ok(mid)` is `F`, discard `mid`: `lo = mid + 1`.
+   - Because `mid = lo + (hi - lo) / 2` rounds down, when `hi == lo + 1`, `mid == lo`, so both branches strictly shrink the interval with zero infinite loops.
 
-```text
-Sequence: 1 -> 2 -> 3 -> 4 -> 5
-                    ^         |
-                    +---------+ (Cycle of length 3)
-Step 1: Slow at 2, Fast at 3
-Step 2: Slow at 3, Fast at 5
-Step 3: Slow at 4, Fast at 4 ===> COLLISION DETECTED!
-```
+<figure class="diagram-figure diagram-wide">
+<svg width="740" viewBox="0 0 740 212" class="diagram-svg" role="img" aria-label="Binary search monotonic predicate F F F T T T T showing lo, mid, hi and converging lower bound">
+  <text x="370" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Monotonic Predicate ok(x): Find First True (Lower Bound)</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <rect x="76" y="48" width="72" height="44" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+    <text x="112" y="76" fill="var(--text-tertiary)">F</text>
+    <rect x="162" y="48" width="72" height="44" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+    <text x="198" y="76" fill="var(--text-tertiary)">F</text>
+    <rect x="248" y="48" width="72" height="44" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+    <text x="284" y="76" fill="var(--text-tertiary)">F</text>
+    <rect x="334" y="48" width="72" height="44" rx="5" fill="var(--accent-color)" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="370" y="76" font-weight="700" fill="var(--bg-primary)">T</text>
+    <rect x="420" y="48" width="72" height="44" rx="5" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.4"/>
+    <text x="456" y="76" fill="var(--text-primary)">T</text>
+    <rect x="506" y="48" width="72" height="44" rx="5" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.4"/>
+    <text x="542" y="76" fill="var(--text-primary)">T</text>
+    <rect x="592" y="48" width="72" height="44" rx="5" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.4"/>
+    <text x="628" y="76" fill="var(--text-primary)">T</text>
+    <text x="112" y="114" fill="var(--text-secondary)">lo</text>
+    <text x="370" y="114" font-weight="600" fill="var(--accent-color)">mid (first T)</text>
+    <text x="628" y="114" fill="var(--text-secondary)">hi</text>
+  </g>
+  <rect x="76" y="132" width="280" height="58" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="216" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">if ok(mid) == F:</text>
+  <text x="216" y="178" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">lo = mid + 1 (discard)</text>
+  <rect x="384" y="132" width="280" height="58" rx="6" fill="var(--bg-secondary)" stroke="var(--accent-color)"/>
+  <text x="524" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">if ok(mid) == T:</text>
+  <text x="524" y="178" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">hi = mid (keep)</text>
+</svg>
+<figcaption>Compute mid = lo + (hi - lo) / 2 to avoid overflow. For Search Insert Position (LC 35), initialize hi = n so inserting past the end returns n.</figcaption>
+</figure>
 
-The mathematical collision proof confirms that the distance gap decreases by 1 modulo $C$ in every iteration.
+**First and Last Position (`LC 34`):**
+- First position = `lowerBound(target)` (first `>= target`).
+- Last position = `upperBound(target) - 1` (first `> target`, minus 1).
+- If `first == n || nums[first] != target`, return `{-1, -1}`.
 
-$$\Delta d = (2t - t) \bmod C = t \bmod C = 0 \implies \text{Collision within } C \text{ steps}$$
+Step through halving the search interval `[l, r]` interactively:
 
-Let's inspect single-pass midpoint detection and cycle entry location in linked lists.
+<div class="viz-widget" data-viz="binary-search"></div>
 
-```cpp
-// Linked List Node Definition
-struct ListNode {
-    int val;
-    ListNode* next;
-    ListNode(int x) : val(x), next(nullptr) {}
-};
+### 2. Integer `Sqrt(x)` & Overflow Guard (`LC 69`)
 
-// Find Midpoint of Linked List in a Single Pass
-ListNode* find_middle_node(ListNode* head) {
-    ListNode* slow = head;
-    ListNode* fast = head;
-    while (fast != nullptr && fast->next != nullptr) {
-        slow = slow->next;       // Advance 1 step
-        fast = fast->next->next; // Advance 2 steps
-    }
-    return slow; // Points to exact middle node
-}
-```
+Avoid `mid * mid <= x` because `mid * mid` overflows 32-bit `int` when $x = 2147483647$. Handle `x < 2` up front, then compare **`mid <= x / mid`** with `lo = 1`.
 
-To locate the start of the cycle, reset `slow` to `head` and advance both pointers 1 step at a time until they meet.
+### 3. Binary Search on a Globally Sorted 2D Matrix (`LC 74`)
 
-```cpp
-// Floyd's Cycle Entry Detection
-ListNode* detect_cycle_entry(ListNode* head) {
-    ListNode* slow = head;
-    ListNode* fast = head;
-    while (fast != nullptr && fast->next != nullptr) {
-        slow = slow->next;
-        fast = fast->next->next;
-        if (slow == fast) {
-            // Collision detected! Find cycle start
-            ListNode* ptr1 = head;
-            ListNode* ptr2 = slow;
-            while (ptr1 != ptr2) {
-                ptr1 = ptr1->next;
-                ptr2 = ptr2->next;
-            }
-            return ptr1; // Cycle entry node
-        }
-    }
-    return nullptr; // No cycle
-}
-```
+Reading a globally sorted $m \times n$ matrix row by row forms a virtual 1D sorted array `[0, m * n - 1]`. Map `mid` back to 2D in $O(1)$ without copying:
 
-| Iteration | Slow Pointer Node | Fast Pointer Node | Relative Distance Gap | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| Start | Node 1 | Node 1 | $0$ | Initial state |
-| Step 1 | Node 2 | Node 3 | $1$ | Traversal |
-| Step 2 | Node 3 | Node 5 | $2$ | Traversal |
-| Step 3 | Node 4 | Node 4 | $0$ | **Collision!** |
+$$\text{row} = \lfloor \text{mid} / n \rfloor, \qquad \text{col} = \text{mid} \bmod n$$
 
-```text
-Distance Head to Entry = L, Entry to Collision = d, Cycle Length = C
-Fast distance = 2 * Slow distance ===> 2(L + d) = L + nC + d
-Simplifying: L = nC - d ===> Distance(Head, Entry) == Distance(Col, Entry)
-```
+<figure class="diagram-figure diagram-wide">
+<svg width="760" viewBox="0 0 760 185" class="diagram-svg" role="img" aria-label="Flattening a 3 by 4 sorted 2D matrix into virtual 1D indices using mid div cols and mid mod cols">
+  <defs>
+    <marker id="ch09-2d-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <text x="148" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">2D Matrix (m=3, n=4)</text>
+  <rect x="28" y="40" width="240" height="114" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <rect x="148" y="78" width="60" height="38" fill="var(--accent-color)" fill-opacity="0.25" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <line x1="88" y1="40" x2="88" y2="154" stroke="var(--border-color)"/>
+  <line x1="148" y1="40" x2="148" y2="154" stroke="var(--border-color)"/>
+  <line x1="208" y1="40" x2="208" y2="154" stroke="var(--border-color)"/>
+  <line x1="28" y1="78" x2="268" y2="78" stroke="var(--border-color)"/>
+  <line x1="28" y1="116" x2="268" y2="116" stroke="var(--border-color)"/>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <text x="58" y="65" fill="var(--text-primary)">1</text><text x="118" y="65" fill="var(--text-primary)">3</text><text x="178" y="65" fill="var(--text-primary)">5</text><text x="238" y="65" fill="var(--text-primary)">7</text>
+    <text x="58" y="103" fill="var(--text-primary)">10</text><text x="118" y="103" fill="var(--text-primary)">11</text><text x="178" y="103" font-weight="700" fill="var(--accent-color)">16</text><text x="238" y="103" fill="var(--text-primary)">20</text>
+    <text x="58" y="141" fill="var(--text-primary)">23</text><text x="118" y="141" fill="var(--text-primary)">30</text><text x="178" y="141" fill="var(--text-primary)">34</text><text x="238" y="141" fill="var(--text-primary)">60</text>
+  </g>
+  <line x1="280" y1="97" x2="336" y2="97" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch09-2d-arr)"/>
+  <rect x="348" y="38" width="388" height="118" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="542" y="66" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Virtual 1D Range: [0 .. m*n - 1] = [0 .. 11]</text>
+  <text x="542" y="98" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">mid = 6 → r = 6 / 4 = 1, c = 6 % 4 = 2</text>
+  <text x="542" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">matrix[1][2] = 16 (O(log(m·n)))</text>
+</svg>
+<figcaption>Divide by the number of columns (n), never by rows (m), to map a virtual 1D index to (row, col).</figcaption>
+</figure>
 
-> [!CAUTION]
-> Always check `fast != nullptr && fast->next != nullptr` before advancing the fast pointer to prevent null-pointer dereference crashes.
+### 4. Find Peak Element: Slope-Following (`LC 162`)
 
-Let's now study multi-value sum reductions.
+Compare `nums[mid]` with `nums[mid + 1]`:
+- If `nums[mid] < nums[mid + 1]`, we are on an uphill slope, so a peak exists strictly right (`lo = mid + 1`).
+- Otherwise, a peak exists in `[lo, mid]` (`hi = mid`).
 
+### 5. Rotated Sorted Array (`LC 153, 33`)
 
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ linear time to detect cycles and locate midpoints.
-- **Auxiliary Space:** $O(1)$ pointer workspace.
+Rotating a sorted array produces two ascending ramps separated by a cliff drop.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="740" viewBox="0 0 740 205" class="diagram-svg" role="img" aria-label="Rotated sorted array [4, 5, 6, 7, 0, 1, 2] plotted as two ascending ramps with a drop-off cliff">
+  <line x1="44" y1="146" x2="432" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <line x1="44" y1="30" x2="44" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <polyline points="72,82 128,68 184,54 240,40" fill="none" stroke="var(--accent-color)" stroke-width="2.4"/>
+  <line x1="240" y1="40" x2="296" y2="128" stroke="var(--text-tertiary)" stroke-width="1.4"/>
+  <polyline points="296,128 352,114 408,100" fill="none" stroke="var(--text-secondary)" stroke-width="2.4"/>
+  <circle cx="72" cy="82" r="5" fill="var(--accent-color)"/>
+  <circle cx="128" cy="68" r="4.5" fill="var(--accent-color)"/>
+  <circle cx="184" cy="54" r="4.5" fill="var(--accent-color)"/>
+  <circle cx="240" cy="40" r="5.5" fill="var(--accent-color)"/>
+  <circle cx="296" cy="128" r="6" fill="var(--accent-color)" stroke="var(--bg-primary)" stroke-width="1.5"/>
+  <circle cx="352" cy="114" r="4.5" fill="var(--text-secondary)"/>
+  <circle cx="408" cy="100" r="4.5" fill="var(--text-secondary)"/>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <text x="72" y="174" fill="var(--text-primary)">4(l)</text>
+    <text x="128" y="174" fill="var(--text-tertiary)">5</text>
+    <text x="184" y="174" fill="var(--text-tertiary)">6</text>
+    <text x="240" y="174" font-weight="600" fill="var(--accent-color)">7(m)</text>
+    <text x="296" y="174" font-weight="600" fill="var(--accent-color)">0</text>
+    <text x="352" y="174" fill="var(--text-tertiary)">1</text>
+    <text x="408" y="174" fill="var(--text-primary)">2(r)</text>
+  </g>
+  <text x="156" y="26" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">left half sorted</text>
+  <rect x="456" y="34" width="264" height="132" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="588" y="60" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Key Checks</text>
+  <text x="588" y="86" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">LC 153 (find min):</text>
+  <text x="588" y="108" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">mid &gt; r → l = mid + 1</text>
+  <text x="588" y="134" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">LC 33 (find target):</text>
+  <text x="588" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">nums[l] &lt;= nums[mid]</text>
+</svg>
+<figcaption>At least one half is always sorted; check if target lies in that sorted half to discard the other half.</figcaption>
+</figure>
+
+### 6. Binary Search on the Answer Space (`LC 875, 1011`)
+
+When asked for the minimum feasible speed/capacity `x` within `D` hours/days:
+1. Bound `[lo, hi]`: Koko (`lo = 1, hi = max(piles)`); Ship Packages (`lo = max(weights), hi = sum(weights)`).
+2. Write an $O(n)$ feasibility check `ok(mid)`.
+3. Plug `ok` into the `firstTrue` lower-bound template.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="740" viewBox="0 0 740 205" class="diagram-svg" role="img" aria-label="Koko Eating Bananas answer space curve showing hours decreasing with eating speed k and feasible region k >= 4">
+  <line x1="76" y1="146" x2="616" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <line x1="76" y1="28" x2="76" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="346" y="192" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">Eating Speed k (range [1, 11])</text>
+  <text x="26" y="88" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)" transform="rotate(-90 26 88)">Hours</text>
+  <rect x="242" y="32" width="370" height="114" fill="var(--accent-color)" fill-opacity="0.09"/>
+  <text x="427" y="52" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Feasible: ok(k) = True (hours ≤ 8)</text>
+  <line x1="76" y1="90" x2="616" y2="90" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="628" y="95" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">h = 8</text>
+  <polyline points="118,34 164,42 210,74 256,90 302,90 348,104 394,112 440,112 486,112 532,112 578,120" fill="none" stroke="var(--text-primary)" stroke-width="2.2"/>
+  <circle cx="210" cy="74" r="4.5" fill="var(--text-tertiary)"/>
+  <circle cx="256" cy="90" r="6.5" fill="var(--accent-color)" stroke="var(--bg-primary)" stroke-width="1.6"/>
+  <line x1="256" y1="97" x2="256" y2="122" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="256" y="138" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700" fill="var(--accent-color)">k=4</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle" fill="var(--text-tertiary)">
+    <text x="118" y="168">1</text>
+    <text x="210" y="168">3</text>
+    <text x="256" y="168" font-weight="600" fill="var(--accent-color)">4</text>
+    <text x="348" y="168">6</text>
+    <text x="486" y="168">9</text>
+    <text x="578" y="168">11</text>
+  </g>
+</svg>
+<figcaption>As speed k increases, total hours stay flat or decrease. Binary search pinpoints k = 4 in O(n log(maxPile)).</figcaption>
+</figure>
 
 ---
 
+## Templates (C++)
 
-## Algorithmic Applications
-
-
-### Multi-Value Sums — Multi-Variable Reduction & Converging Pointers
-
-The multi-variable balance problem finds all unique combinations of calibration variables that sum to a target equilibrium value $T$.
-
-We reduce multi-variable sum problems to converging two-pointer subproblems by sorting the array, fixing outer loop variables, and scanning the remaining elements from both ends inward.
-
-```text
-Sorted Offsets: [ -4,  -1,  -1,  0,  1,  2 ]
-Fix Pivot i:  nums[i] = -4 -> Target for Two-Pointer = 0 - (-4) = 4
-Converging Pointers on [ -1, -1, 0, 1, 2 ] search for sum = 4
-```
-
-Sorting enables deterministic duplicate skipping across both fixed pivots and converging inner pointers:
-
-$$\text{if } (i > 0 \land \text{nums}[i] == \text{nums}[i-1]) \implies \text{continue}$$
-
-Let's implement the triplet equilibrium finder with duplicate skipping logic in $O(N^2)$ time and $O(1)$ extra space.
+### Exact Match (`LC 704`) & First True (`LC 35, 34, 875, 1011`)
 
 ```cpp
-// Tri-Sensor Equilibrium Search: Find all unique triplets summing to zero in O(N^2)
-vector<vector<int>> find_equilibrium_triplets(vector<int>& sensor_offsets) {
-    sort(sensor_offsets.begin(), sensor_offsets.end());
-    vector<vector<int>> result;
-    int n = sensor_offsets.size();
-
-    for (int i = 0; i < n - 2; ++i) {
-        // Skip duplicate outer pivot values
-        if (i > 0 && sensor_offsets[i] == sensor_offsets[i - 1]) continue;
-
-        int left = i + 1, right = n - 1;
-        int target = -sensor_offsets[i];
-
-        while (left < right) {
-            int current_sum = sensor_offsets[left] + sensor_offsets[right];
-            if (current_sum == target) {
-                result.push_back({sensor_offsets[i], sensor_offsets[left], sensor_offsets[right]});
-
-                // Skip identical inner duplicates
-                while (left < right && sensor_offsets[left] == sensor_offsets[left + 1]) left++;
-                while (left < right && sensor_offsets[right] == sensor_offsets[right - 1]) right--;
-
-                left++;
-                right--;
-            } else if (current_sum < target) {
-                left++; // Increase sum by shifting left pointer rightward
-            } else {
-                right--; // Decrease sum by shifting right pointer leftward
-            }
-        }
+// LC 704: Time: O(log n) | Space: O(1)
+int search(vector<int>& nums, int target) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) l = mid + 1;
+        else r = mid - 1;
     }
-    return result;
+    return -1;
+}
+
+// First True in [lo, hi]: Time: O(log R) | Space: O(1)
+int firstTrue(int lo, int hi, auto ok) {
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (ok(mid)) hi = mid;                  // mid feasible: keep candidate
+        else lo = mid + 1;                      // mid fails: move right
+    }
+    return lo;
 }
 ```
 
-#### Complexity Analysis
-- **Time Complexity:** $O(N^2)$ for 3-Variable Sum; $O(N^{K-1})$ for general $K$-Variable Sum.
-- **Auxiliary Space:** $O(1)$ extra space (excluding the output container).
-
----
-
-
-### Dual-Sequence Pointer Traversal — Sorted Merging & Intersections
-
-Dual-sequence traversal maintains pointer $i$ on sorted array $A$ and pointer $j$ on sorted array $B$, comparing elements to merge or intersect data in $O(N + M)$ time.
-
-This technique powers the merge step of Merge Sort, database merge joins, and search engine posting list intersections.
-
-```text
-Array A: [ 1,  3,  5 ]  (Pointer i)
-Array B: [ 2,  4,  6 ]  (Pointer j)
-Output:  [ 1,  2,  3,  4,  5,  6 ]
-Step 1: 1 < 2 -> Take 1 from A (i++)
-Step 2: 3 > 2 -> Take 2 from B (j++)
-```
-
-The total number of comparisons is bounded by the combined length of both sequences.
-
-$$\text{Total Operations} \le |A| + |B| = \Theta(N + M)$$
-
-Let's implement sorted array intersection in C++.
+### Peak (`LC 162`), Rotated Min (`LC 153`) & Rotated Target (`LC 33`)
 
 ```cpp
-// Intersect Two Sorted Arrays: O(N + M) Time, O(1) Extra Space
-vector<int> intersect_sorted_arrays(const vector<int>& a, const vector<int>& b) {
-    vector<int> intersection;
-    int i = 0, j = 0;
-    while (i < a.size() && j < b.size()) {
-        if (a[i] == b[j]) {
-            // Avoid duplicate additions
-            if (intersection.empty() || intersection.back() != a[i]) {
-                intersection.push_back(a[i]);
-            }
-            i++; j++;
-        } else if (a[i] < b[j]) {
-            i++; // a[i] cannot match any future element in b
+// LC 162: Time: O(log n) | Space: O(1)
+int findPeakElement(vector<int>& nums) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l < r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] < nums[mid + 1]) l = mid + 1;
+        else r = mid;
+    }
+    return l;
+}
+
+// LC 153: Time: O(log n) | Space: O(1)
+int findMin(vector<int>& nums) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l < r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] > nums[r]) l = mid + 1;
+        else r = mid;
+    }
+    return nums[l];
+}
+
+// LC 33: Time: O(log n) | Space: O(1)
+int searchRotated(vector<int>& nums, int target) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[l] <= nums[mid]) {             // <= handles 2-element subarray
+            if (nums[l] <= target && target < nums[mid]) r = mid - 1;
+            else l = mid + 1;
         } else {
-            j++; // b[j] cannot match any future element in a
+            if (nums[mid] < target && target <= nums[r]) l = mid + 1;
+            else r = mid - 1;
         }
     }
-    return intersection;
+    return -1;
 }
 ```
-
-| Step | Pointer $i$ | Pointer $j$ | Compared Values | Comparison | Action Taken |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Step 1 | $0$ (`1`) | $0$ (`2`) | $1 \text{ vs } 2$ | $1 < 2$ | Advance $i$ |
-| Step 2 | $1$ (`2`) | $0$ (`2`) | $2 \text{ vs } 2$ | Equal | **Add 2 to output**; Advance $i, j$ |
-| Step 3 | $2$ (`4`) | $1$ (`3`) | $4 \text{ vs } 3$ | $4 > 3$ | Advance $j$ |
-| Step 4 | $2$ (`4`) | $2$ (`5`) | $4 \text{ vs } 5$ | $4 < 5$ | Advance $i$ |
-| Step 5 | $3$ (`5`) | $2$ (`5`) | $5 \text{ vs } 5$ | Equal | **Add 5 to output**; Advance $i, j$ |
-
-```text
-Lane A: [ 1 ] -> [ 2 ] ---------> [ 4 ] -> [ 5 ]
-                  |                         |
-Lane B: --------> [ 2 ] -> [ 3 ] ---------> [ 5 ]
-Matches found simultaneously in a single coordinated sweep!
-```
-
-> [!TIP]
-> Dual-pointer sorted merging processes streaming data with $O(1)$ memory, making it ideal for external sorting on large disk datasets.
-
-Let's now study in-place compaction using read and write pointers.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N + M)$ linear time across both input collections.
-- **Auxiliary Space:** $O(1)$ extra space excluding the output container.
 
 ---
 
+## Worked Walkthrough
 
-## Compaction & String Operations
+Trace `minEatingSpeed(piles = [3, 6, 7, 11], h = 8)` using integer ceiling `(p + mid - 1) / mid`:
 
-
-### Sequence Partitioning & In-Place Pointer Compaction
-
-In-place compaction filters or deduplicates an array using a write pointer $w$ and a read pointer $r$ without allocating extra memory.
-
-The read pointer scans the full array, while the write pointer writes valid elements to the prefix of the array.
-
-```text
-Array: [ 1,  1,  2,  2,  3 ]
-w=0, r=0: Keep 1 -> arr[0]=1, w=1
-w=1, r=1: 1 == arr[w-1] -> Skip
-w=1, r=2: 2 != arr[w-1] -> Keep 2 -> arr[1]=2, w=2
-w=2, r=3: 2 == arr[w-1] -> Skip
-w=2, r=4: 3 != arr[w-1] -> Keep 3 -> arr[2]=3, w=3
-Deduplicated Prefix: [ 1, 2, 3 ], Length = 3
-```
-
-The compaction invariant guarantees that the prefix $[0 \dots w-1]$ holds the final deduplicated result.
-
-$$\text{arr}[0 \dots w-1] = \text{Deduplicated Prefix}, \quad \text{New Length} = w \le N$$
-
-Let's implement in-place deduplication of a sorted array.
-
-```cpp
-// In-Place Sorted Array Deduplication: O(N) Time, O(1) Space
-int remove_duplicates(vector<int>& nums) {
-    if (nums.empty()) return 0;
-    int write_ptr = 1;
-    for (int read_ptr = 1; read_ptr < nums.size(); ++read_ptr) {
-        if (nums[read_ptr] != nums[write_ptr - 1]) {
-            nums[write_ptr++] = nums[read_ptr]; // Write unique element
-        }
-    }
-    return write_ptr; // New valid array length
-}
-```
-
-| Step (`read_ptr`) | Value Read (`nums[r]`) | Compared With (`nums[w-1]`) | Action Taken | Write Pointer (`w`) | Array Prefix State |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Init | $-$ | $-$ | $-$ | $w = 1$ | `[1]` |
-| $r = 1$ | $1$ | $1$ | Duplicate $\to$ Skip | $w = 1$ | `[1]` |
-| $r = 2$ | $2$ | $1$ | Unique $\to$ Write | $w = 2$ | `[1, 2]` |
-| $r = 3$ | $2$ | $2$ | Duplicate $\to$ Skip | $w = 2$ | `[1, 2]` |
-| $r = 4$ | $3$ | $2$ | Unique $\to$ Write | $w = 3$ | **[1, 2, 3]** |
-
-```text
-[ Valid Deduplicated Region ] | [ Trailing Discarded Space ]
-[ nums[0] .. nums[w-1] ]      | [ nums[w] .. nums[N-1] ]
-```
-
-> [!IMPORTANT]
-> In read/write pointer compaction, always return the write pointer index $w$ as the new logical size of the array.
-
-Let's now examine two-pointer string validation and word reversal.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ single-pass linear scan.
-- **Auxiliary Space:** $O(1)$ in-place index workspace.
+| Step | `lo` | `hi` | `mid` | Hours $\sum \lceil p / \text{mid} \rceil$ | `hours <= 8`? | Update |
+| :--- | :---: | :---: | :---: | :--- | :---: | :--- |
+| 1 | `1` | `11` | `6` | `1 + 1 + 2 + 2 = 6` | True | `hi = 6` |
+| 2 | `1` | `6` | `3` | `1 + 2 + 3 + 4 = 10` | False | `lo = 4` |
+| 3 | `4` | `6` | `5` | `1 + 2 + 2 + 3 = 8` | True | `hi = 5` |
+| 4 | `4` | `5` | `4` | `1 + 2 + 2 + 3 = 8` | True | `hi = 4` |
+| Done | `4` | `4` | | Loop exits (`lo == hi`) | | **Return `4`** |
 
 ---
 
+## Edge Cases & Pitfalls
 
-### String Operations & Palindromic Validation Scans
-
-Two-pointer string techniques include palindromic validation, word boundary parsing, and in-place reversal.
-
-In palindromic validation, `left` and `right` pointers start at opposite ends and step inward, skipping non-alphanumeric characters and comparing characters.
-
-```text
-String: "A man, a plan, a canal: Panama"
-L -> 'A' (lower 'a')                     'a' <- R
-Pointers step inward, skipping punctuation:
-  'm' == 'm',  'a' == 'a',  'n' == 'n' ... ===> Symmetric Token Match!
-```
-
-The mathematical palindrome invariant requires character parity across symmetric index pairs.
-
-$$S \text{ is palindromic} \iff \forall i \in [0, \lfloor|S|/2\rfloor], \quad S[i] == S[|S| - 1 - i]$$
-
-Let's implement in-place word-by-word sentence reversal using a two-phase reversal strategy: reverse individual words first, then reverse the entire string.
-
-```cpp
-// Reverse Words in a Sentence In-Place: O(N) Time, O(1) Space
-void reverse_words_in_string(string& s) {
-    int n = s.size();
-    int start = 0;
-    // Phase 1: Reverse each individual word
-    for (int end = 0; end <= n; ++end) {
-        if (end == n || s[end] == ' ') {
-            int l = start, r = end - 1;
-            while (l < r) swap(s[l++], s[r--]);
-            start = end + 1;
-        }
-    }
-    // Phase 2: Reverse entire string
-    int l = 0, r = n - 1;
-    while (l < r) swap(s[l++], s[r--]);
-}
-```
-
-| Phase | Operation | String State |
+| Pitfall / Edge Case | Why It Breaks | Clean Fix |
 | :--- | :--- | :--- |
-| Start | Raw Input | `"the sky is blue"` |
-| Phase 1 (Word 1) | Reverse `"the"` | `"eht sky is blue"` |
-| Phase 1 (Word 2) | Reverse `"sky"` | `"eht yks is blue"` |
-| Phase 1 (Word 3) | Reverse `"is"` | `"eht yks si blue"` |
-| Phase 1 (Word 4) | Reverse `"blue"` | `"eht yks si eulb"` |
-| Phase 2 (Global) | Reverse entire string | **"blue is sky the"** |
-
-```text
-[ Word 1 ][ Word 2 ][ Word 3 ] ===> [ 1_rev ][ 2_rev ][ 3_rev ]
-                                                 |
-                                      (Global String Reverse)
-                                                 v
-[ Word 3 ][ Word 2 ][ Word 1 ] <=================+
-```
-
-> [!TIP]
-> Two-phase reversal (reversing each word in-place, then reversing the entire string) inverts sentence word order with zero heap allocations.
-
-This completes the Two Pointers chapter, establishing mastery over converging opposite-direction pointers, fast/slow Floyd cycles, multi-value sum reductions, dual-array merges, in-place compactions, and string scans.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear time across two passes.
-- **Auxiliary Space:** $O(1)$ in-place character swapping workspace.
+| `(l + r) / 2` overflow | `l + r` exceeds `INT_MAX` | Always write `l + (r - l) / 2` |
+| Infinite loop with `l = mid` and floor midpoint | When `r == l + 1`, `mid == l` | Pair `r = mid` with `l = mid + 1` |
+| Starting `lo = 1` in `Ship Packages` | Capacity `< max(weights)` cannot carry heaviest package | Start at `lo = *max_element(weights)` |
+| `mid * mid` overflow in `Sqrt(x)` | `10^9 * 10^9` overflows 32-bit `int` | Use `mid <= x / mid` or `long long` |
+| `hours` overflow in `Koko` | Large piles at speed `1` exceed `INT_MAX` | Accumulate `long long hours = 0;` |
+| `nums[l] < nums[mid]` in `LC 33` | Fails on 2-element subarray when `l == mid` | Use `nums[l] <= nums[mid]` |
+| `hi = n - 1` in `Search Insert Position` | Cannot return `n` when `target` exceeds all elements | Use half-open `lo = 0, hi = n` with `lo < hi` |
 
 ---
 
+## Key Takeaways
 
-## Cheat Sheet & Quick Reference
+1. **Match loop condition to updates:** `lo <= hi` discards `mid` on both sides; `lo < hi` keeps candidate `mid` in `hi = mid`.
+2. **Binary search the answer:** any monotonic feasibility test turns optimization into a $O(n \log R)$ loop.
+3. **Guard arithmetic:** use `lo + (hi - lo) / 2`, `mid <= x / mid`, and `long long` accumulators.
 
-| Two-Pointer Pattern | Setup / Pointer Movement | Primary Use Case | Time / Space |
-| :--- | :--- | :--- | :--- |
-| Converging Pointers | `L = 0`, `R = N-1`; move inward | Target value pairing, boundary optimization | $O(N)$ / $O(1)$ |
-| Fast & Slow Pointers | `slow += 1`, `fast += 2` | Cycle Detection, Midpoint, Happy Number | $O(N)$ / $O(1)$ |
-| Triplet Sum Reduction | Sort + Fixed Loop + Two Pointers | Unique 3-element target sums | $O(N^2)$ / $O(1)$ |
-| Dual-Array Merge | Pointer $i$ on $A$, pointer $j$ on $B$ | Sorted Merge, Intersections | $O(N+M)$ / $O(1)$ |
-| In-Place Compaction | Write pointer $w$, Read pointer $r$ | Tombstone compaction, duplicate filtering | $O(N)$ / $O(1)$ |
-| Palindrome Validation | `L` and `R` inward character comparison | String symmetry verification | $O(N)$ / $O(1)$ |
-| Two-Phase Reversal | Reverse words, then reverse all | Invert word order in-place | $O(N)$ / $O(1)$ |
+---
+
+## Problems in This Pattern
+
+- [704. Binary Search](../solutions/lc-0704.md)
+- [35. Search Insert Position](../solutions/lc-0035.md)
+- [69. Sqrt(x)](../solutions/lc-0069.md)
+- [34. Find First and Last Position of Element in Sorted Array](../solutions/lc-0034.md)
+- [74. Search a 2D Matrix](../solutions/lc-0074.md)
+- [162. Find Peak Element](../solutions/lc-0162.md)
+- [153. Find Minimum in Rotated Sorted Array](../solutions/lc-0153.md)
+- [33. Search in Rotated Sorted Array](../solutions/lc-0033.md)
+- [875. Koko Eating Bananas](../solutions/lc-0875.md)
+- [1011. Capacity To Ship Packages Within D Days](../solutions/lc-1011.md)

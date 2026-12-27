@@ -1,802 +1,461 @@
-# Chapter 6: Arrays & Vectors
+# Chapter 6: Sorting & Intervals
 
----
+> **Pattern 6 · 5 Problems · 5 Medium**
 
+Imposing order turns global pairwise comparisons into local neighborhood checks. Once numbers or ranges are sorted, duplicates sit side by side, overlapping intervals collide directly with the previous merged block, and greedy choices simplify to a single sweep.
 
+## Core Intuition
 
-## Array Structure & Representation
-
-
-
-### Static Arrays & Contiguous Memory Addressing
-
-Imagine a row of identical postal mailboxes numbered consecutively on a wall. Finding mailbox number 5 does not require inspecting boxes 0 through 4; you simply take 5 steps from the start.
-
-A static array is a contiguous block of homogeneous memory slots allocated in physical RAM, offering $O(1)$ random access through direct base address arithmetic.
-
-```text
-Slot Index:      [ 0 ]       [ 1 ]       [ 2 ]       [ 3 ]
-RAM Address:    0x1000      0x1004      0x1008      0x100C
-Byte Offset:   Base + 0    Base + 4    Base + 8    Base + 12
-Formula:       Address(i) = Base_Address + i * sizeof(int)
-```
-
-Because every element has identical byte width $w$, the hardware calculates the physical memory address in a single CPU instruction.
-
-$$\text{Loc}(A[i]) = \alpha + i \cdot w \quad \text{where } \alpha = \text{Base Address}, \; w = \text{Element Width in Bytes}$$
-
-Let's inspect how subscript notation `arr[i]` maps directly to pointer arithmetic `*(arr + i)`.
-
-```cpp
-// Pointer Arithmetic Equivalents in C++
-void array_addressing() {
-    int arr[4] = {10, 20, 30, 40};
-    int val0 = arr[0];       // Reads from *(arr + 0) -> 10
-    int val2 = *(arr + 2);   // Pointer offset arithmetic -> 30
-    int val3 = arr[3];       // Reads from *(arr + 3) -> 40
-}
-```
-
-In standard C++, array bracket notation `arr[i]` performs unchecked access. Modern C++ standard containers also provide `.at(i)`, which throws `out_of_range` on invalid indices.
-
-```cpp
-// Unchecked Subscript vs Bounds-Checked Access
-int safe_read(const vector<int>& arr, int index) {
-    if (index < 0 || index >= arr.size()) {
-        return -1; // Defensive bounds check
-    }
-    return arr[index]; // O(1) single-cycle direct read
-}
-```
-
-| Operation | Best-Case Time | Worst-Case Time | Space Complexity | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| Random Access (`A[i]`) | $O(1)$ | $O(1)$ | $O(1)$ | Direct pointer arithmetic |
-| Search (Unsorted) | $O(1)$ | $O(N)$ | $O(1)$ | Linear scan |
-| Insertion (End) | $O(1)$ | $O(1)$ | $O(1)$ | If capacity available |
-| Insertion (Middle) | $O(1)$ | $O(N)$ | $O(1)$ | Requires shifting elements right |
-| Deletion (Middle) | $O(1)$ | $O(N)$ | $O(1)$ | Requires shifting elements left |
-
-```text
-CPU Register [ Base: 0x1000 ] + [ Offset: 2 * 4 = 8 ]
-      |
-      ===> Memory Bus reads 4 bytes from 0x1008 in 1 cycle!
-```
-
-> [!WARNING]
-> Unchecked out-of-bounds array access in C++ does not halt automatically; it causes Undefined Behavior and silent memory corruption. Always validate indices.
-
-Let's now examine dynamic arrays (`vector`) that expand automatically when full.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(1)$ constant time for direct element lookup by index.
-- **Auxiliary Space:** $O(1)$ scalar calculation workspace.
-
----
-
-
-
-### Dynamic Arrays (Vectors) & Capacity Resizing Mechanics
-
-A dynamic array (such as `vector`) solves the fixed-capacity limit of static arrays by wrapping a heap-allocated buffer with a triplet of `(pointer, size, capacity)`.
-
-When adding an element causes `size == capacity`, the vector automatically allocates a new buffer with double the capacity, copies elements over, and deallocates the old buffer.
-
-```text
-Old Buffer (Capacity 4):  [ 1 ][ 2 ][ 3 ][ 4 ] (Full!)
-                               |
-New Buffer (Capacity 8):  [ 1 ][ 2 ][ 3 ][ 4 ][ 5 ][ . ][ . ][ . ]
-Old buffer freed; Vector pointer updated to new heap address.
-```
-
-Geometric capacity doubling ensures that the total number of reallocations remains logarithmic $\Theta(\log N)$ as elements are inserted.
-
-$$C_k = \gamma \cdot C_{k-1} \implies C_k = C_0 \cdot \gamma^k \quad (\text{Growth factor } \gamma = 2.0 \text{ in GCC, } 1.5 \text{ in MSVC})$$
-
-#### Core Operations & Member Function Reference
-
-| Category | Method / Idiom | Time Complexity | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Growth & Insertion** | `v.push_back(val)` | $O(1)$ amortized | Appends a copy/move of `val` to the end |
-| | `v.emplace_back(args...)` | $O(1)$ amortized | Constructs element in-place at the end |
-| | `v.insert(pos, val)` | $O(N)$ | Inserts `val` before iterator `pos`, shifting right |
-| **Element Access** | `v[i]` | $O(1)$ | Unchecked direct index lookup (fastest) |
-| | `v.at(i)` | $O(1)$ | Bounds-checked index lookup (throws `out_of_range`) |
-| | `v.front()`, `v.back()` | $O(1)$ | Returns reference to first / last element |
-| **Capacity & Memory** | `v.size()`, `v.capacity()`| $O(1)$ | Returns current element count vs allocated slots |
-| | `v.reserve(n)` | $O(N)$ once | Preallocates heap capacity for $\ge n$ elements |
-| | `v.shrink_to_fit()` | $O(N)$ | Requests deallocation of unused capacity |
-| **Iteration & Ranges** | `for (int x : v)` | $O(N)$ | Range-based for loop (read/copy) |
-| | `for (const auto& x : v)` | $O(N)$ | Range-based for loop by `const` reference (zero copy)|
-
-Let's build a custom dynamic vector structure to understand its internal memory lifecycle.
-
-```cpp
-// Custom Dynamic Vector Implementation
-struct MyVector {
-    int* data;
-    int size_count;
-    int cap;
-
-    MyVector() : size_count(0), cap(1) { data = new int[1]; }
-    ~MyVector() { delete[] data; }
-
-    void push_back(int val) {
-        if (size_count == cap) {
-            // Reallocation: Double capacity
-            cap *= 2;
-            int* new_data = new int[cap];
-            for (int i = 0; i < size_count; ++i) new_data[i] = data[i];
-            delete[] data;
-            data = new_data;
-        }
-        data[size_count++] = val;
-    }
-};
-```
-
-When the final number of elements is known in advance, using `.reserve(N)` preallocates the entire buffer upfront, eliminating all reallocation and copying overhead.
-
-```cpp
-// Eliminating Reallocation Churn with reserve()
-void populate_vector(int n) {
-    vector<int> v;
-    v.reserve(n); // Preallocates n slots in a single heap allocation
-    for (int i = 0; i < n; ++i) {
-        v.push_back(i); // Exactly n assignments, 0 reallocations!
-    }
-}
-```
-
-| Insertion # | Current `size` | Current `capacity` | Reallocation Triggered? | Elements Copied |
-| :--- | :--- | :--- | :--- | :--- |
-| Insertion 1 | $1$ | $1$ | Initial allocation | $0$ |
-| Insertion 2 | $2$ | $2$ | **Yes** (Doubled to 2) | $1$ |
-| Insertion 3 | $3$ | $4$ | **Yes** (Doubled to 4) | $2$ |
-| Insertion 4 | $4$ | $4$ | **No** (Fits in capacity) | $0$ |
-| Insertion 5 | $5$ | $8$ | **Yes** (Doubled to 8) | $4$ |
-| Insertion 8 | $8$ | $8$ | **No** (Fits in capacity) | $0$ |
-| Insertion 9 | $9$ | $16$ | **Yes** (Doubled to 16) | $8$ |
-
-```text
-Step 1: Allocate new heap buffer [ 0x5000 ... 0x5020 ] (8 slots)
-Step 2: Copy elements 1..4 from 0x2000 to 0x5000
-Step 3: Free old heap chunk 0x2000 (delete[] old_data)
-Step 4: Update internal data pointer to 0x5000
-```
+Suppose you have 50 unsorted meeting intervals and want to merge overlaps. Comparing every meeting against every other costs $O(n^2)$. The moment you **sort by start time**, each new meeting can only overlap the very last merged block, never an earlier one. One $O(n \log n)$ sort plus one $O(n)$ sweep solves the problem cleanly.
 
 > [!TIP]
-> Always call `vector.reserve(N)` before populating a vector if you know the approximate element count to avoid memory reallocation churn.
-
-Let's now mathematically prove that dynamic array insertions run in $O(1)$ amortized time.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ amortized time per `push_back`, $O(N)$ worst-case during a reallocation step.
-- **Auxiliary Space:** $O(N)$ heap capacity storage.
+> Most interval questions use one of two sorting keys:
+> - **Sort by start time** to **merge** or **sweep left-to-right** (LC 56, LC 57).
+> - **Sort by end time** to **keep the maximum number of non-overlapping intervals** (LC 435).
 
 ---
 
+## When to Use This Pattern
 
+| Cue in the Problem | Approach | Why / When NOT to Use |
+| :--- | :--- | :--- |
+| Sort arbitrary integers in $O(n \log n)$ worst-case | **Merge Sort** or **Heap Sort** | Use Counting/Radix Sort if keys are small bounded integers |
+| Fast in-memory sort or $k$-th order statistic | **Randomized Quick Sort** / **Quickselect** | Worst-case $O(n^2)$ if pivot is not randomized |
+| Exactly **3 distinct categories** (`0, 1, 2`) in 1 pass, $O(1)$ space | **Dutch National Flag** (3-way partition) | Does not generalize cheaply to $k$ arbitrary keys |
+| Combine overlapping `[start, end]` ranges | Sort by **start**, linear merge | Do not re-sort if input is already sorted and disjoint |
+| Sorted disjoint intervals + **one new interval** | **3-phase linear scan** ($O(n)$) | Do not pay $O(n \log n)$ to re-sort an already-sorted list |
+| Remove **minimum** intervals to eliminate overlaps | Greedy: sort by **end time** | Sorting by start time or length fails on long early intervals |
 
-### Amortized Analysis of Dynamic Array Growth (Aggregate & Banker's Methods)
+---
 
-Amortized analysis proves that even though an individual array reallocation takes $O(N)$ time, the average cost per insertion over a long sequence remains strictly $O(1)$.
+## Deep Concepts
 
-We formalize this using two classic analytical techniques: the Aggregate Method and the Accounting (Banker's) Method.
+### 1. Sorting Families: Quadratic, O(n log n), Linear & Quickselect (`LC 912`)
 
-```text
-Charge $3 per insertion:
-  $1 pays for current element write
-  $1 stored as credit on current element
-  $1 stored as credit on older element
-When doubling occurs, stored credit tokens pay for all copies!
-```
+Every interview expects fluency with all three sorting tiers:
 
-The Aggregate Method sums the total cost of all copies across $N$ insertions and divides by $N$.
+| Algorithm | Time (Best / Avg / Worst) | Extra Space | Stable? | Mental Model |
+| :--- | :--- | :---: | :---: | :--- |
+| **Bubble Sort** | $O(n)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | Yes | Swap adjacent inversions; early exit if a pass makes 0 swaps |
+| **Selection Sort** | $O(n^2)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | No | Pick minimum of unsorted suffix and swap into front (at most $n$ swaps) |
+| **Insertion Sort** | $O(n)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | Yes | Shift sorted prefix right to insert `key`; fast on tiny or nearly-sorted arrays |
+| **Merge Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n \log n)$ | $O(n)$ | Yes | Split in half, sort recursively, zip two sorted halves |
+| **Quick Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n^2)$ | $O(\log n)$ | No | Randomized pivot partitions `< pivot` and `> pivot`, recurse both sides |
+| **Heap Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n \log n)$ | $O(1)$ | No | Build max-heap in $O(n)$, repeatedly extract max to array back |
+| **Counting Sort** | $O(n + K)$ / $O(n + K)$ / $O(n + K)$ | $O(n + K)$ | Yes | Count shifted keys `x - minVal` in range $K$; breaks $\Omega(n \log n)$ bound |
+| **Radix Sort** | $O(d(n + b))$ | $O(n + b)$ | Yes | Stable counting sort digit by digit (LSD to MSD) in base $b$ |
 
-$$\text{Total Work} = N + \sum_{j=0}^{\lfloor\log_2 N\rfloor} 2^j = N + (2N - 1) < 3N \implies \frac{\text{Total Work}}{N} < \frac{3N}{N} = O(1)$$
+- **Stability:** Equal elements preserve their original relative order (essential when sorting by secondary key, then primary key).
+- **Quickselect ($k$-th element):** Same randomized partition as Quick Sort, except after placing the pivot at index `p`, recurse **only into the side containing `k`**. By the geometric series $n + n/2 + n/4 + \dots = 2n$, Quickselect runs in **$O(n)$ average time** and $O(1)$ extra space (iterative).
 
-Let's trace a simulation verifying that total copying steps remain bounded by $3N$.
+### 2. Dutch National Flag: 3-Way Partition (`LC 75`)
+
+When an array holds only `0`s, `1`s, and `2`s, **Dijkstra's Dutch National Flag** sorts in **one pass** and $O(1)$ space using three pointers (`low`, `mid`, `high`) across four regions:
+
+- `[0, low)`: confirmed `0`s
+- `[low, mid)`: confirmed `1`s
+- `[mid, high]`: **unknown** (unexamined)
+- `(high, n - 1]`: confirmed `2`s
+
+<figure class="diagram-figure diagram-wide">
+<svg width="760" viewBox="0 0 760 220" class="diagram-svg" role="img" aria-label="Dutch National Flag 3-way partition regions with low, mid, and high pointers">
+  <defs>
+    <marker id="ch06-dnf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)"/>
+    </marker>
+  </defs>
+  <text x="380" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Loop Invariant: Shrink Unknown Window [mid, high]</text>
+  <text x="108" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[0, low)</text>
+  <rect x="24" y="64" width="168" height="48" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="108" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">0  0  ...</text>
+  <text x="292" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[low, mid)</text>
+  <rect x="200" y="64" width="184" height="48" rx="6" fill="var(--accent-color)" fill-opacity="0.14" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="292" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">1  1  ...</text>
+  <text x="476" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[mid, high]</text>
+  <rect x="392" y="64" width="168" height="48" rx="6" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <text x="476" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-secondary)">?  ?  ?</text>
+  <text x="652" y="54" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">(high, n-1]</text>
+  <rect x="568" y="64" width="168" height="48" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="652" y="94" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">2  2  ...</text>
+  <line x1="200" y1="138" x2="200" y2="116" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch06-dnf-arrow)"/>
+  <text x="200" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">low</text>
+  <line x1="392" y1="138" x2="392" y2="116" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#ch06-dnf-arrow)"/>
+  <text x="392" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">mid</text>
+  <line x1="560" y1="138" x2="560" y2="116" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#ch06-dnf-arrow)"/>
+  <text x="560" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">high</text>
+  <rect x="24" y="170" width="712" height="40" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="132" y="195" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">0: swap(low++, mid++)</text>
+  <line x1="252" y1="178" x2="252" y2="202" stroke="var(--border-color)" stroke-width="1"/>
+  <text x="328" y="195" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">1: mid++</text>
+  <line x1="406" y1="178" x2="406" y2="202" stroke="var(--border-color)" stroke-width="1"/>
+  <text x="570" y="195" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">2: swap(mid, high--) (no mid++)</text>
+</svg>
+<figcaption>When nums[mid] == 2, the value pulled back from high came from the unknown region, so mid must stay put to inspect it.</figcaption>
+</figure>
+
+### 3. Interval Representation & Merge Intervals (`LC 56`)
+
+Two intervals `[a, b]` and `[c, d]` overlap iff $a \le d$ and $c \le b$. Once sorted by start time (`a <= c`), $a \le d$ holds automatically, so overlap reduces to `cur[0] <= merged.back()[1]`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="760" viewBox="0 0 760 228" class="diagram-svg" role="img" aria-label="Merging overlapping intervals on a number line, including a nested interval inset">
+  <text x="24" y="26" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Sorted by Start Time</text>
+  <line x1="36" y1="126" x2="492" y2="126" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="36" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">0</text>
+  <text x="132" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">4</text>
+  <text x="228" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">8</text>
+  <text x="324" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">12</text>
+  <text x="420" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">16</text>
+  <text x="480" y="148" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">18</text>
+  <rect x="60" y="42" width="54" height="24" rx="4" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="87" y="59" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[1,3]</text>
+  <rect x="84" y="72" width="96" height="24" rx="4" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="132" y="89" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[2,6]</text>
+  <text x="132" y="114" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--accent-color)">overlap (2 ≤ 3)</text>
+  <rect x="228" y="56" width="66" height="24" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="261" y="73" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[8,10]</text>
+  <rect x="396" y="56" width="84" height="24" rx="4" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="438" y="73" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[15,18]</text>
+  <text x="24" y="176" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">Merged Output</text>
+  <rect x="60" y="186" width="120" height="28" rx="5" fill="var(--accent-color)" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="120" y="206" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">[1, 6]</text>
+  <rect x="228" y="186" width="66" height="28" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="261" y="206" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[8,10]</text>
+  <rect x="396" y="186" width="84" height="28" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="438" y="206" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[15,18]</text>
+  <rect x="520" y="24" width="220" height="190" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
+  <text x="630" y="50" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Nested Case Trap</text>
+  <rect x="544" y="68" width="172" height="26" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="630" y="87" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[1, 10]</text>
+  <rect x="568" y="102" width="76" height="26" rx="4" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="606" y="121" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[2, 3]</text>
+  <text x="630" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">end = max(10, 3)</text>
+  <rect x="544" y="170" width="172" height="28" rx="5" fill="var(--accent-color)"/>
+  <text x="630" y="190" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">stays [1, 10]</text>
+</svg>
+<figcaption>After sorting by start time, only the last merged interval can overlap the current one. Take max(prevEnd, curEnd) so nested intervals like [2,3] never shrink [1,10].</figcaption>
+</figure>
+
+Step through each sorted interval comparison and merge decision:
+
+<div class="viz-widget" data-viz="merge-intervals"></div>
+
+### 4. Insert Interval: 3-Phase Linear Scan (`LC 57`)
+
+When `intervals` is already sorted and disjoint, inserting `newInterval` takes **$O(n)$** in three phases:
+1. **Strictly before:** While `intervals[i][1] < newInterval[0]`, push `intervals[i]`.
+2. **Overlapping zone:** While `intervals[i][0] <= newInterval[1]`, expand `newInterval` using `min` start and `max` end, then push `newInterval`.
+3. **Strictly after:** Push remaining intervals.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 210" class="diagram-svg" role="img" aria-label="Three-phase Insert Interval scan inserting [4,8] into sorted disjoint intervals">
+  <text x="390" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Insert [4, 8] into [1,2], [3,5], [6,7], [8,10], [12,16]</text>
+  <rect x="20" y="42" width="128" height="106" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="84" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-tertiary)">Phase 1: Left</text>
+  <rect x="160" y="42" width="436" height="106" rx="6" fill="var(--accent-color)" fill-opacity="0.1" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="378" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Phase 2: Absorb (cur.start ≤ 8)</text>
+  <rect x="608" y="42" width="152" height="106" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="684" y="64" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-tertiary)">Phase 3: Right</text>
+  <rect x="44" y="76" width="80" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="84" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[1, 2]</text>
+  <rect x="180" y="76" width="108" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="234" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[3, 5]</text>
+  <rect x="308" y="76" width="108" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="362" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[6, 7]</text>
+  <rect x="436" y="76" width="132" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="502" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[8, 10]</text>
+  <rect x="628" y="76" width="112" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="684" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[12, 16]</text>
+  <rect x="236" y="114" width="268" height="24" rx="4" fill="var(--accent-color)" fill-opacity="0.28" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="370" y="132" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">newInterval = [4, 8]</text>
+  <text x="20" y="186" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">Result:</text>
+  <rect x="92" y="164" width="84" height="30" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="134" y="185" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[1, 2]</text>
+  <rect x="196" y="164" width="368" height="30" rx="5" fill="var(--accent-color)"/>
+  <text x="380" y="185" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">[min(3,4), max(10,8)] = [3, 10]</text>
+  <rect x="584" y="164" width="112" height="30" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="640" y="185" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[12, 16]</text>
+</svg>
+<figcaption>Each existing interval falls into one of three sequential phases, giving guaranteed O(n) time.</figcaption>
+</figure>
+
+### 5. Non-Overlapping Intervals: Greedy Sort-by-End (`LC 435`)
+
+Minimizing removed intervals equals maximizing kept non-overlapping intervals ($n - \text{kept}$). Always pick the remaining interval that **finishes earliest** (`min end`). By an exchange argument, replacing any optimal first interval with an earlier-finishing one never creates new conflicts with later intervals.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="760" viewBox="0 0 760 205" class="diagram-svg" role="img" aria-label="Comparing sort by end time versus keeping a long early interval in Non-overlapping Intervals">
+  <text x="190" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-secondary)">Bad Choice: Pick Long [1, 3]</text>
+  <rect x="20" y="40" width="340" height="122" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="40" y="56" width="176" height="28" rx="4" fill="var(--accent-color)" fill-opacity="0.25" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="128" y="76" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">keep [1, 3]</text>
+  <rect x="40" y="92" width="128" height="24" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="104" y="109" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[1,2] drop</text>
+  <rect x="176" y="92" width="128" height="24" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="240" y="109" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[2,3] drop</text>
+  <rect x="248" y="56" width="92" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="294" y="76" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">[3, 4]</text>
+  <text x="190" y="188" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Kept 2 · Removed 2 (suboptimal)</text>
+  <text x="570" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--accent-color)">Optimal: Sort by End Time</text>
+  <rect x="400" y="40" width="340" height="122" rx="8" fill="var(--bg-secondary)" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <rect x="420" y="56" width="92" height="28" rx="4" fill="var(--accent-color)"/>
+  <text x="466" y="76" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">[1, 2]</text>
+  <rect x="524" y="56" width="92" height="28" rx="4" fill="var(--accent-color)"/>
+  <text x="570" y="76" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">[2, 3]</text>
+  <rect x="628" y="56" width="92" height="28" rx="4" fill="var(--accent-color)"/>
+  <text x="674" y="76" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--bg-primary)">[3, 4]</text>
+  <rect x="420" y="102" width="240" height="28" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.2"/>
+  <text x="540" y="121" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-tertiary)">[1, 3] dropped (1 &lt; 2)</text>
+  <text x="570" y="188" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Kept 3 · Removed 1 (optimal)</text>
+</svg>
+<figcaption>Finishing earliest frees the timeline sooner. Touching endpoints [1,2] and [2,3] do not overlap in LC 435.</figcaption>
+</figure>
+
+---
+
+## Templates (C++)
+
+### Quadratic Sorts (Bubble, Selection, Insertion)
+
+*Time: $O(n^2)$ · Space: $O(1)$*
 
 ```cpp
-// Amortized Cost Step Counter Simulation
-void simulate_amortized_growth(int n) {
-    int total_copies = 0;
-    int capacity = 1;
-    for (int size = 1; size <= n; ++size) {
-        if (size > capacity) {
-            total_copies += (size - 1); // Cost of copying old elements
-            capacity *= 2;
+void bubbleSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (a[j] > a[j + 1]) {
+                swap(a[j], a[j + 1]);
+                swapped = true;
+            }
         }
-        total_copies += 1; // Cost of inserting the new element
+        if (!swapped) break; // early exit when already sorted
     }
-    // Verifies: total_copies < 3 * n
-}
-```
-
-| Element Inserted | Capacity Before | Capacity After | Write Work | Copy Work | Total Step Cost | Cumulative Cost |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Element 1 | $1$ | $1$ | $1$ | $0$ | $1$ | $1$ |
-| Element 2 | $1$ | $2$ | $1$ | $1$ | $2$ | $3$ |
-| Element 3 | $2$ | $4$ | $1$ | $2$ | $3$ | $6$ |
-| Element 4 | $4$ | $4$ | $1$ | $0$ | $1$ | $7$ |
-| Element 5 | $4$ | $8$ | $1$ | $4$ | $5$ | $12$ |
-| Element 8 | $8$ | $8$ | $1$ | $0$ | $1$ | $15$ |
-
-```text
-Array: [ 1 ][ 2 ][ 3 ][ 4 ][ 5 ][ 6 ][ 7 ][ 8 ]
-Tokens: [$0][$0][$0][$0][$2][$2][$2][$2]
-Elements 5 through 8 hold 4 x $2 = $8 in tokens.
-Next jump to capacity 16 costs exactly $8 to copy! (Self-funded)
-```
-
-The Potential Method uses the potential function $\Phi = 2 \cdot \text{size} - \text{capacity}$ to prove that the potential is always non-negative and pays for doubling costs.
-
-> [!CAUTION]
-> Shrinking a dynamic array when it is 50% full creates costly thrashing if insertions and deletions alternate. Shrink only when capacity drops to 25% full.
-
-Let's now expand memory mapping principles to multidimensional arrays.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ amortized time per insertion.
-- **Auxiliary Space:** $O(N)$ heap capacity storage.
-
----
-
-
-
-### Multi-Dimensional Arrays & Row/Column-Major Memory Layouts
-
-Computer memory is a physical 1D sequence of byte addresses. Multidimensional arrays flatten 2D or 3D coordinate grids into this 1D address space.
-
-Row-Major Order (standard in C and C++) stores elements row by row, while Column-Major Order (used in Fortran and MATLAB) stores elements column by column.
-
-```text
-2D Grid (3 Rows x 4 Cols):
-Row 0: [ A00 ][ A01 ][ A02 ][ A03 ]
-Row 1: [ A10 ][ A11 ][ A12 ][ A13 ]
-Row 2: [ A20 ][ A21 ][ A22 ][ A23 ]
-Linear RAM: [ Row 0 ][ Row 1 ][ Row 2 ]
-Formula:    1D Index = r * NUM_COLS + c
-```
-
-The mathematical formula maps 2D and 3D coordinates to a single 1D memory offset.
-
-$$\text{Index}_{\text{2D}}(r, c) = r \cdot C + c, \quad \text{Index}_{\text{3D}}(i, j, k) = i \cdot (R \cdot C) + j \cdot C + k$$
-
-Iterating through a matrix row by row accesses memory sequentially, maximizing CPU cache hits. Column-by-column iteration jumps across rows, causing frequent cache misses.
-
-```cpp
-// Cache-Friendly (Row-Major) vs Cache-Thrashing Traversal
-const int R = 1000, C = 1000;
-int matrix[R][C];
-
-// Fast: Unit stride traversal (Sequential cache line loads)
-long long sum_row_major() {
-    long long total = 0;
-    for (int r = 0; r < R; ++r) {
-        for (int c = 0; c < C; ++c) total += matrix[r][c];
-    }
-    return total;
 }
 
-// Slow: Strided traversal (Jumps by 1000 ints on every step)
-long long sum_col_major() {
-    long long total = 0;
-    for (int c = 0; c < C; ++c) {
-        for (int r = 0; r < R; ++r) total += matrix[r][c];
+void selectionSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; ++i) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; ++j)
+            if (a[j] < a[minIdx]) minIdx = j;
+        swap(a[i], a[minIdx]);
     }
-    return total;
 }
-```
 
-| Traversal Pattern | Memory Access Stride | Cache Miss Rate | Approximate Runtime ($1000 \times 1000$) |
-| :--- | :--- | :--- | :--- |
-| Row-Major (`r` outer, `c` inner) | $1$ integer ($4$ bytes) | **Near 0%** (Sequential) | $\approx 1.2 \text{ ms}$ (**10x faster**) |
-| Col-Major (`c` outer, `r` inner) | $1000$ integers ($4 \text{ KB}$) | **High** (Cache thrashing) | $\approx 12.8 \text{ ms}$ |
-
-```text
-Accessing A[0][0] loads 64 bytes (16 integers: A[0][0]..A[0][15])
-Row-Major:   Next 15 reads hit L1 cache instantly! (0 ns delay)
-Col-Major:   Next read accesses A[1][0] -> Cache Miss! (100 ns wait)
-```
-
-> [!TIP]
-> Storing 2D grids in a single flattened 1D `vector<int> arr(R * C)` eliminates pointer indirection and provides optimal CPU cache performance.
-
-Let's now examine multi-directional array scanning patterns.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(R \cdot C)$ operations to visit every cell in an $R \times C$ matrix.
-- **Auxiliary Space:** $O(1)$ auxiliary scalar state during traversal.
-
----
-
-
-
-## Array Iteration & Indexing
-
-
-
-### Array Traversals & Multi-Directional Scans
-
-Array traversal techniques include forward sweeps, reverse scans, and two-pass prefix/suffix accumulations.
-
-In the boundary capacity scoring problem, we compute for each sensor station $\text{ans}[i]$ the combined ambient intensity metric equal to the product of all station ratings to its left multiplied by all ratings to its right, without using division.
-
-```text
-Station Ratings: [  1  ]   [  2  ]   [  3  ]   [  4  ]
-Left Prefix:     [  1  ]   [  1  ]   [  2  ]   [  6  ] (Product left)
-Right Suffix:    [ 24  ]   [ 12  ]   [  4  ]   [  1  ] (Product right)
-Output Score:    [ 24  ]   [ 12  ]   [  8  ]   [  6  ] (Pref * Suff)
-```
-
-The mathematical invariant defines each element as the product of disjoint left and right prefix spans.
-
-$$\text{Ans}[i] = \text{Prefix}[i - 1] \times \text{Suffix}[i + 1] \quad (\text{where } \text{Prefix}[-1] = 1, \; \text{Suffix}[N] = 1)$$
-
-We can optimize auxiliary space to $O(1)$ by accumulating prefix products directly in the output vector and tracking suffix products using a running scalar variable.
-
-```cpp
-// Surrounding Intensity Accumulator: O(N) Time, O(1) Extra Space
-vector<int> compute_surrounding_intensity_products(const vector<int>& ratings) {
-    int n = ratings.size();
-    vector<int> ans(n, 1);
-
-    // Pass 1: Forward prefix scan
-    int prefix = 1;
-    for (int i = 0; i < n; ++i) {
-        ans[i] = prefix;
-        prefix *= ratings[i];
-    }
-
-    // Pass 2: Backward suffix sweep
-    int suffix = 1;
-    for (int i = n - 1; i >= 0; --i) {
-        ans[i] *= suffix; // Multiply accumulated prefix by current suffix
-        suffix *= ratings[i];
-    }
-    return ans;
-}
-```
-
-| Index ($i$) | Input Rating (`ratings[i]`) | Prefix Product (Pass 1) | Suffix Product (Pass 2) | Final Intensity (`ans[i]`) |
-| :--- | :--- | :--- | :--- | :--- |
-| $0$ | $1$ | $1$ | $24$ | $24$ |
-| $1$ | $2$ | $1$ | $12$ | $12$ |
-| $2$ | $3$ | $2$ | $4$ | $8$ |
-| $3$ | $4$ | $6$ | $1$ | $6$ |
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ across two linear sweeps of the array.
-- **Auxiliary Space:** $O(1)$ auxiliary workspace (excluding the output array).
-
----
-
-
-
-### Index Arithmetic & Circular Array Modulo Wrap
-
-A circular array treats a linear buffer as a continuous ring where index $N-1$ wraps seamlessly back to index $0$.
-
-We use modulo arithmetic for stepping forward, stepping backward, and computing circular distance between two indices.
-
-```text
-                         [ 0 ]
-                    /             \
-               [ 5 ]               [ 1 ]
-                 |                   |
-               [ 4 ]               [ 2 ]
-                    \             /
-                         [ 3 ]
-Forward Step: (i + 1) % N  |  Backward Step: (i - 1 + N) % N
-```
-
-The mathematical formulas ensure indices remain within valid buffer bounds $[0, N-1]$.
-
-$$\text{Next}(i, k) = (i + k) \bmod N, \quad \text{Prev}(i, k) = (i - k + N) \bmod N$$
-
-Let's implement a fixed-size Circular Queue using these index wrapping formulas.
-
-```cpp
-// Circular Queue Implementation using Array
-struct CircularQueue {
-    vector<int> buffer;
-    int head, tail, count, cap;
-
-    CircularQueue(int k) : buffer(k), head(0), tail(0), count(0), cap(k) {}
-
-    bool enqueue(int val) {
-        if (count == cap) return false; // Buffer full
-        buffer[tail] = val;
-        tail = (tail + 1) % cap; // Modulo forward step
-        count++;
-        return true;
-    }
-
-    bool dequeue() {
-        if (count == 0) return false; // Buffer empty
-        head = (head + 1) % cap; // Modulo forward step
-        count--;
-        return true;
-    }
-};
-```
-
-| Operation | Value | `head` Index | `tail` Index | `count` | Buffer State |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Initial | $-$ | $0$ | $0$ | $0$ | `[., ., ., .]` |
-| `enqueue(10)` | $10$ | $0$ | $1$ | $1$ | `[10, ., ., .]` |
-| `enqueue(20)` | $20$ | $0$ | $2$ | $2$ | `[10, 20, ., .]` |
-| `dequeue()` | $-$ | $1$ | $2$ | $1$ | `[., 20, ., .]` |
-| `enqueue(30)` | $30$ | $1$ | $3$ | $2$ | `[., 20, 30, .]` |
-| `enqueue(40)` | $40$ | $1$ | $0$ (Wrap!) | $3$ | `[., 20, 30, 40]` |
-
-```text
-Step 1: tail wraps past index N-1 to slot 0: tail = (3 + 1) % 4 = 0
-Step 2: Unconsumed elements span from head=1 to tail=0 (3 items)
-Distance Formula: (tail - head + cap) % cap = (0 - 1 + 4) % 4 = 3
-```
-
-> [!IMPORTANT]
-> In C++, `(i - 1) % N` produces a negative number when $i = 0$. Always write `(i - 1 + N) % N` to ensure positive wrap-around.
-
-Let's now examine in-place element segregation using the Dutch National Flag algorithm.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ constant time per circular queue push and pop operation.
-- **Auxiliary Space:** $O(K)$ fixed buffer capacity.
-
----
-
-
-
-### In-Place Transformations & Element Segregation (Dutch National Flag)
-
-In-place array partitioning segregates elements based on specific values or properties without allocating auxiliary arrays.
-
-The Dutch National Flag algorithm (3-Way Partitioning) classifies elements into three contiguous priority zones (such as Low, Medium, High tiers) in a single pass using three pointers.
-
-```text
-[ 0 .. low-1 ] | [ low .. mid-1 ] | [ mid .. high ] | [ high+1 .. N-1 ]
- Tier 0 (Low)  |  Tier 1 (Medium) |  Unclassified   |  Tier 2 (High)
-Pointer Action: Expand classified zones; shrink unclassified middle!
-```
-
-Loop invariants maintain four disjoint array regions throughout execution:
-
-$$\text{low} \le \text{mid} \le \text{high} + 1$$
-
-Let's implement both two-pointer compaction (filtering inactive tombstone markers `-1` to the end) and 3-way tier segregation in $O(N)$ time and $O(1)$ space.
-
-```cpp
-// In-Place Tombstone Compaction: O(N) Time, O(1) Space
-void compact_tombstone_records(vector<int>& records) {
-    int insert_pos = 0;
-    int n = records.size();
-    for (int i = 0; i < n; ++i) {
-        if (records[i] != -1) { // Non-tombstone record
-            swap(records[insert_pos++], records[i]);
+void insertionSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 1; i < n; ++i) {
+        int key = a[i], j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            --j;
         }
-    }
-}
-
-// 3-Tier Packet Priority Segregation: O(N) Single-Pass Partition
-void segregate_packet_priority_tiers(vector<int>& packets) {
-    int low = 0, mid = 0, high = packets.size() - 1;
-
-    while (mid <= high) {
-        if (packets[mid] == 0) {
-            swap(packets[low++], packets[mid++]); // Expand Tier 0
-        } else if (packets[mid] == 1) {
-            mid++;                               // Expand Tier 1
-        } else {
-            swap(packets[mid], packets[high--]);  // Expand Tier 2 (Do not advance mid!)
-        }
+        a[j + 1] = key;
     }
 }
 ```
 
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ single-pass linear scan; each element is swapped at most twice.
-- **Auxiliary Space:** $O(1)$ in-place pointer workspace.
+### Merge Sort, Randomized Quick Sort & Heap Sort
 
----
-
-
-
-## Algorithmic Applications & Searches
-
-
-
-### Cyclic Array Shifts & Reversal Invariants
-
-Rotating an array of $N$ elements right by $K$ positions shifts elements circularly, wrapping trailing elements to the front.
-
-While a naive approach uses an $O(N)$ auxiliary copy buffer, the 3-step in-place reversal algorithm rotates the array in $O(N)$ time and $O(1)$ space.
-
-```text
-Initial Array:          [ 1, 2, 3, 4 | 5, 6, 7 ]  (Rotate right by 3)
-Step 1 (Reverse All):   [ 7, 6, 5 | 4, 3, 2, 1 ]
-Step 2 (Reverse First 3): [ 5, 6, 7 | 4, 3, 2, 1 ]
-Step 3 (Reverse Last 4):  [ 5, 6, 7 | 1, 2, 3, 4 ] (Fully Rotated!)
-```
-
-The mathematical composition of reversals preserves relative sub-block ordering while swapping their positions.
-
-$$\text{Rotate}(A, k) = \text{rev}(\text{rev}(A[0 \dots k-1]) \circ \text{rev}(A[k \dots N-1]))$$
-
-Let's implement the 3-step reversal algorithm using a two-pointer reverse helper.
+*Time: $O(n \log n)$ (Quick Sort avg; Merge/Heap worst-case)*
 
 ```cpp
-// In-Place Array Rotation via 3 Reversals: O(N) Time, O(1) Space
-void reverse_range(vector<int>& nums, int l, int r) {
-    while (l < r) {
-        swap(nums[l++], nums[r--]);
+void mergeSort(vector<int>& nums, int l, int r, vector<int>& buf) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSort(nums, l, m, buf);
+    mergeSort(nums, m + 1, r, buf);
+    int i = l, j = m + 1, k = l;
+    while (i <= m && j <= r)
+        buf[k++] = (nums[i] <= nums[j]) ? nums[i++] : nums[j++]; // <= keeps stability
+    while (i <= m) buf[k++] = nums[i++];
+    while (j <= r) buf[k++] = nums[j++];
+    for (int t = l; t <= r; ++t) nums[t] = buf[t];
+}
+
+int partitionRand(vector<int>& a, int l, int r) {
+    int pIdx = l + rand() % (r - l + 1);
+    swap(a[pIdx], a[r]);
+    int pivot = a[r], i = l;
+    for (int j = l; j < r; ++j) {
+        if (a[j] < pivot) swap(a[i++], a[j]);
+    }
+    swap(a[i], a[r]);
+    return i;
+}
+
+void quickSort(vector<int>& a, int l, int r) {
+    if (l >= r) return;
+    int p = partitionRand(a, l, r);
+    quickSort(a, l, p - 1);
+    quickSort(a, p + 1, r);
+}
+
+void siftDown(vector<int>& a, int n, int i) {
+    while (true) {
+        int largest = i, L = 2 * i + 1, R = 2 * i + 2;
+        if (L < n && a[L] > a[largest]) largest = L;
+        if (R < n && a[R] > a[largest]) largest = R;
+        if (largest == i) break;
+        swap(a[i], a[largest]);
+        i = largest;
     }
 }
 
-void rotate_array(vector<int>& nums, int k) {
-    int n = nums.size();
-    if (n == 0) return;
-    k = k % n; // Normalize k to handle rotations where k >= n
-
-    reverse_range(nums, 0, n - 1);     // Step 1: Reverse entire array
-    reverse_range(nums, 0, k - 1);     // Step 2: Reverse first k elements
-    reverse_range(nums, k, n - 1);     // Step 3: Reverse remaining n-k elements
+void heapSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = n / 2 - 1; i >= 0; --i) siftDown(a, n, i); // O(n) build
+    for (int end = n - 1; end > 0; --end) {
+        swap(a[0], a[end]);
+        siftDown(a, end, 0);
+    }
 }
 ```
 
-| Reversal Phase | Sub-Range Reversed | Array State Before Phase | Array State After Phase |
-| :--- | :--- | :--- | :--- |
-| Start | None | `[1, 2, 3, 4, 5, 6, 7]` | `[1, 2, 3, 4, 5, 6, 7]` |
-| Phase 1 | `[0, 6]` (Entire array) | `[1, 2, 3, 4, 5, 6, 7]` | `[7, 6, 5, 4, 3, 2, 1]` |
-| Phase 2 | `[0, 2]` (First $k=3$) | `[7, 6, 5, 4, 3, 2, 1]` | `[5, 6, 7, 4, 3, 2, 1]` |
-| Phase 3 | `[3, 6]` (Last $n-k=4$) | `[5, 6, 7, 4, 3, 2, 1]` | **[5, 6, 7, 1, 2, 3, 4]** |
-
-```text
-Block A: [ 1, 2, 3, 4 ]    Block B: [ 5, 6, 7 ]
-Target: Move Block B in front of Block A -> [ Block B ][ Block A ]
-3 reversals seamlessly invert block ordering without extra buffers!
-```
-
-> [!TIP]
-> Always normalize the rotation count with `k = k % n` at the start of your function to handle inputs where $K \ge N$.
-
-Let's now compare linear search against binary search on arrays.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear time to reverse ranges (each element swapped twice).
-- **Auxiliary Space:** $O(1)$ in-place swapping workspace.
-
----
-
-
-
-### Value Searches — Unsorted Linear Search vs Sorted Binary Search
-
-Searching for a target value is a foundational array operation. The structure of the data determines whether search takes linear or logarithmic time.
-
-Unsorted arrays require Linear Search ($O(N)$), whereas sorted arrays allow Binary Search ($O(\log N)$) through interval bisection.
-
-```text
-Linear Search: Discards 1 candidate element per comparison -> O(N)
-Binary Search: Discards 50% of remaining candidates per step -> O(log N)
-```
-
-The mathematical complexity comparison highlights the power of sorted search spaces.
-
-$$T_{\text{linear}}(N) = \Theta(N), \quad T_{\text{binary}}(N) = T(N/2) + O(1) = \Theta(\log_2 N)$$
-
-Let's implement both search strategies in C++.
+### Counting Sort, Radix Sort & Quickselect (k-th Smallest)
 
 ```cpp
-// Linear Search on Unsorted Array: O(N)
-int linear_search_array(const vector<int>& arr, int target) {
-    for (int i = 0; i < arr.size(); ++i) {
-        if (arr[i] == target) return i; // Target found
-    }
-    return -1; // Target absent
+// Counting Sort: Time: O(n + K) | Space: O(n + K)
+void countingSort(vector<int>& a) {
+    if (a.empty()) return;
+    int lo = *min_element(a.begin(), a.end());
+    int hi = *max_element(a.begin(), a.end());
+    vector<int> cnt(hi - lo + 1, 0);
+    for (int x : a) ++cnt[x - lo];
+    int idx = 0;
+    for (int v = 0; v < (int)cnt.size(); ++v)
+        while (cnt[v]--) a[idx++] = v + lo;
 }
 
-// Binary Search on Sorted Array: O(log N)
-int binary_search_array(const vector<int>& arr, int target) {
-    int low = 0, high = arr.size() - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2; // Avoids integer overflow
-        if (arr[mid] == target) return mid;
-        else if (arr[mid] < target) low = mid + 1; // Discard left half
-        else high = mid - 1;                       // Discard right half
+// Radix Sort (handles negatives via INT_MIN offset): Time: O(d * (n + 256))
+void radixSort(vector<int>& a) {
+    if (a.empty()) return;
+    int n = a.size();
+    vector<unsigned int> u(n), tmp(n);
+    for (int i = 0; i < n; ++i)
+        u[i] = static_cast<unsigned int>(a[i]) ^ 0x80000000u; // flip sign bit
+    for (int shift = 0; shift < 32; shift += 8) {
+        int cnt[256] = {};
+        for (unsigned int x : u) ++cnt[(x >> shift) & 255u];
+        for (int i = 1; i < 256; ++i) cnt[i] += cnt[i - 1];
+        for (int i = n - 1; i >= 0; --i)
+            tmp[--cnt[(u[i] >> shift) & 255u]] = u[i]; // reverse preserves stability
+        u.swap(tmp);
+    }
+    for (int i = 0; i < n; ++i)
+        a[i] = static_cast<int>(u[i] ^ 0x80000000u);
+}
+
+// Quickselect (0-indexed k-th smallest): Time: O(n) avg | Space: O(1)
+int quickSelect(vector<int>& a, int k) {
+    int l = 0, r = static_cast<int>(a.size()) - 1;
+    while (l <= r) {
+        int p = partitionRand(a, l, r);
+        if (p == k) return a[p];
+        if (p < k) l = p + 1;
+        else r = p - 1;
     }
     return -1;
 }
 ```
 
-| Dataset Size ($N$) | Linear Search Comparisons ($N$) | Binary Search Comparisons ($\log_2 N$) | Speedup Factor |
-| :--- | :--- | :--- | :--- |
-| $1,000$ ($10^3$) | $1,000$ | $\approx 10$ | **100x** |
-| $1,000,000$ ($10^6$) | $1,000,000$ | $\approx 20$ | **50,000x** |
-| $1,000,000,000$ ($10^9$) | $1,000,000,000$ | $\approx 30$ | **33,000,000x** |
-
-```text
-Predicate P(x): (arr[x] >= Target)
-Array Evaluates: [ F,  F,  F,  T,  T,  T,  T ]
-                               ^
-Binary Search finds the exact first 'T' boundary in O(log N) steps!
-```
-
-> [!IMPORTANT]
-> Binary Search requires the array to be monotonically sorted. Running Binary Search on an unsorted array returns incorrect results silently.
-
-Let's now examine how hardware CPU caches interact with array memory layouts.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(N)$ for Linear Search; $O(\log N)$ for Binary Search.
-- **Auxiliary Space:** $O(1)$ scalar index workspace.
-
----
-
-
-
-## Hardware & Memory Analysis
-
-
-
-### CPU Cache Locality & Hardware Pre-Fetching
-
-Modern CPUs execute instructions in fractions of a nanosecond, but fetching data from main system RAM takes roughly 50 to 100 nanoseconds.
-
-To bridge this speed gap, the CPU uses hardware cache hierarchies (L1, L2, L3) and pre-fetchers to load contiguous memory lines before they are explicitly requested.
-
-```text
-Registers:  < 1 ns   | 64-bit direct processor registers
-L1 Cache:     1 ns   | 32 KB per core, 64-byte Cache Lines
-L2 Cache:     4 ns   | 512 KB per core
-L3 Cache:    10 ns   | 32 MB shared cache
-Main RAM:   100 ns   | Gigabytes capacity (100x slower than L1!)
-```
-
-Accessing main RAM is roughly 100 times slower than reading from the L1 cache, making cache hit rates the dominant factor in real-world performance.
-
-$$\text{RAM Latency} \approx 100 \times \text{L1 Cache Latency} \implies \text{Cache hit rates dictate practical execution speed}$$
-
-Let's benchmark unit-stride sequential access versus strided access across a large array.
+### Dutch National Flag & Interval Templates (`LC 75, 56, 57, 435`)
 
 ```cpp
-// Cache Stride Benchmark Simulation
-const int SIZE = 16000000;
-int big_arr[SIZE];
-
-// Fast: Sequential Unit-Stride Access (Pre-fetcher streams cache lines)
-long long sequential_read() {
-    long long total = 0;
-    for (int i = 0; i < SIZE; ++i) total += big_arr[i];
-    return total;
+// LC 75: Sort Colors: Time: O(n) | Space: O(1)
+void sortColors(vector<int>& nums) {
+    int low = 0, mid = 0, high = static_cast<int>(nums.size()) - 1;
+    while (mid <= high) {
+        if (nums[mid] == 0) swap(nums[low++], nums[mid++]);
+        else if (nums[mid] == 1) ++mid;
+        else swap(nums[mid], nums[high--]); // do NOT advance mid
+    }
 }
 
-// Slow: Large-Stride Access (Every read triggers a cache miss)
-long long strided_read() {
-    long long total = 0;
-    for (int i = 0; i < SIZE; i += 16) total += big_arr[i]; // Skips 64 bytes
-    return total;
+// LC 56: Merge Intervals: Time: O(n log n) | Space: O(n)
+vector<vector<int>> merge(vector<vector<int>>& intervals) {
+    sort(intervals.begin(), intervals.end());
+    vector<vector<int>> res;
+    for (const auto& cur : intervals) {
+        if (res.empty() || res.back()[1] < cur[0]) res.push_back(cur);
+        else res.back()[1] = max(res.back()[1], cur[1]);
+    }
+    return res;
+}
+
+// LC 57: Insert Interval: Time: O(n) | Space: O(n)
+vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& neu) {
+    vector<vector<int>> res;
+    int i = 0, n = intervals.size();
+    while (i < n && intervals[i][1] < neu[0]) res.push_back(intervals[i++]);
+    while (i < n && intervals[i][0] <= neu[1]) {
+        neu[0] = min(neu[0], intervals[i][0]);
+        neu[1] = max(neu[1], intervals[i][1]);
+        ++i;
+    }
+    res.push_back(neu);
+    while (i < n) res.push_back(intervals[i++]);
+    return res;
+}
+
+// LC 435: Non-overlapping Intervals: Time: O(n log n) | Space: O(1)
+int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+    sort(intervals.begin(), intervals.end(),
+         [](const auto& a, const auto& b) { return a[1] < b[1]; });
+    int removed = 0, prevEnd = intervals[0][1];
+    for (int i = 1; i < static_cast<int>(intervals.size()); ++i) {
+        if (intervals[i][0] < prevEnd) ++removed;
+        else prevEnd = intervals[i][1];
+    }
+    return removed;
 }
 ```
 
-| Memory Tier | Access Latency | Typical Capacity | Cache Miss Penalty |
-| :--- | :--- | :--- | :--- |
-| L1 Data Cache | $1 \text{ ns}$ ($4$ cycles) | $32 \text{ KB}$ | Hits pipeline instantly |
-| L2 Cache | $4 \text{ ns}$ ($14$ cycles) | $512 \text{ KB}$ | Minor delay |
-| L3 Shared Cache | $10 \text{ ns}$ ($40$ cycles) | $32 \text{ MB}$ | Moderate delay |
-| Main RAM | $80 \text{ ns}$ ($250$ cycles) | $16 \text{ GB}$ | **Severe CPU pipeline stall** |
+---
 
-```text
-When CPU reads arr[0], the memory bus loads an entire 64-byte chunk:
-[ arr[0] ][ arr[1] ][ arr[2] ] ... [ arr[15] ] (16 integers packed!)
-Accesses to arr[1] through arr[15] hit L1 cache with ZERO delay!
-```
+## Worked Walkthrough
 
-> [!TIP]
-> Structuring data for contiguous sequential memory access often delivers a $5\times$ to $20\times$ real-world speedup without changing theoretical Big O complexity.
+Trace `eraseOverlapIntervals([[1,2], [2,3], [3,4], [1,3]])` after sorting by end time (`[1,2], [2,3], [1,3], [3,4]`):
 
-Let's now contrast array memory layouts with pointer-linked structures.
+| Step | Interval | Check `cur[0] < prevEnd` | Action | `prevEnd` | `removed` |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| Init | `[1, 2]` | | Keep earliest-finishing interval | `2` | `0` |
+| 1 | `[2, 3]` | `2 < 2` is false | Touching allowed $\rightarrow$ keep | `3` | `0` |
+| 2 | `[1, 3]` | `1 < 3` is true | Overlaps $\rightarrow$ drop `[1, 3]` | `3` | `1` |
+| 3 | `[3, 4]` | `3 < 3` is false | Touching allowed $\rightarrow$ keep | `4` | `1` |
 
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ unit-stride linear streaming over $N$ elements.
-- **Auxiliary Space:** $O(1)$ scalar accumulator storage.
+**Result:** `1` interval removed.
 
 ---
 
+## Edge Cases & Pitfalls
 
-
-### Heap Fragmentation & Indirection (Arrays vs Linked Lists)
-
-Comparing the physical memory footprints of Arrays versus Linked Lists reveals why contiguous arrays dominate high-performance software systems.
-
-In a linked list, every node traversal dereferences a pointer to a separate heap allocation, creating pointer chasing and constant cache misses.
-
-```text
-Contiguous Vector:
-[ Int 0 ][ Int 1 ][ Int 2 ][ Int 3 ] (Packed, 1 cache line load)
-
-Fragmented Linked List:
-[ Node 0 ] ----> [ Node 1 ] ----> [ Node 2 ] (Scattered heap memory)
-(0x1040)         (0x8F20)         (0x3B10)
-```
-
-On 64-bit systems, a linked list node holding a 4-byte integer requires 28 bytes of memory due to pointer addresses and heap chunk headers, a $7\times$ memory bloat over arrays.
-
-$$\text{Vector Slot} = 4 \text{ bytes}, \quad \text{List Node} = 4 \text{ (int)} + 8 \text{ (ptr)} + 16 \text{ (heap header)} = 28 \text{ bytes} \ (7\times \text{ bloat})$$
-
-Let's compare the performance of contiguous memory buffers against node allocations.
-
-```cpp
-// Array Memory Pool Allocator (Restores cache locality to node structures)
-struct CompactNode {
-    int val;
-    int next_idx; // 4-byte index offset instead of 8-byte pointer
-};
-
-// Memory Arena Pool: All nodes packed in a contiguous vector
-vector<CompactNode> node_pool;
-```
-
-| Evaluation Metric | `vector` (Contiguous Array) | `list` (Linked List) |
+| Pitfall / Edge Case | Why It Breaks | Clean Fix |
 | :--- | :--- | :--- |
-| Memory Overhead per Item | **0 bytes** (Packed buffer) | **24+ bytes** (Pointers + headers) |
-| L1 Cache Spatial Locality | **Optimal** (16 ints per line) | **Poor** (Frequent cache misses) |
-| Random Access (`A[i]`) | **$O(1)$** instant | **$O(N)$** pointer chasing |
-| Insertion at Head | $O(N)$ (Requires shifting) | **$O(1)$** pointer update |
-| Mid-Vector Insert/Delete | $O(N)$ memory move | $O(1)$ once pointer is located |
-
-```text
-Vector Stream:  [ Read ][ Read ][ Read ][ Read ] (Continuous burst)
-List Traversal: [ Read ] -> [ STALL ] -> [ Read ] -> [ STALL ]
-Pipeline stalls while CPU waits 100ns for each heap dereference!
-```
-
-> [!IMPORTANT]
-> Prefer `vector` over `list` in almost all production applications. Contiguous memory access and CPU cache pre-fetching far outweigh node insertion benefits.
-
-This completes the Arrays & Vectors chapter, establishing mastery over contiguous memory layouts, dynamic growth, amortized analysis, in-place rotations, searches, and hardware cache optimizations.
-
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ linear scan across $N$ elements; orders of magnitude faster in vectors due to cache locality.
-- **Auxiliary Space:** $O(1)$ auxiliary workspace memory.
+| Incrementing `mid` after swapping with `high` in Dutch Flag | Value from `high` is unexamined | Leave `mid` fixed; only decrement `high` |
+| Sorting by **start** time in `Non-overlapping Intervals` | Long early interval `[1, 100]` blocks many short ones | Always sort by **end** time (`a[1] < b[1]`) |
+| Writing `res.back()[1] = cur[1]` when merging | Nested interval `[2, 3]` shrinks `[1, 10]` to `[1, 3]` | Use `max(res.back()[1], cur[1])` |
+| Mixing up touching endpoints (`[1,2]` and `[2,3]`) | Merge Intervals combines them; Non-overlapping allows both | Merge: `<=`; Non-overlapping overlap: `<` |
+| Custom comparator using `<=` instead of `<` | Violates C++ strict weak ordering (crash/UB) | Always use `<` in `std::sort` lambdas |
+| Re-allocating buffer inside recursive `mergeSort` | Causes $O(n \log n)$ heap allocations | Allocate one `buf(n)` upfront and pass by reference |
+| Deterministic pivot in Quick Sort / Quickselect | Sorted or duplicate inputs degrade to $O(n^2)$ | Pick a randomized pivot (`l + rand() % (r - l + 1)`) |
 
 ---
 
+## Key Takeaways
 
+1. **Pick the sort that fits constraints:** Merge Sort for worst-case stability, Randomized Quick Sort/Quickselect for cache-friendly in-place speed, Heap Sort for $O(1)$ worst-case space, Counting/Radix Sort for bounded integer keys.
+2. **Choose the interval sort key intentionally:** start time for merging/sweeping; end time for greedy non-overlapping selection.
+3. **Preserve the unknown boundary:** in Dutch Flag, never advance `mid` past an unexamined element swapped from `high`.
 
-## Cheat Sheet & Quick Reference
+---
 
-| Operation / Idiom | Mathematical / C++ Syntax | Time Complexity | Cache Locality |
-| :--- | :--- | :--- | :--- |
-| Random Access | `arr[i]` or `*(arr + i)` | $\Theta(1)$ | Optimal |
-| Vector Amortized Push | `v.push_back(x)` | $O(1)$ amortized | Optimal |
-| Preallocation | `v.reserve(N)` | $\Theta(N)$ upfront | Eliminates reallocations |
-| 2D Index Flattening | `r * NUM_COLS + c` | $\Theta(1)$ | Row-major optimal |
-| Circular Next Index | `(i + 1) % N` | $\Theta(1)$ | Optimal ring step |
-| Circular Prev Index | `(i - 1 + N) % N` | $\Theta(1)$ | Guards negative wraps |
-| Dutch National Flag | 3-pointer partition | $\Theta(N)$ single-pass | In-place ($O(1)$ space) |
-| 3-Step Rotation | 3 calls to `reverse()` | $\Theta(N)$ in-place | $O(1)$ auxiliary space |
-| Binary Search | Interval bisection | $\Theta(\log N)$ | Monotonic data required |
-| Cache Line Packing | 64 bytes loaded per fetch | Hardware L1 | 16 packed integers |
+## Problems in This Pattern
+
+- [912. Sort an Array](../solutions/lc-0912.md)
+- [75. Sort Colors](../solutions/lc-0075.md)
+- [56. Merge Intervals](../solutions/lc-0056.md)
+- [57. Insert Interval](../solutions/lc-0057.md)
+- [435. Non-overlapping Intervals](../solutions/lc-0435.md)

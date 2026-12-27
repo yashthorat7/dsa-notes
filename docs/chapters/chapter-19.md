@@ -1,676 +1,304 @@
-# Chapter 19: Stacks & Queues
+# Chapter 19: Dynamic Programming
+
+> **Pattern 19 · 15 Problems · 1 Easy · 14 Medium**
+
+Backtracking (Chapter 13) explores every decision branch, while Greedy (Chapter 16) commits to one local rule and never looks back. **Dynamic Programming (DP)** bridges the gap: when greedy fails (such as Coin Change `[1, 3, 4]` for `6`), yet pure recursion recomputes the same states exponentially often, **storing subproblem results** turns exponential search into polynomial $O(n)$, $O(n \cdot A)$, or $O(m \cdot n)$ loops.
+
+## Core Intuition
+
+Trace `fib(5)` recursively: `fib(3)` runs twice, `fib(2)` runs three times, and `fib(1)` runs five times. For `fib(40)`, brute-force recursion makes over a billion calls just to produce 41 unique numbers.
+
+DP applies whenever two properties hold:
+1. **Overlapping Subproblems:** Identical smaller states recur along different branches.
+2. **Optimal Substructure:** The optimal answer for a state depends only on optimal answers to strictly smaller states.
+
+### The 4-Step DP Framework
+
+1. **State:** Write one precise sentence defining `dp[i]` (or `dp[i][j]`).
+2. **Transition:** Relate `dp[state]` to smaller states by asking *"What was the final decision reaching this state?"*
+3. **Base Case:** Initialize trivial boundary states (`amount = 0`, empty string `""`, row/col `0`).
+4. **Evaluation Order & Space Compression:** Compute dependencies before readers. Whenever `dp[i]` reads only the previous 1 or 2 states/rows, collapse space to $O(1)$ or 1D.
+
+### Top-Down Memoization vs Bottom-Up Tabulation
+
+| Approach | Style | Pros | Cons |
+|---|---|---|---|
+| **Top-Down (Memoization)** | Recursion + cache (`memo[state]`) | Direct translation of recurrence; visits only reachable states | Call-stack overhead ($O(n)$ depth) |
+| **Bottom-Up (Tabulation)** | Iterative loops over `dp[]` | Zero recursion overhead; straightforward space compression | Must enforce topological dependency order |
 
 ---
 
+## When to Use This Pattern
 
-## Stack & Queue Architectures
-
-
-### Stack Architecture — LIFO Semantics & Container Adapters
-
-As explored in Chapter 5's call stack execution model, Last-In, First-Out (LIFO) semantics restrict element access so that insertions and removals occur exclusively at one designated boundary called the `top`.
-
-```text
-Push(10) -> Push(20) -> Push(30):
-
-  |  30  |  <--- TOP (Most recently inserted element)
-  |  20  |
-  |  10  |
-  +------+
-Pop() extracts 30 first, leaving 20 as the new TOP in O(1) time.
-```
-
-Any arbitrary sequence of pushed values pops in exact reverse chronological order.
-
-$$\text{Push: } \langle x_1, x_2, \dots, x_k \rangle \implies \text{Pop: } \langle x_k, \dots, x_2, x_1 \rangle$$
-
-Let's write a dynamic array-backed stack class in C++.
-
-```cpp
-// Array-Backed Stack Implementation: O(1) Amortized Push/Pop
-template <typename T>
-class ArrayStack {
-    vector<T> data;
-public:
-    void push(const T& val) {
-        data.push_back(val); // Amortized O(1) time
-    }
-
-    void pop() {
-        if (!empty()) data.pop_back();
-    }
-
-    T top() const {
-        return data.back();
-    }
-
-    bool empty() const {
-        return data.empty();
-    }
-
-    size_t size() const {
-        return data.size();
-    }
-};
-```
-
-We can also implement a stack using a singly linked list, which guarantees worst-case $O(1)$ operations with zero resizing spikes.
-
-```cpp
-// Linked List Stack: Guaranteed O(1) Worst-Case Push/Pop
-template <typename T>
-class LinkedListStack {
-    struct Node {
-        T val;
-        Node* next;
-        Node(T v, Node* n) : val(v), next(n) {}
-    };
-    Node* head = nullptr;
-    size_t count = 0;
-public:
-    void push(const T& val) {
-        head = new Node(val, head);
-        count++;
-    }
-    void pop() {
-        if (head) {
-            Node* tmp = head;
-            head = head->next;
-            delete tmp;
-            count--;
-        }
-    }
-    T top() const { return head->val; }
-    bool empty() const { return head == nullptr; }
-    size_t size() const { return count; }
-};
-```
-
-| Metric | Dynamic Array Stack | Linked List Stack | `stack<T>` |
-| :--- | :--- | :--- | :--- |
-| **Push / Pop Time** | Amortized $O(1)$ | Guaranteed $O(1)$ | Amortized $O(1)$ |
-| **Cache Locality** | Excellent (Contiguous) | Poor (Scattered heap nodes) | High (Paged chunks) |
-| **Memory Overhead** | Unused vector capacity | 8-byte pointer per node | Small chunk map |
-
-> [!NOTE]
-> **C++ Architecture — Why Deque is the Default Adapter Backing:**
-> In the C++ standard library, `stack<T>` and `queue<T>` default to wrapping `deque<T>` rather than `vector<T>`. A `deque` allocates memory in fixed-size chunks (pages), eliminating massive single-block reallocations and buffer copies when the stack grows, while maintaining $O(1)$ push and pop operations.
-
-```text
-[ Frame 3: helper()   ]  <--- Active execution frame
-[ Frame 2: process()  ]
-[ Frame 1: main()     ]
-Functions push frames on invocation and pop frames upon return.
-```
-
-> [!WARNING]
-> Calling `pop()` or `top()` on an empty `stack` triggers undefined behavior or segmentation faults in C++. Always guard accesses with `if (!s.empty())`.
-
-Let's now examine First-In, First-Out (FIFO) queue semantics and circular ring buffers.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ worst-case for linked list stack; amortized $O(1)$ for array stack.
-- **Auxiliary Space:** $O(N)$ memory to store $N$ elements.
+| Archetype | Cue in Prompt | State Definition | Key Transition / Loop Rule | Problems |
+|---|---|---|---|---|
+| **1D Linear DP** | "ways to reach end", "non-adjacent max", "decode digits" | `dp[i]` = best/ways up to index `i` | Reads `dp[i-1]` and `dp[i-2]` (compress to 2 vars) | LC 70, 198, 213, 91 |
+| **Dual-State 1D** | Sign flips turn min product into max product | `(curMax, curMin)` ending at `i` | Swap `curMax` and `curMin` when `x < 0` | LC 152 |
+| **0/1 Knapsack** | "pick each item **at most once**" for sum | `dp[s]` = reachable / best at sum `s` | Items outer, **`s` backward** (`target` down to `w`) | LC 416 |
+| **Unbounded Knapsack** | "reuse coins **unlimited** times" | `dp[a]` = min coins / ways for `a` | Coins outer, **`a` forward** (`c` up to `amount`) | LC 322, 518 |
+| **Subsequence / Prefix** | Longest chain, dictionary segmentation | `dp[i]` = answer for prefix ending at `i` | Scan `j < i` (or patience `tails` binary search) | LC 300, 139 |
+| **2D Grid DP** | Count or min cost moving right/down | `dp[r][c]` = answer at cell `(r, c)` | `dp[r-1][c] + dp[r][c-1]` (compress to 1 row) | LC 62 |
+| **2-String DP** | Align or edit two strings `a` and `b` | `dp[i][j]` on prefixes `a[0..i)`, `b[0..j)` | Match $\rightarrow$ diagonal; mismatch $\rightarrow$ 3 neighbors | LC 1143, 72 |
+| **Palindromes** | Longest or count palindromic substrings | Expand from `2n - 1` centers `(i, i)` & `(i, i+1)` | Outward expansion in $O(1)$ space | LC 5, 647 |
 
 ---
 
+## Deep Concepts
 
-### Queue Architecture — FIFO Mechanics & Circular Ring Buffers
+### 1. 1D Linear DP & Circular Splits (LC 70, 198, 213, 91)
 
-A queue enforces First-In, First-Out (FIFO) ordering: new elements enter at the `rear` and exit from the `front`.
+- **LC 70 (Climbing Stairs):** The final step onto `i` came from `i - 1` or `i - 2`, giving `dp[i] = dp[i-1] + dp[i-2]` (Fibonacci, compressed to `prev2, prev1`).
+- **LC 198 (House Robber):** Either skip house `i` (`dp[i-1]`) or rob it (`nums[i] + dp[i-2]`), so `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`.
+- **LC 213 (House Robber II):** Houses `0` and `n - 1` are adjacent in a circle, so they cannot both be robbed. Take `max(robRange(0, n - 2), robRange(1, n - 1))`, handling `n == 1` early by returning `nums[0]`.
+- **LC 91 (Decode Ways):** Conditional Fibonacci: add `dp[i]` when `s[i] != '0'` (valid 1-digit letter), and add `dp[i-1]` when `10 <= val(s[i-1..i]) <= 26` (valid 2-digit letter).
 
-Implementing a queue on a linear array causes "false overflow" as pointers march rightward; circular array ring buffers solve this via modulo arithmetic $(i + 1) \bmod N$.
+### 2. Dual-State Tracking on Sign Flips (LC 152: Maximum Product Subarray)
 
-```text
-Array of size N = 6:
-Slot 0: [ 30 ]  <-- Rear (Enqueued last)
-Slot 1: [    ]
-Slot 2: [    ]
-Slot 3: [    ]
-Slot 4: [ 10 ]  <-- Front (Dequeued next)
-Slot 5: [ 20 ]
-Modulo index wrapping allows infinite continuous streaming!
-```
+Unlike sums (Kadane's, Chapter 4), multiplying a large negative product by another negative element turns it into a **large positive**. Track both the largest (`curMax`) and smallest (`curMin`) product ending at index `i`:
+- If `nums[i] < 0`, **swap `curMax` and `curMin` first**.
+- Update `curMax = max(x, curMax * x)` and `curMin = min(x, curMin * x)`.
+- Track `ans = max(ans, curMax)`. Zero naturally resets both running products.
 
-Circular queue pointer transitions wrap around the array boundaries in constant time.
+### 3. Knapsack Loop Direction (LC 322, 518, 416)
 
-$$\text{rear} = (\text{rear} + 1) \bmod N, \quad \text{front} = (\text{front} + 1) \bmod N, \quad \text{size} = (\text{rear} - \text{front} + N) \bmod N$$
+In 1D knapsack DP, **loop direction** and **loop nesting** control item reuse and ordering:
 
-Let's implement a production-ready `CircularQueue` in C++.
+<figure class="diagram-figure">
+<svg width="720" viewBox="0 0 720 228" class="diagram-svg" role="img" aria-label="Comparison of 0/1 Knapsack backward loop versus Unbounded Knapsack forward loop">
+  <defs>
+    <marker id="ch19-kn-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <rect x="20" y="18" width="328" height="190" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="184" y="44" text-anchor="middle" fill="var(--text-primary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">0/1 Knapsack (LC 416)</text>
+  <text x="184" y="66" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Use each item at most once</text>
+  <line x1="306" y1="84" x2="108" y2="84" stroke="var(--accent-color)" stroke-width="2" marker-end="url(#ch19-kn-acc)"/>
+  <rect x="38" y="96" width="44" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="88" y="96" width="44" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="138" y="96" width="52" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <rect x="196" y="96" width="40" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="242" y="96" width="40" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="288" y="96" width="42" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="164" y="119" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">s-w</text>
+  <text x="309" y="119" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">s</text>
+  <text x="184" y="162" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">for s = target down to w</text>
+  <text x="184" y="188" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">dp[s-w] is from previous item</text>
+  <rect x="372" y="18" width="328" height="190" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="536" y="44" text-anchor="middle" fill="var(--text-primary)" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600">Unbounded (LC 322, 518)</text>
+  <text x="536" y="66" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Reuse coins unlimited times</text>
+  <line x1="446" y1="84" x2="646" y2="84" stroke="var(--accent-color)" stroke-width="2" marker-end="url(#ch19-kn-acc)"/>
+  <rect x="390" y="96" width="40" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="436" y="96" width="52" height="36" rx="4" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <rect x="494" y="96" width="40" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="540" y="96" width="42" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <rect x="588" y="96" width="44" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <rect x="638" y="96" width="44" height="36" rx="4" fill="var(--bg-primary)" stroke="var(--border-color)" stroke-width="1.2"/>
+  <text x="462" y="119" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">a-c</text>
+  <text x="561" y="119" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">a</text>
+  <text x="536" y="162" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">for a = c up to amount</text>
+  <text x="536" y="188" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">dp[a-c] already allows coin c</text>
+</svg>
+<figcaption>In 1D knapsack DP, looping backward prevents reusing the current item; looping forward intentionally lets the current coin stack multiple times.</figcaption>
+</figure>
 
-```cpp
-// Circular Ring Buffer Queue: O(1) Enqueue and Dequeue
-class CircularQueue {
-    vector<int> buffer;
-    int front_idx = 0;
-    int rear_idx = 0;
-    int count = 0;
-    int capacity;
-public:
-    CircularQueue(int k) : capacity(k), buffer(k, 0) {}
+**Loop nesting in LC 518 (Coin Change II):**
+- **Coins OUTER, Amount INNER** counts **combinations** (`1 + 2` and `2 + 1` counted once).
+- **Amount OUTER, Coins INNER** counts **permutations** (`1 + 2` and `2 + 1` counted separately).
 
-    bool enqueue(int value) {
-        if (is_full()) return false;
-        buffer[rear_idx] = value;
-        rear_idx = (rear_idx + 1) % capacity;
-        count++;
-        return true;
-    }
+Step through filling the 1D Coin Change table forward:
 
-    bool dequeue() {
-        if (is_empty()) return false;
-        front_idx = (front_idx + 1) % capacity;
-        count--;
-        return true;
-    }
+<div class="viz-widget" data-viz="dp-table"></div>
 
-    int front() const { return is_empty() ? -1 : buffer[front_idx]; }
-    int rear() const { return is_empty() ? -1 : buffer[(rear_idx - 1 + capacity) % capacity]; }
-    bool is_empty() const { return count == 0; }
-    bool is_full() const { return count == capacity; }
-};
-```
+In **LC 416 (Partition Equal Subset Sum)**, odd total sum returns `false` immediately; otherwise solve 0/1 Knapsack reachability for `target = totalSum / 2` with `s` looping backward.
 
-| Operation | `front_idx` | `rear_idx` | `count` | Buffer State ($N=3$) |
-| :--- | :--- | :--- | :--- | :--- |
-| `enqueue(10)` | $0$ | $1$ | $1$ | `[10, _, _]` |
-| `enqueue(20)` | $0$ | $2$ | $2$ | `[10, 20, _]` |
-| `dequeue()` | $1$ | $2$ | $1$ | `[_, 20, _]` |
-| `enqueue(30)` | $1$ | $0$ (wraps!) | $2$ | `[_, 20, 30]` |
+### 4. Subsequence & Prefix DP (LC 300: LIS, LC 139: Word Break)
 
-```text
-When rear_idx reaches index N-1, the next enqueue steps to index 0:
-rear_idx = (2 + 1) % 3 = 0 (Wraps around to front slot!)
-```
+- **LC 300 (Longest Increasing Subsequence):**
+  - **$O(n^2)$ DP:** `dp[i]` is the longest strictly increasing subsequence ending at `i`, checking all `j < i` where `nums[j] < nums[i]`.
+  - **$O(n \log n)$ Patience Sorting:** Maintain `tails`, where `tails[len]` holds the **smallest ending value** of any strictly increasing subsequence of length `len + 1`. For each `x`, find the first element $\ge x$ with `lower_bound` and overwrite it (or `push_back(x)`). `tails.size()` equals the LIS length.
+- **LC 139 (Word Break):** Let `dp[i]` mean `s[0..i)` can be segmented using the dictionary (`dp[0] = true`). For `i = 1..n`, check splits `j < i`: if `dp[j]` is true and `s.substr(j, i - j)` is in the set, mark `dp[i] = true` and `break`.
 
-> [!TIP]
-> Tracking an explicit `count` variable cleanly disambiguates the "Full" vs "Empty" state when `front_idx == rear_idx`, allowing all $N$ slots to be utilized.
+### 5. 2D Grid DP & 2-String DP (LC 62, LC 1143, LC 72)
 
-Let's now examine double-ended queues and paged block memory allocation.
+- **LC 62 (Unique Paths):** `dp[r][c] = dp[r-1][c] + dp[r][c-1]`, compressed to a single row `vector<int> dp(n, 1); dp[c] += dp[c - 1];`.
+- **LC 1143 (LCS) & LC 72 (Edit Distance):** Allocate `(m + 1) x (n + 1)` so row `0` and column `0` represent the empty prefix `""`.
+  - **LCS:** match `a[i-1] == b[j-1]` gives `1 + dp[i-1][j-1]`; mismatch gives `max(dp[i-1][j], dp[i][j-1])`.
+  - **Edit Distance:** base cases `dp[i][0] = i`, `dp[0][j] = j`; match gives `dp[i-1][j-1]`; mismatch gives `1 + min({dp[i-1][j-1], dp[i-1][j], dp[i][j-1]})` (replace, delete, insert).
 
+<figure class="diagram-figure">
+<svg width="700" viewBox="0 0 700 206" class="diagram-svg" role="img" aria-label="2D string DP neighbor dependencies for LCS and Edit Distance">
+  <defs>
+    <marker id="ch19-2d-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
+    </marker>
+    <marker id="ch19-2d-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <rect x="148" y="22" width="154" height="56" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="225" y="55" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">dp[i-1][j-1]</text>
+  <rect x="366" y="22" width="154" height="56" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="443" y="55" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">dp[i-1][j]</text>
+  <rect x="148" y="122" width="154" height="56" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <text x="225" y="155" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">dp[i][j-1]</text>
+  <rect x="366" y="122" width="154" height="56" rx="6" fill="var(--accent-color)" fill-opacity="0.18" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="443" y="155" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">dp[i][j]</text>
+  <line x1="302" y1="78" x2="362" y2="119" stroke="var(--accent-color)" stroke-width="2" marker-end="url(#ch19-2d-acc)"/>
+  <line x1="443" y1="78" x2="443" y2="117" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#ch19-2d-arr)"/>
+  <line x1="302" y1="150" x2="361" y2="150" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#ch19-2d-arr)"/>
+  <text x="334" y="42" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">match</text>
+  <text x="334" y="62" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15">replace</text>
+  <text x="536" y="102" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15">delete a[i-1]</text>
+  <text x="134" y="155" text-anchor="end" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15">insert b[j-1]</text>
+  <text x="536" y="144" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">prefixes:</text>
+  <text x="536" y="166" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">a[0..i), b[0..j)</text>
+</svg>
+<figcaption>Every cell dp[i][j] in 2-string DP depends only on its diagonal, top, and left neighbors, enabling O(min(m, n)) row compression.</figcaption>
+</figure>
 
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(1)$ constant time for enqueue, dequeue, front, and rear.
-- **Auxiliary Space:** $\Theta(K)$ fixed buffer memory.
+Step through filling the 2D LCS table cell by cell:
 
----
+<div class="viz-widget" data-viz="dp-2d-lcs"></div>
 
+### 6. Palindromes: Expand Around Center (LC 5, LC 647)
 
-### Double-Ended Queues (Deque) & Paged Block Allocation
-
-A Double-Ended Queue (Deque) supports constant-time insertions and removals at both ends (`push_front`, `push_back`, `pop_front`, `pop_back`).
-
-In standard C++, `deque` uses a two-level paged memory architecture: a central map array of pointers pointing to fixed-size contiguous chunk buffers.
-
-```text
-Central Pointer Map: [ Ptr0 | Ptr1 | Ptr2 | Ptr3 ]
-                        |      |      |
-                        v      v      v
-Chunks (512 bytes):   [Page0][Page1][Page2]
-Expanding at front or back allocates a new chunk without copying!
-```
-
-Deque random access computes the target chunk index and internal offset via division and modulo arithmetic.
-
-$$\text{Chunk} = \frac{\text{Index} + \text{Offset}}{\text{CHUNK\_SIZE}}, \quad \text{Offset} = (\text{Index} + \text{Offset}) \bmod \text{CHUNK\_SIZE}$$
-
-Let's write a custom bidirectional ring buffer deque.
-
-```cpp
-// Custom Array Deque: O(1) Operations at Both Ends
-class CustomDeque {
-    vector<int> buffer;
-    int head, tail, count, cap;
-public:
-    CustomDeque(int size) : cap(size), buffer(size, 0), head(0), tail(0), count(0) {}
-
-    void push_back(int val) {
-        if (count == cap) return;
-        buffer[tail] = val;
-        tail = (tail + 1) % cap;
-        count++;
-    }
-
-    void push_front(int val) {
-        if (count == cap) return;
-        head = (head - 1 + cap) % cap;
-        buffer[head] = val;
-        count++;
-    }
-
-    void pop_front() {
-        if (count == 0) return;
-        head = (head + 1) % cap;
-        count--;
-    }
-
-    void pop_back() {
-        if (count == 0) return;
-        tail = (tail - 1 + cap) % cap;
-        count--;
-    }
-};
-```
-
-| Container | Push Front | Push Back | Random Access | Memory Invalidation |
-| :--- | :--- | :--- | :--- | :--- |
-| `vector` | $O(N)$ (Shifts all) | Amortized $O(1)$ | $O(1)$ direct | Reallocation invalidates all |
-| `list` | $O(1)$ pointer update | $O(1)$ pointer update | $O(N)$ traversal | Pointers remain valid |
-| `deque` | $O(1)$ chunk map | $O(1)$ chunk map | $O(1)$ two-level | Pointers to elements valid |
-
-```text
-Push Front: Prepend chunks to top of central map
-Push Back : Append chunks to bottom of central map
-Zero element copying during growth!
-```
-
-> [!TIP]
-> `deque` is the default underlying container for both `stack` and `queue` because it expands dynamically without massive vector reallocation copies.
-
-Let's now study container inter-conversions between stacks and queues.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ for front/back push/pop; $O(1)$ random access indexing.
-- **Auxiliary Space:** $O(N)$ chunk memory.
+A string of length $n$ has $2n - 1$ palindrome centers: $n$ single-character centers `(i, i)` and $n - 1$ between-character centers `(i, i + 1)`. Expand outward while `l >= 0 && r < n && s[l] == s[r]` to compute longest length (LC 5) or total palindrome count (LC 647) in $O(n^2)$ time and **$O(1)$ space**.
 
 ---
 
+## Templates (C++)
 
-## Container Inter-Conversions & Layouts
-
-
-### Data Structure Inter-Conversions (Stack-via-Queues & Dual-Stack Queues)
-
-A classic interview problem involves implementing a FIFO Queue using two LIFO Stacks, and vice-versa.
-
-In a Dual-Stack Queue, we use an `inbox` stack for enqueuing and an `outbox` stack for dequeuing, transferring elements only when `outbox` becomes completely empty.
-
-```text
-Inbox Stack (Push elements here):    [ 3, 2, 1 ]
-                                          |
-When Outbox is empty, pour Inbox -> Outbox:
-                                          v
-Outbox Stack (Pop elements here):    [ 1, 2, 3 ] (Order Inverted!)
-Pop extracts '1' first -> Restores FIFO order in O(1) amortized time!
-```
-
-Because every element is pushed twice and popped twice across its lifecycle, the amortized cost is strictly constant.
-
-$$\text{Amortized Cost per Operation} = \frac{4N \text{ total stack ops}}{N \text{ queue ops}} = O(1)$$
-
-Let's implement the dual-stack queue alongside the single-queue stack.
+### House Robber: Space-Optimized 1D DP (LC 198 & LC 213)
 
 ```cpp
-// Queue using Two Stacks (Amortized O(1)) & Stack using Single Queue
-class MyQueue {
-    stack<int> inbox, outbox;
-
-    void transfer() {
-        if (outbox.empty()) {
-            while (!inbox.empty()) {
-                outbox.push(inbox.top());
-                inbox.pop();
-            }
-        }
+// Time: O(n) | Space: O(1)
+int robRange(const vector<int>& nums, int lo, int hi) {
+    int prev2 = 0, prev1 = 0; // dp[i-2], dp[i-1]
+    for (int i = lo; i <= hi; ++i) {
+        int cur = max(prev1, prev2 + nums[i]); // skip vs rob
+        prev2 = prev1;
+        prev1 = cur;
     }
-public:
-    void push(int x) { inbox.push(x); }
-
-    int pop() {
-        transfer();
-        int val = outbox.top();
-        outbox.pop();
-        return val;
-    }
-
-    int peek() {
-        transfer();
-        return outbox.top();
-    }
-
-    bool empty() { return inbox.empty() && outbox.empty(); }
-};
-
-class MyStack {
-    queue<int> q;
-public:
-    void push(int x) {
-        q.push(x);
-        // Rotate all previous elements behind the newly added element
-        for (size_t i = 0; i < q.size() - 1; ++i) {
-            q.push(q.front());
-            q.pop();
-        }
-    }
-    int pop() { int val = q.front(); q.pop(); return val; }
-    int top() { return q.front(); }
-    bool empty() { return q.empty(); }
-};
-```
-
-| Operation | `inbox` State | `outbox` State | Transfer Fired? | Output |
-| :--- | :--- | :--- | :--- | :--- |
-| `push(1)` | `[1]` | `[]` | No | - |
-| `push(2)` | `[1, 2]` | `[]` | No | - |
-| `pop()` | `[]` | `[2]` | **Yes (poured 1, 2)** | Returns $1$ |
-| `push(3)` | `[3]` | `[2]` | No | - |
-| `pop()` | `[3]` | `[]` | No (pops from outbox) | Returns $2$ |
-
-```text
-First Stack Push  : Reverses arrival order
-Second Stack Push : Reverses order again -> (Reverse of Reverse = FIFO)
-```
-
-> [!CAUTION]
-> Never transfer elements from `inbox` to `outbox` unless `outbox` is completely empty. Transferring while `outbox` contains elements will corrupt the FIFO order.
-
-Let's now examine expression parsing and balanced parentheses validation.
-
-
-#### Complexity Analysis
-- **Time Complexity:** Amortized $O(1)$ for Dual-Stack Queue; $O(N)$ push / $O(1)$ pop for Queue-Stack.
-- **Auxiliary Space:** $O(N)$ storage.
-
----
-
-
-## Stack & Queue Algorithms
-
-
-### Balanced Delimiters & Scope Hierarchy Validation
-
-A sequence of scoped brackets and code delimiters is well-formed if every opening symbol is matched with its corresponding closing symbol in proper LIFO nested order.
-
-When an opening bracket (`(`, `{`, `[`) is encountered, we push it onto the stack. When a closing bracket is seen, the stack top must match its corresponding partner.
-
-```text
-Input: " { [ ( ) ] } "
-Step 1: '{' -> Push -> Stack: [ { ]
-Step 2: '[' -> Push -> Stack: [ {, [ ]
-Step 3: '(' -> Push -> Stack: [ {, [, ( ]
-Step 4: ')' -> Top '(' matches -> Pop!  Stack: [ {, [ ]
-Step 5: ']' -> Top '[' matches -> Pop!  Stack: [ { ]
-Step 6: '}' -> Top '{' matches -> Pop!  Stack: [ Empty ] -> Valid!
-```
-
-The stack matching invariant verifies scope nesting correctness:
-
-$$\text{is\_closing}(c) \implies (\neg \text{empty}(\text{stack}) \land \text{matches}(\text{top}(\text{stack}), c))$$
-
-Let's implement scope nesting validation in C++.
-
-```cpp
-// Validate Scoped Scope Nesting: O(N) Time, O(N) Space
-bool validate_scope_nesting(const string& code_expression) {
-    stack<char> st;
-
-    for (char c : code_expression) {
-        if (c == '(' || c == '{' || c == '[') {
-            st.push(c);
-        } else if (c == ')' || c == '}' || c == ']') {
-            if (st.empty()) return false; // Unmatched closing delimiter
-
-            char top = st.top();
-            st.pop();
-
-            if ((c == ')' && top != '(') ||
-                (c == '}' && top != '{') ||
-                (c == ']' && top != '[')) {
-                return false; // Mismatched delimiter types
-            }
-        }
-    }
-    return st.empty(); // All opened scopes must be closed
+    return prev1;
 }
 ```
 
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ single pass over input string.
-- **Auxiliary Space:** $O(N)$ stack memory.
-
----
-
-
-### Multiple Stacks (K-Stacks) in a Single Array
-
-Implementing $K$ independent stacks within a single 1D array of size $N$ with $100\%$ space efficiency uses a Free-List linked structure.
-
-We maintain four arrays: `arr[N]` (data), `top[K]` (stack heads), `next[N]` (linked list pointers / free slots), and scalar `free_top`.
-
-```text
-arr[]     : [ ValA | ValB | ValC |   |   ]
-top[]     : Stack 0 -> idx 0, Stack 1 -> idx 1, Stack 2 -> idx 2
-next[]    : Stores previous node index in stack OR next free slot
-free_top  : Points to next available unallocated index in arr[]
-```
-
-The free list recycles slots in $O(1)$ time, allowing stacks to grow dynamically until the entire array fills up.
-
-$$\text{Push Invariant: } i = \text{free\_top}, \quad \text{free\_top} = \text{next}[i], \quad \text{next}[i] = \text{top}[\text{sn}], \quad \text{top}[\text{sn}] = i$$
-
-Let's implement the `KStacks` class.
+### Unbounded Knapsack: Min Coins (LC 322) & Combo Ways (LC 518)
 
 ```cpp
-// K-Stacks in a Single Array: O(1) Push/Pop with 100% Space Utilization
-class KStacks {
-    int *arr, *top, *next;
-    int n, k, free_top;
-public:
-    KStacks(int k1, int n1) : k(k1), n(n1), free_top(0) {
-        arr = new int[n];
-        top = new int[k];
-        next = new int[n];
-        for (int i = 0; i < k; ++i) top[i] = -1;
-        for (int i = 0; i < n - 1; ++i) next[i] = i + 1;
-        next[n - 1] = -1;
-    }
+// Min Coins: Time: O(n * amount) | Space: O(amount)
+int coinChange(const vector<int>& coins, int amount) {
+    const int INF = amount + 1; // avoids INT_MAX + 1 signed overflow
+    vector<int> dp(amount + 1, INF);
+    dp[0] = 0;
+    for (int c : coins)
+        for (int a = c; a <= amount; ++a)     // forward: reuse allowed
+            dp[a] = min(dp[a], dp[a - c] + 1);
+    return dp[amount] > amount ? -1 : dp[amount];
+}
 
-    void push(int item, int sn) {
-        if (free_top == -1) return; // Array full
-        int i = free_top;
-        free_top = next[i];
-        next[i] = top[sn];
-        top[sn] = i;
-        arr[i] = item;
-    }
-
-    int pop(int sn) {
-        if (top[sn] == -1) return -1; // Stack empty
-        int i = top[sn];
-        top[sn] = next[i];
-        next[i] = free_top;
-        free_top = i;
-        return arr[i];
-    }
-};
-```
-
-| Operation | `top[0]` | `top[1]` | `free_top` | Allocated Slot |
-| :--- | :--- | :--- | :--- | :--- |
-| `push(15, 0)` | $0$ | $-1$ | $1$ | `arr[0] = 15` |
-| `push(45, 1)` | $0$ | $1$ | $2$ | `arr[1] = 45` |
-| `push(17, 0)` | $2$ | $1$ | $3$ | `arr[2] = 17` |
-| `pop(0)` | $0$ | $1$ | $2$ (Recycled!) | Returns $17$ |
-
-```text
-On Pop: The freed array index is prepended back to free_top:
-next[freed_idx] = free_top; free_top = freed_idx;
-Next push reuses this slot immediately in O(1) time!
-```
-
-> [!TIP]
-> For $K=2$ stacks, grow Stack 1 from `0` rightward and Stack 2 from `N-1` leftward until their pointers meet, requiring zero extra arrays.
-
-Let's now examine queue applications and the Gas Station circular tour.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ worst-case for both `push` and `pop`.
-- **Auxiliary Space:** $O(N + K)$ auxiliary integer arrays.
-
----
-
-
-### Queue Applications & Gas Station Circular Tour
-
-The Gas Station problem asks us to find a starting station to complete a circular circuit where station $i$ provides $\text{gas}[i]$ and costs $\text{cost}[i]$ to reach the next station.
-
-If the total available fuel $\sum \text{gas}[i]$ is $\ge$ total cost $\sum \text{cost}[i]$, a valid starting station is guaranteed to exist.
-
-```text
-Net Fuel: gas[i] - cost[i]
-Stations:     0      1      2      3      4
-Net Delta:   -1     -2      3     -1      1
-Running Fuel: -1 -> -3 (Deficit! Reset start to Station 2)
-Running Fuel:  0 ->  3 ->   2 ->   3 (Completed full circle!)
-```
-
-If our running fuel drops below zero at station $i$, no station between the current start and $i$ can reach station $i+1$, so we advance the start candidate to $i+1$.
-
-$$\text{Reset Rule: } \text{If } \text{curr\_fuel} < 0 \implies \text{start} = i + 1, \quad \text{curr\_fuel} = 0$$
-
-Let's write the single-pass $O(N)$ Gas Station solver.
-
-```cpp
-// Gas Station Circular Tour: O(N) Time, O(1) Space
-int can_complete_circuit(const vector<int>& gas, const vector<int>& cost) {
-    int total_tank = 0;
-    int curr_tank = 0;
-    int start_station = 0;
-
-    for (int i = 0; i < gas.size(); ++i) {
-        int net = gas[i] - cost[i];
-        total_tank += net;
-        curr_tank += net;
-
-        // If tank drops below zero, we cannot reach station i + 1
-        if (curr_tank < 0) {
-            start_station = i + 1; // Reset start candidate
-            curr_tank = 0;         // Reset running tank
-        }
-    }
-    return (total_tank >= 0) ? start_station : -1;
+// Combination Ways: coins OUTER, amount INNER
+int change(int amount, const vector<int>& coins) {
+    vector<unsigned long long> dp(amount + 1, 0); // prevents intermediate overflow
+    dp[0] = 1;
+    for (int c : coins)
+        for (int a = c; a <= amount; ++a)
+            dp[a] += dp[a - c];
+    return (int)dp[amount];
 }
 ```
 
-| Station $i$ | $\text{gas}[i]$ | $\text{cost}[i]$ | Net $\Delta$ | `curr_tank` | `start_station` |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| $0$ | $1$ | $3$ | $-2$ | $-2 \to 0$ (Reset!) | $1$ |
-| $1$ | $2$ | $4$ | $-2$ | $-2 \to 0$ (Reset!) | $2$ |
-| $2$ | $3$ | $5$ | $-2$ | $-2 \to 0$ (Reset!) | $3$ |
-| $3$ | $4$ | $1$ | $+3$ | $+3$ | $3$ |
-| $4$ | $5$ | $2$ | $+3$ | $+6$ | **3 (Valid Start!)** |
-
-```text
-If total_tank >= 0: Total gas across entire circle >= Total cost.
-The last start_station that never suffered a deficit is guaranteed to
-complete the remaining wrap-around circuit!
-```
-
-> [!IMPORTANT]
-> The total fuel check `total_tank >= 0` is both necessary and sufficient. If `total_tank < 0`, no starting station can ever complete the circuit.
-
-Let's now study multithreaded lock-free stacks and queues.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $\Theta(N)$ single pass over stations.
-- **Auxiliary Space:** $O(1)$ scalar accumulators.
-
----
-
-
-## Concurrency & Lock-Free Structures
-
-
-### Concurrency & Lock-Free Data Structures (Treiber Stack & MPMC Queue)
-
-In multithreaded systems, mutex locks cause thread contention, context switching overhead, and potential deadlocks under high load.
-
-Lock-Free data structures use atomic CPU primitives like Compare-And-Swap (CAS) `compare_exchange_weak` to update pointers without taking locks.
-
-```text
-1. Read current head: expected = head.load()
-2. Create new node:   new_node->next = expected
-3. Atomic CAS:        head.compare_exchange_weak(expected, new_node)
-If another thread updated head first -> CAS fails, retry loop!
-If no conflict -> CAS swaps head atomically in hardware!
-```
-
-The CAS operation updates a shared pointer if and only if its value matches the expected snapshot.
-
-$$\text{CAS}(\& \text{ptr}, \text{expected}, \text{desired}) = \begin{cases} \text{true} \ (\text{ptr} \leftarrow \text{desired}) & \text{if } \text{ptr} == \text{expected} \\ \text{false} \ (\text{expected} \leftarrow \text{ptr}) & \text{otherwise} \end{cases}$$
-
-Let's implement a lock-free Treiber Stack in C++.
+### Longest Common Subsequence (LC 1143)
 
 ```cpp
-// Treiber Lock-Free Stack using atomic and CAS
-template <typename T>
-class LockFreeStack {
-    struct Node {
-        T val;
-        Node* next;
-        Node(T v) : val(v), next(nullptr) {}
-    };
-    atomic<Node*> head{nullptr};
-public:
-    void push(T val) {
-        Node* new_node = new Node(val);
-        new_node->next = head.load();
-        // CAS retry loop: atomically update head if undisturbed
-        while (!head.compare_exchange_weak(new_node->next, new_node)) {
-            // new_node->next is automatically updated with latest head
+// Time: O(m * n) | Space: O(m * n) (compressible to O(min(m, n)))
+int longestCommonSubsequence(const string& a, const string& b) {
+    int m = a.size(), n = b.size();
+    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));
+    for (int i = 1; i <= m; ++i) {
+        for (int j = 1; j <= n; ++j) {
+            if (a[i - 1] == b[j - 1])
+                dp[i][j] = 1 + dp[i - 1][j - 1];     // match → diagonal
+            else
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
         }
     }
+    return dp[m][n];
+}
+```
 
-    bool pop(T& result) {
-        Node* old_head = head.load();
-        while (old_head && !head.compare_exchange_weak(old_head, old_head->next)) {
-            // old_head is refreshed on collision
-        }
-        if (!old_head) return false;
-        result = old_head->val;
-        return true;
+### Longest Increasing Subsequence: Patience Sorting (LC 300)
+
+```cpp
+// Time: O(n log n) | Space: O(n)
+int lengthOfLIS(const vector<int>& nums) {
+    vector<int> tails;
+    for (int x : nums) {
+        auto it = lower_bound(tails.begin(), tails.end(), x); // strictly increasing
+        if (it == tails.end()) tails.push_back(x);
+        else *it = x; // lower tail eases future extensions
     }
-};
+    return (int)tails.size();
+}
 ```
-
-| Architecture | Contention Behavior | Deadlock Risk | Memory Reclamation |
-| :--- | :--- | :--- | :--- |
-| **Mutex-Protected** | Threads sleep / block | High (Lock inversion) | Standard `delete` |
-| **Lock-Free CAS** | Threads spin / retry | Zero (Lock-free) | Hazard Pointers / RCU |
-
-```text
-Thread 1 reads Head = A. Preempted.
-Thread 2 pops A, pops B, and pushes A back (recycled memory address).
-Thread 1 resumes: CAS sees Head == A (True!) and corrupts list!
-Solution: Use tagged pointer version counters or hazard pointers.
-```
-
-> [!WARNING]
-> The ABA Problem occurs when memory is freed and reallocated at the same address. In production lock-free systems, always use Hazard Pointers or version-tagged pointers.
-
-This completes the Stacks and Queues chapter, covering LIFO/FIFO architectures, deques, dual-stack conversions, balanced parsing, K-stacks, gas station tours, and lock-free concurrency.
-
-
-#### Complexity Analysis
-- **Time Complexity:** $O(1)$ amortized CAS retry time under low-to-medium contention.
-- **Auxiliary Space:** $O(N)$ atomic node memory.
 
 ---
 
+## Worked Walkthrough
 
-## Cheat Sheet & Quick Reference
+Trace **LC 322 (Coin Change)** on `coins = [1, 3, 4]`, `amount = 6` (`INF = amount + 1 = 7`):
 
-| Container / Technique | Principle | Invariant / Key Method | Complexity |
-| :--- | :--- | :--- | :--- |
-| **Array Stack** | LIFO | `push_back` / `pop_back` | Amortized $O(1)$ / $O(1)$ Space |
-| **Circular Queue** | FIFO | `(rear + 1) % N`, `(front + 1) % N` | $\Theta(1)$ / $O(N)$ Space |
-| **Double-Ended Queue** | Bidirectional | 2-level paged memory chunks | $O(1)$ front/back |
-| **Dual-Stack Queue** | FIFO via Stacks | Transfer `inbox -> outbox` when outbox empty | Amortized $O(1)$ |
-| **Balanced Parentheses**| Expression check | Stack stores open brackets; pops on match | $\Theta(N)$ / $O(N)$ Space |
-| **K-Stacks in 1 Array** | Space sharing | Free-list linking via `next[]` array | $O(1)$ Push & Pop |
-| **Gas Station Tour** | Circular greedy | `curr_tank < 0 => start = i + 1` | $\Theta(N)$ / $O(1)$ Space |
-| **Lock-Free Stack** | CAS concurrency | `head.compare_exchange_weak(node->next, node)` | Lock-Free $O(1)$ |
+Init: `dp = [0, 7, 7, 7, 7, 7, 7]`.
+
+| Coin `c` | Updated `dp[0..6]` | Notable Update |
+|---|---|---|
+| `1` | `[0, 1, 2, 3, 4, 5, 6]` | Base fill using only 1-coins |
+| `3` | `[0, 1, 2, 1, 2, 3, 2]` | `dp[3] = dp[0]+1 = 1`; `dp[6] = dp[3]+1 = 2` (`3 + 3`) |
+| `4` | `[0, 1, 2, 1, 1, 2, 2]` | `dp[4] = 1`; `dp[6]` keeps `min(2, dp[2]+1 = 3) = 2` |
+
+Answer: **`2`** (`3 + 3`), beating the greedy output `4 + 1 + 1` (3 coins) from Chapter 16.
+
+---
+
+## Edge Cases & Pitfalls
+
+| Pitfall / Edge Case | Why It Breaks | Clean Fix |
+|---|---|---|
+| Using `INT_MAX` sentinel in LC 322 | `dp[a - c] + 1` overflows signed 32-bit `int` | Use `amount + 1` as sentinel |
+| Looping forward in 0/1 Knapsack (LC 416) | Allows reusing the same element multiple times | Loop `s` **backward** from `target` down to `num` |
+| Swapping loops in Coin Change II (LC 518) | Amount-outer counts **permutations** (`1+2` & `2+1`) | Keep **coins outer, amount inner** |
+| Using `upper_bound` instead of `lower_bound` in LIS (LC 300) | Allows duplicate equal elements (non-decreasing) | Use `lower_bound` for strictly increasing |
+| Not swapping `curMax`/`curMin` on `x < 0` (LC 152) | Drops best product formed by negative $\times$ negative | Swap before updating `curMax` and `curMin` |
+| Ignoring `n == 1` in House Robber II (LC 213) | Ranges `[0..n-2]` and `[1..n-1]` are empty | Return `nums[0]` immediately when `n == 1` |
+| Treating `'0'` as standalone in Decode Ways (LC 91) | `'0'` has no decoding; only `"10"`/`"20"` are valid | Guard 1-digit with `s[i] != '0'` and 2-digit with `10..26` |
+| Integer overflow in intermediate LC 518 counts | Large reachable counts on intermediate passes exceed 32-bit `int` | Store counts in `unsigned long long` |
+
+---
+
+## Key Takeaways
+
+1. **Apply the 4-step loop consistently:** state $\rightarrow$ transition $\rightarrow$ base case $\rightarrow$ order & space compression.
+2. **Loop direction determines reuse:** backward prevents reuse (0/1); forward permits unlimited reuse (unbounded).
+3. **Loop nesting determines ordering:** items outer gives combinations; capacity outer gives permutations.
+4. **Expand state when invariants flip or wrap:** add `curMin` for negative products (LC 152) or run two linear passes for circular arrays (LC 213).
+
+---
+
+## Problems in This Pattern
+
+- [70. Climbing Stairs](../solutions/lc-0070.md)
+- [152. Maximum Product Subarray](../solutions/lc-0152.md)
+- [198. House Robber](../solutions/lc-0198.md)
+- [213. House Robber II](../solutions/lc-0213.md)
+- [322. Coin Change](../solutions/lc-0322.md)
+- [300. Longest Increasing Subsequence](../solutions/lc-0300.md)
+- [139. Word Break](../solutions/lc-0139.md)
+- [5. Longest Palindromic Substring](../solutions/lc-0005.md)
+- [1143. Longest Common Subsequence](../solutions/lc-1143.md)
+- [72. Edit Distance](../solutions/lc-0072.md)
+- [62. Unique Paths](../solutions/lc-0062.md)
+- [91. Decode Ways](../solutions/lc-0091.md)
+- [416. Partition Equal Subset Sum](../solutions/lc-0416.md)
+- [647. Palindromic Substrings](../solutions/lc-0647.md)
+- [518. Coin Change II](../solutions/lc-0518.md)
