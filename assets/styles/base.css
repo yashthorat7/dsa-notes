@@ -183,7 +183,7 @@ body.is-home .main-content {
 .home-nav-chevron {
     font-size: 1rem;
     color: var(--text-tertiary);
-    transition: color var(--transition-fast), transform var(--transition-fast);
+    transition: color var(--transition-fast);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -194,7 +194,6 @@ body.is-home .main-content {
 
     .home-nav-link:hover .home-nav-chevron {
         color: var(--text-primary);
-        transform: translateX(2px);
     }
 }
 
