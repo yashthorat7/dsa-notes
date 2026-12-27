@@ -207,16 +207,13 @@ body.is-home .main-content {
 
 .home-footer-note a {
     color: var(--text-secondary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: var(--border-color);
-    transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+    text-decoration: none;
+    transition: color var(--transition-fast);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .home-footer-note a:hover {
         color: var(--text-primary);
-        text-decoration-color: var(--text-secondary);
     }
 }
 
