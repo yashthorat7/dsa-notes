@@ -1,5 +1,5 @@
-import { appState } from './state.js?v=3.1';
-import { closeAllPopovers, showProblemsTable } from './tracker.js?v=3.1';
+import { appState } from './state.js?v=5.1';
+import { closeAllPopovers, showProblemsTable } from './tracker.js?v=5.1';
 
 export function setupSmartScrollHeader() {
     const header = document.querySelector('.header-trigger-zone');
@@ -8,6 +8,10 @@ export function setupSmartScrollHeader() {
     let ticking = false;
 
     const handleScrollUpdate = (currentY, lastY) => {
+        if (document.body.classList.contains('is-home')) {
+            header.classList.remove('header-hidden');
+            return;
+        }
         if (currentY > 70 && currentY > lastY + 8) {
             header.classList.add('header-hidden');
             closeAllPopovers();
@@ -43,15 +47,17 @@ export function setupSmartScrollHeader() {
     }, { passive: true });
 }
 
-export function setupHeaderButtons(isSolutionRoute) {
+export function setupHeaderButtons(isSolutionRoute, isChapterRoute) {
     const backBtn = document.getElementById('back-btn');
     if (backBtn) {
         backBtn.addEventListener('click', () => {
-            const hash = window.location.hash || '';
+            const hash = (window.location.hash || '').toLowerCase();
             if (isSolutionRoute && isSolutionRoute(hash)) {
                 window.location.hash = '#problems';
+            } else if (isChapterRoute && isChapterRoute(hash)) {
+                window.location.hash = '#notes';
             } else {
-                window.location.hash = '#index';
+                window.location.hash = '#home';
             }
         });
     }
@@ -59,7 +65,7 @@ export function setupHeaderButtons(isSolutionRoute) {
     const homeBtn = document.getElementById('home-btn');
     if (homeBtn) {
         homeBtn.addEventListener('click', () => {
-            window.location.hash = '#index';
+            window.location.hash = '#notes';
         });
     }
 
@@ -87,19 +93,22 @@ export function updateHeaderActiveState(hash, isSolutionRoute, isChapterRoute) {
     const trackerBtn = document.getElementById('tracker-btn');
     const csBtn = document.getElementById('cs-btn');
     const backBtn = document.getElementById('back-btn');
+    const capsule = document.querySelector('.floating-capsule');
 
-    const isHome = !hash || hash === '#' || hash === '#index' || hash === '#welcome';
-    const isProblemsTable = hash === '#problems' || hash === '#tracker' || hash === '#note-problems.md' || hash === '#note-docs/problems.md';
-    const isCs = hash === '#cheatsheet' || hash === '#note-cheatsheet.md';
+    const h = (hash || '').toLowerCase();
+    const isHome = !h || h === '#' || h === '#home' || h === '#welcome';
+    const isNotes = h === '#notes' || h === '#index' || h === '#note-index.md' || h === '#note-docs/index.md';
+    const isProblemsTable = h === '#problems' || h === '#tracker' || h === '#note-problems.md' || h === '#note-docs/problems.md';
+    const isCs = h === '#cheatsheet' || h === '#cheatsheets' || h === '#cheatsheet-index' || h === '#note-cheatsheet.md' || /^#cheatsheet-\d+/.test(h);
+    const isCh = isChapterRoute ? isChapterRoute(h) : false;
 
-    const isSolution = isSolutionRoute ? isSolutionRoute(hash) : false;
-    const isChapter = isChapterRoute ? (isChapterRoute(hash) || (hash.startsWith('#note-') && !isHome && !isProblemsTable && !isCs && !isSolution)) : false;
-    const shouldShowBackBtn = (isSolution || isChapter) && !isHome && !isProblemsTable && !isCs;
+    document.body.classList.toggle('is-home', isHome);
 
-    if (homeBtn) homeBtn.classList.toggle('active', isHome);
+    if (capsule) capsule.style.display = isHome ? 'none' : 'flex';
+    if (homeBtn) homeBtn.classList.toggle('active', isNotes || isCh);
     if (trackerBtn) trackerBtn.classList.toggle('active', isProblemsTable);
     if (csBtn) csBtn.classList.toggle('active', isCs);
-    if (backBtn) backBtn.style.display = shouldShowBackBtn ? 'inline-flex' : 'none';
+    if (backBtn) backBtn.style.display = isHome ? 'none' : 'inline-flex';
 
     const header = document.querySelector('.header-trigger-zone');
     if (header) header.classList.remove('header-hidden');

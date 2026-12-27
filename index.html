@@ -15,9 +15,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Reddit+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-    <link rel="stylesheet" href="assets/styles/style.css?v=3.2">
+    <link rel="stylesheet" href="assets/styles/style.css?v=5.1">
 </head>
 <body>
     <script>
@@ -25,6 +24,10 @@
             try {
                 var theme = localStorage.getItem('theme') || 'dark';
                 document.body.classList.add(theme === 'light' ? 'light-theme' : 'dark-theme');
+                var h = (window.location.hash || '').toLowerCase();
+                if (!h || h === '#' || h === '#home' || h === '#welcome') {
+                    document.body.classList.add('is-home');
+                }
             } catch (e) {}
         })();
     </script>
@@ -35,7 +38,7 @@
             </button>
             <div class="floating-controls-right">
                 <div class="floating-capsule">
-                    <button id="home-btn" class="icon-btn" aria-label="Home"><i class="fa-solid fa-house"></i></button>
+                    <button id="home-btn" class="icon-btn" aria-label="Notes"><i class="fa-solid fa-book-open"></i></button>
                     <button id="tracker-btn" class="icon-btn" aria-label="Problem tracker"><i class="fa-solid fa-circle-check"></i></button>
                     <button id="cs-btn" class="icon-btn" aria-label="Cheat sheet"><i class="fa-solid fa-scroll"></i></button>
                 </div>
@@ -48,6 +51,34 @@
 
     <div class="app-container">
         <main class="main-content">
+            <section id="home-view" class="home-view" aria-label="Home">
+                <div class="home-inner">
+                    <div class="home-brand">
+                        <h1 class="home-title">Dunno DSA</h1>
+                        <p class="home-subtitle">20 patterns</p>
+                    </div>
+                    <nav class="home-nav" aria-label="Primary sections">
+                        <a href="#notes" class="home-nav-link">
+                            <span>Notes</span>
+                            <i class="fa-solid fa-chevron-right home-nav-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a href="#cheatsheet" class="home-nav-link">
+                            <span>Cheat Sheet</span>
+                            <i class="fa-solid fa-chevron-right home-nav-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a href="#roadmap" class="home-nav-link">
+                            <span>How to Use</span>
+                            <i class="fa-solid fa-chevron-right home-nav-chevron" aria-hidden="true"></i>
+                        </a>
+                        <a href="#problems" class="home-nav-link">
+                            <span>DSA Sheet</span>
+                            <i class="fa-solid fa-chevron-right home-nav-chevron" aria-hidden="true"></i>
+                        </a>
+                    </nav>
+                </div>
+                <p class="home-footer-note">made by <a href="https://github.com/yashthorat7" target="_blank" rel="noopener noreferrer">yashthorat7</a> · <a href="https://github.com/yashthorat7/dsa-notes" target="_blank" rel="noopener noreferrer">star it on GitHub</a></p>
+            </section>
+
             <div id="markdown-container" class="markdown-body"></div>
 
             <div id="tracker-modal" class="tracker-view" style="display: none;">
@@ -55,7 +86,7 @@
                     <div class="toolbar-search-row">
                         <div class="search-input-wrapper">
                             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                            <input type="text" id="search-input" class="minimal-search" placeholder="Search problems, topics, patterns, companies...">
+                            <input type="text" id="search-input" class="minimal-search" placeholder="Search problems, patterns...">
                             <button id="search-clear-btn" class="search-clear-btn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <button id="mobile-filter-toggle" class="mobile-filter-btn">
@@ -126,7 +157,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-    <script type="module" src="assets/scripts/script.js?v=3.1"></script>
+    <script type="module" src="assets/scripts/script.js?v=5.1"></script>
 </body>
 </html>

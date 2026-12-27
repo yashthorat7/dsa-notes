@@ -1,5 +1,5 @@
-import { escapeHtml, toTitleCase, slugify } from './utils.js?v=3.1';
-import { appState, saveTracker } from './state.js?v=3.1';
+import { escapeHtml, toTitleCase, slugify } from './utils.js?v=5.1';
+import { appState, saveTracker } from './state.js?v=5.1';
 
 export function closeAllPopovers() {
     if (appState.activePopover) {
@@ -63,10 +63,9 @@ export function openStatusPopover(triggerBtn, problemId) {
     document.body.appendChild(popover);
     appState.activePopover = popover;
 
-    // viewport boundary clamping
     const rect = triggerBtn.getBoundingClientRect();
-    const popoverWidth = 145;
-    const popoverHeight = 125;
+    const popoverWidth = 165;
+    const popoverHeight = 140;
     let top = rect.bottom + 6;
     let left = rect.left;
 
@@ -94,10 +93,11 @@ export function openStatusPopover(triggerBtn, problemId) {
             refreshTrackerStats();
             closeAllPopovers();
 
-            if (appState.activeStatusFilters.length > 0) {
+            if (appState.activeStatusFilters.length > 0 && appState.activeStatusFilters.length < 3) {
                 renderTrackerTable();
             } else {
                 updateStatusButton(triggerBtn, selectedStatus);
+                updatePatternCountBadge(problemId);
             }
         });
     });
@@ -113,6 +113,30 @@ export function updateStatusButton(btn, status) {
     } else {
         btn.innerHTML = ``;
     }
+}
+
+function getPatternStats(patternKey) {
+    const problems = appState.problems || [];
+    let solved = 0;
+    let total = 0;
+    for (const p of problems) {
+        const key = p.pattern || p.topic || 'Other';
+        if (key !== patternKey) continue;
+        total++;
+        const st = appState.tracker[p.id]?.status || 'todo';
+        if (st === 'solved') solved++;
+    }
+    return { solved, total };
+}
+
+function updatePatternCountBadge(problemId) {
+    const problem = (appState.problems || []).find(p => String(p.id) === String(problemId));
+    if (!problem) return;
+    const key = problem.pattern || problem.topic || 'Other';
+    const badge = document.querySelector(`.pattern-count[data-pattern="${CSS.escape(key)}"]`);
+    if (!badge) return;
+    const { solved, total } = getPatternStats(key);
+    badge.textContent = `${solved} / ${total}`;
 }
 
 export function openCompaniesPopover(triggerBtn, problem) {
@@ -132,14 +156,14 @@ export function openCompaniesPopover(triggerBtn, problem) {
         .map(c => `<span class="company-tag">${escapeHtml(c)}</span>`)
         .join('');
 
-    popover.innerHTML = companiesHtml || '<span style="color:var(--text-tertiary);font-size:0.75rem">No companies recorded</span>';
+    popover.innerHTML = companiesHtml || '<span style="color:var(--text-tertiary);font-size:1rem">No companies recorded</span>';
 
     document.body.appendChild(popover);
     appState.activePopover = popover;
 
     const rect = triggerBtn.getBoundingClientRect();
-    const popoverWidth = Math.min(260, window.innerWidth - 24);
-    const popoverEstimatedHeight = Math.min(200, 16 + Math.ceil(companies.length / 2) * 32);
+    const popoverWidth = Math.min(280, window.innerWidth - 24);
+    const popoverEstimatedHeight = Math.min(220, 20 + Math.ceil(companies.length / 2) * 36);
 
     let left = rect.left + (rect.width / 2) - (popoverWidth / 2);
     if (left + popoverWidth > window.innerWidth - 12) {
@@ -262,30 +286,22 @@ export function setupSearch() {
 export function refreshTrackerStats() {
     let solved = 0;
     let progress = 0;
-    let todo = 0;
     const problems = appState.problems || [];
 
     problems.forEach(p => {
         const s = appState.tracker[p.id]?.status || 'todo';
         if (s === 'solved') solved++;
         else if (s === 'progress') progress++;
-        else todo++;
     });
 
     const total = problems.length;
     const doneCount = solved + progress;
     const statTotal = document.getElementById('stat-total');
     const statSolved = document.getElementById('stat-solved');
-    const statSolvedCount = document.getElementById('stat-solved-count');
-    const statProgressCount = document.getElementById('stat-progress-count');
-    const statTodoCount = document.getElementById('stat-todo-count');
     const progressFill = document.getElementById('tracker-progress-fill');
 
     if (statTotal) statTotal.innerText = total;
     if (statSolved) statSolved.innerText = doneCount;
-    if (statSolvedCount) statSolvedCount.innerText = solved;
-    if (statProgressCount) statProgressCount.innerText = progress;
-    if (statTodoCount) statTodoCount.innerText = todo;
 
     if (progressFill) {
         const pct = total > 0 ? (doneCount / total) * 100 : 0;
@@ -331,12 +347,30 @@ export function renderTrackerTable() {
     });
 
     Object.keys(grouped).forEach(topic => {
+        const groupProblems = grouped[topic];
+        const firstWithChapter = groupProblems.find(p => p.chapter != null && p.chapter !== '');
+        const chapterNum = firstWithChapter ? firstWithChapter.chapter : null;
+        const displayTitle = groupProblems.some(p => p.pattern) ? topic : toTitleCase(topic);
+        const { solved, total } = getPatternStats(topic);
+        const guideLinkHtml = chapterNum
+            ? `<a href="#chapter-${escapeHtml(chapterNum)}" class="pattern-guide-link" title="Open chapter notes" aria-label="Open chapter ${escapeHtml(chapterNum)} notes"><i class="fa-solid fa-book-open"></i></a>`
+            : '';
+
         const htr = document.createElement('tr');
         htr.className = 'topic-row';
-        htr.innerHTML = `<td colspan="5">${toTitleCase(topic)}</td>`;
+        htr.innerHTML = `
+            <td colspan="5">
+                <div class="pattern-header-flex">
+                    <span class="pattern-header-title">${escapeHtml(displayTitle)}</span>
+                    <span class="pattern-header-meta">
+                        <span class="pattern-count" data-pattern="${escapeHtml(topic)}">${solved} / ${total}</span>
+                        ${guideLinkHtml}
+                    </span>
+                </div>
+            </td>`;
         tbody.appendChild(htr);
 
-        grouped[topic].forEach(p => {
+        groupProblems.forEach(p => {
             const status = appState.tracker[p.id]?.status || 'todo';
             const lcHref = p.leetcode_url || p.leetcode || `https://leetcode.com/problems/${slugify(p.name)}/`;
             const mdHref = p.markdown ? `#note-${p.markdown.replace(/^(notes|docs)\//, '')}` : `#problem-${p.id}`;
@@ -347,17 +381,17 @@ export function renderTrackerTable() {
             if (status === 'solved') statusIcon = '<i class="fa-solid fa-check"></i>';
             else if (status === 'progress') statusIcon = '<i class="fa-solid fa-minus"></i>';
 
-            let companiesHtml = '<span style="color:var(--text-tertiary)">—</span>';
+            let companiesHtml = '<span style="color:var(--text-tertiary)">-</span>';
             if (p.companies && p.companies.length > 0) {
                 companiesHtml = `
-                    <button class="companies-btn" data-id="${p.id}">
+                    <button class="companies-btn" data-id="${p.id}" aria-label="Show companies">
                         <i class="fa-regular fa-building"></i>
                     </button>`;
             }
 
             tr.innerHTML = `
                 <td class="col-status">
-                    <button class="status-cb-btn ${status}" data-id="${p.id}">
+                    <button class="status-cb-btn ${status}" data-id="${p.id}" aria-label="Set status">
                         ${statusIcon}
                     </button>
                 </td>
@@ -365,13 +399,13 @@ export function renderTrackerTable() {
                     <a href="${lcHref}" target="_blank" rel="noopener noreferrer" class="problem-link">${p.id}. ${escapeHtml(p.name)}</a>
                 </td>
                 <td class="col-diff">
-                    <span class="diff-circle ${p.difficulty.toLowerCase()}"></span>
+                    <span class="diff-circle ${p.difficulty.toLowerCase()}" title="${escapeHtml(p.difficulty)}"></span>
                 </td>
                 <td class="col-comp">
                     ${companiesHtml}
                 </td>
                 <td class="col-soln">
-                    <a href="${mdHref}" class="solution-btn">
+                    <a href="${mdHref}" class="solution-btn" aria-label="View solution">
                         <i class="fa-regular fa-file-lines"></i>
                     </a>
                 </td>`;

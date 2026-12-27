@@ -1,4 +1,4 @@
-import { slugify } from './utils.js?v=3.1';
+import { slugify } from './utils.js?v=5.1';
 
 export const STORAGE_KEY = 'cpp_dsa_tracker_v2';
 
@@ -6,6 +6,7 @@ export const appState = {
     problems: [],
     tracker: {},
     navHistory: [],
+    currentFile: '',
     activeStatusFilters: ['solved', 'progress', 'todo'],
     activeDiffFilters: ['Easy', 'Medium', 'Hard'],
     activePopover: null,
@@ -40,7 +41,10 @@ export async function loadProblems() {
                 const slug = slugify(p.name);
                 p.leetcode = p.leetcode_url || `https://leetcode.com/problems/${slug}/`;
                 p.markdown = `docs/solutions/lc-${String(p.id).padStart(4, '0')}.md`;
-                p.topic = p.topic || p.pattern || `Chapter ${p.chapter || ''}`;
+                p.pattern = p.pattern || p.topic || `Chapter ${p.chapter || ''}`;
+                p.topic = p.topic || p.pattern;
+                p.chapter = p.chapter ?? null;
+                p.subpattern = p.subpattern || '';
                 if (!appState.tracker[p.id]) {
                     appState.tracker[p.id] = { status: 'todo' };
                 }

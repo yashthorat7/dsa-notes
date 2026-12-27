@@ -1,12 +1,11 @@
-import { escapeHtml, slugify } from './utils.js?v=3.1';
-import { appState } from './state.js?v=3.1';
+import { escapeHtml, slugify } from './utils.js?v=5.1';
+import { appState } from './state.js?v=5.1';
 
 function sanitizeLatex(latex) {
     if (!latex) return '';
-    // Auto-escape unescaped underscores and special symbols inside \text{...}
     return latex.replace(/\\text\{([^}]+)\}/g, (m, content) => {
         let clean = content.replace(/(?<!\\)_/g, '\\_');
-        clean = clean.replace(/(?<!\\)\^/g, '\\textasciicircum');
+        clean = clean.replace(/(?<!\\)\^/g, '\\textasciicircum{}');
         return '\\text{' + clean + '}';
     });
 }
@@ -16,7 +15,6 @@ export function initMarkdownRenderer() {
 
     const renderer = new marked.Renderer();
 
-    // github style callouts
     renderer.blockquote = function (token) {
         const text = typeof token === 'object' ? this.parser.parse(token.tokens) : token;
         const match = text.match(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i);
@@ -40,9 +38,13 @@ export function initMarkdownRenderer() {
 
     renderer.code = function (codeObj) {
         const text = typeof codeObj === 'object' ? codeObj.text : codeObj;
-        const lang = (typeof codeObj === 'object' ? codeObj.lang : '') || 'cpp';
+        const rawLang = typeof codeObj === 'object' ? (codeObj.lang || '') : '';
+        const lang = rawLang.trim().toLowerCase();
         const escaped = escapeHtml(text);
-        return `<pre><code class="language-${lang.toLowerCase()}">${escaped}</code></pre>`;
+        if (!lang) {
+            return `<pre><code>${escaped}</code></pre>`;
+        }
+        return `<pre><code class="language-${escapeHtml(lang)}">${escaped}</code></pre>`;
     };
 
     const mathExtension = {
@@ -71,7 +73,7 @@ export function initMarkdownRenderer() {
                     try {
                         return katex.renderToString(cleanText, {
                             displayMode: true,
-                            output: 'html',
+                            output: 'htmlAndMathml',
                             throwOnError: false
                         }) + '\n';
                     } catch (e) {
@@ -103,7 +105,7 @@ export function initMarkdownRenderer() {
                     try {
                         return katex.renderToString(cleanText, {
                             displayMode: false,
-                            output: 'html',
+                            output: 'htmlAndMathml',
                             throwOnError: false
                         });
                     } catch (e) {
@@ -128,7 +130,34 @@ export function wrapTables(container) {
     });
 }
 
-// convert plain problem links into interactive capsules
+export function wrapDiagrams(container) {
+    if (!container) return;
+    container.querySelectorAll('figure.diagram-figure > svg, svg.diagram-svg').forEach(svg => {
+        if (!svg.classList.contains('diagram-svg')) {
+            svg.classList.add('diagram-svg');
+        }
+        const vb = svg.getAttribute('viewBox');
+        if (vb) {
+            const parts = vb.trim().split(/[\s,]+/);
+            const vbW = parseFloat(parts[2]);
+            const vbH = parseFloat(parts[3]);
+            const curW = (svg.getAttribute('width') || '').trim();
+            const curH = (svg.getAttribute('height') || '').trim();
+            if (vbW > 0 && (!curW || curW.includes('%'))) {
+                svg.setAttribute('width', String(vbW));
+            }
+            if (vbH > 0 && (!curH || curH.includes('%'))) {
+                svg.setAttribute('height', String(vbH));
+            }
+        }
+        if (svg.parentElement?.classList.contains('diagram-scroll')) return;
+        const scrollWrap = document.createElement('div');
+        scrollWrap.className = 'diagram-scroll';
+        svg.parentNode.insertBefore(scrollWrap, svg);
+        scrollWrap.appendChild(svg);
+    });
+}
+
 export function enhanceLeetCodeLinks(filepath = '', targetContainer = null) {
     const container = targetContainer || document.getElementById('markdown-container');
     if (!container) return;
