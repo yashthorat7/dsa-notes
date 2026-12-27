@@ -4,11 +4,10 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
-    margin: 1.35rem 0 1.6rem;
+    margin: var(--space-lg) 0;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
     background: var(--bg-primary);
-    box-shadow: var(--shadow-soft-xs);
     box-sizing: border-box;
     contain: paint;
 }
@@ -17,7 +16,7 @@
     width: 100%;
     min-width: 100%;
     border-collapse: collapse;
-    font-size: 0.86rem;
+    font-size: 1rem;
     line-height: 1.55;
     text-align: left;
     margin: 0;
@@ -27,9 +26,9 @@
     background: var(--table-header-bg);
     color: var(--text-secondary);
     font-weight: 600;
-    font-size: 0.78rem;
-    letter-spacing: 0.02em;
-    padding: 0.6rem 0.95rem;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    padding: 0.6rem 0.9rem;
     border-bottom: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
     vertical-align: middle;
@@ -41,7 +40,7 @@
 }
 
 .markdown-body td {
-    padding: 0.55rem 0.95rem;
+    padding: 0.55rem 0.9rem;
     border-bottom: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
     vertical-align: middle;

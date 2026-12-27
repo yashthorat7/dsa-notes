@@ -1,6 +1,7 @@
-@import url('variables.css?v=3.2');
-@import url('base.css?v=3.2');
-@import url('nav.css?v=3.2');
-@import url('tables.css?v=3.2');
-@import url('markdown.css?v=3.2');
-@import url('tracker.css?v=3.2');
+@import url('variables.css?v=5.1');
+@import url('base.css?v=5.1');
+@import url('nav.css?v=5.1');
+@import url('tables.css?v=5.1');
+@import url('markdown.css?v=5.1');
+@import url('tracker.css?v=5.1');
+@import url('visualizer.css?v=5.1');
