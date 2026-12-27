@@ -1,53 +1,271 @@
 [
   {
-    "id": 50,
-    "name": "Pow(x, n)",
-    "difficulty": "Medium",
-    "pattern": "Math & Number Theory Pattern",
-    "leetcode_url": "https://leetcode.com/problems/powx-n/",
+    "id": 1480,
+    "name": "Running Sum of 1d Array",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "Prefix sum",
+    "chapter": 1,
+    "order": 1,
+    "leetcode_url": "https://leetcode.com/problems/running-sum-of-1d-array/",
     "companies": [
-      "Adobe",
       "Amazon",
-      "Apple",
-      "Asana",
       "Bloomberg",
-      "Meta",
-      "Goldman Sachs",
+      "Apple",
       "Google",
-      "LinkedIn",
-      "Microsoft",
-      "Oracle",
-      "PayPal",
-      "Uber",
-      "VMware",
-      "Walmart Labs"
+      "Microsoft"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=g9YQyYi4IQQ",
-    "video_id": "g9YQyYi4IQQ"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 217,
-    "name": "Contains Duplicate",
+    "id": 485,
+    "name": "Max Consecutive Ones",
     "difficulty": "Easy",
-    "pattern": "Arrays & Hashing Pattern",
-    "leetcode_url": "https://leetcode.com/problems/contains-duplicate/",
+    "pattern": "Arrays & Math",
+    "subpattern": "Array",
+    "chapter": 1,
+    "order": 2,
+    "leetcode_url": "https://leetcode.com/problems/max-consecutive-ones/",
+    "companies": [
+      "Google",
+      "Amazon",
+      "Bloomberg",
+      "Apple",
+      "Microsoft"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 136,
+    "name": "Single Number",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "XOR",
+    "chapter": 1,
+    "order": 3,
+    "leetcode_url": "https://leetcode.com/problems/single-number/",
     "companies": [
       "Amazon",
-      "Adobe",
-      "Google",
-      "Apple",
       "Microsoft",
       "Bloomberg",
-      "TCS"
+      "Google",
+      "Adobe",
+      "Apple"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=3OamzN90kPg",
-    "video_id": "3OamzN90kPg"
+    "youtube_url": "https://www.youtube.com/watch?v=qMPX1AOa83k",
+    "video_id": "qMPX1AOa83k"
+  },
+  {
+    "id": 26,
+    "name": "Remove Duplicates from Sorted Array",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "Two pointers",
+    "chapter": 1,
+    "order": 4,
+    "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Adobe",
+      "Microsoft",
+      "LinkedIn",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=DEJAZBq0FDA",
+    "video_id": "DEJAZBq0FDA"
+  },
+  {
+    "id": 189,
+    "name": "Rotate Array",
+    "difficulty": "Medium",
+    "pattern": "Arrays & Math",
+    "subpattern": "Reversal",
+    "chapter": 1,
+    "order": 5,
+    "leetcode_url": "https://leetcode.com/problems/rotate-array/",
+    "companies": [
+      "Microsoft",
+      "Amazon",
+      "Bloomberg",
+      "Goldman Sachs",
+      "Apple",
+      "Zoho",
+      "Flipkart"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 9,
+    "name": "Palindrome Number",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "Math",
+    "chapter": 1,
+    "order": 6,
+    "leetcode_url": "https://leetcode.com/problems/palindrome-number/",
+    "companies": [
+      "Microsoft",
+      "Bloomberg",
+      "Apple",
+      "Amazon",
+      "Google",
+      "Meta"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 7,
+    "name": "Reverse Integer",
+    "difficulty": "Medium",
+    "pattern": "Arrays & Math",
+    "subpattern": "Overflow",
+    "chapter": 1,
+    "order": 7,
+    "leetcode_url": "https://leetcode.com/problems/reverse-integer/",
+    "companies": [
+      "Bloomberg",
+      "Amazon",
+      "Apple",
+      "Meta",
+      "Microsoft",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 13,
+    "name": "Roman to Integer",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "Simulation",
+    "chapter": 1,
+    "order": 8,
+    "leetcode_url": "https://leetcode.com/problems/roman-to-integer/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "Meta",
+      "Adobe",
+      "Apple",
+      "Google"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 268,
+    "name": "Missing Number",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "XOR / math",
+    "chapter": 1,
+    "order": 9,
+    "leetcode_url": "https://leetcode.com/problems/missing-number/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "LinkedIn",
+      "Google",
+      "Meta"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 191,
+    "name": "Number of 1 Bits",
+    "difficulty": "Easy",
+    "pattern": "Arrays & Math",
+    "subpattern": "Bits",
+    "chapter": 1,
+    "order": 10,
+    "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
+    "companies": [
+      "Box",
+      "Meta",
+      "Cisco",
+      "Amazon",
+      "Google",
+      "Oracle"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=5Km3utixwZs",
+    "video_id": "5Km3utixwZs"
+  },
+  {
+    "id": 344,
+    "name": "Reverse String",
+    "difficulty": "Easy",
+    "pattern": "Strings",
+    "subpattern": "Strings",
+    "chapter": 2,
+    "order": 11,
+    "leetcode_url": "https://leetcode.com/problems/reverse-string/",
+    "companies": [
+      "Amazon",
+      "Bloomberg",
+      "Apple",
+      "Microsoft",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 125,
+    "name": "Valid Palindrome",
+    "difficulty": "Easy",
+    "pattern": "Strings",
+    "subpattern": "Two pointers",
+    "chapter": 2,
+    "order": 12,
+    "leetcode_url": "https://leetcode.com/problems/valid-palindrome/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Apple",
+      "Adobe",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=0k_eXXchT5E",
+    "video_id": "0k_eXXchT5E"
+  },
+  {
+    "id": 387,
+    "name": "First Unique Character in a String",
+    "difficulty": "Easy",
+    "pattern": "Strings",
+    "subpattern": "Frequency count",
+    "chapter": 2,
+    "order": 13,
+    "leetcode_url": "https://leetcode.com/problems/first-unique-character-in-a-string/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "Google",
+      "Apple",
+      "Meta"
+    ],
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 242,
     "name": "Valid Anagram",
     "difficulty": "Easy",
-    "pattern": "Arrays & Hashing Pattern",
+    "pattern": "Strings",
+    "subpattern": "Frequency count",
+    "chapter": 2,
+    "order": 14,
     "leetcode_url": "https://leetcode.com/problems/valid-anagram/",
     "companies": [
       "Meta",
@@ -55,20 +273,59 @@
       "Amazon",
       "Spotify",
       "Microsoft",
-      "Goldman Sachs",
-      "Flipkart",
-      "Paytm",
-      "Zoho",
-      "Cognizant"
+      "Goldman Sachs"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=9UtInBqnCgA",
     "video_id": "9UtInBqnCgA"
   },
   {
+    "id": 14,
+    "name": "Longest Common Prefix",
+    "difficulty": "Easy",
+    "pattern": "Strings",
+    "subpattern": "Strings",
+    "chapter": 2,
+    "order": 15,
+    "leetcode_url": "https://leetcode.com/problems/longest-common-prefix/",
+    "companies": [
+      "Meta",
+      "Apple",
+      "Google",
+      "Adobe",
+      "Amazon",
+      "Microsoft"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=0sWShKIJoo4",
+    "video_id": "0sWShKIJoo4"
+  },
+  {
+    "id": 217,
+    "name": "Contains Duplicate",
+    "difficulty": "Easy",
+    "pattern": "Hashing",
+    "subpattern": "Hash set",
+    "chapter": 3,
+    "order": 16,
+    "leetcode_url": "https://leetcode.com/problems/contains-duplicate/",
+    "companies": [
+      "Amazon",
+      "Adobe",
+      "Google",
+      "Apple",
+      "Microsoft",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=3OamzN90kPg",
+    "video_id": "3OamzN90kPg"
+  },
+  {
     "id": 1,
     "name": "Two Sum",
     "difficulty": "Easy",
-    "pattern": "Arrays & Hashing Pattern",
+    "pattern": "Hashing",
+    "subpattern": "Hash map",
+    "chapter": 3,
+    "order": 17,
     "leetcode_url": "https://leetcode.com/problems/two-sum/",
     "companies": [
       "Amazon",
@@ -78,17 +335,40 @@
       "Microsoft",
       "Meta",
       "Zoho",
-      "Walmart Global Tech",
-      "Accenture"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=KLlXCFG5TnA",
     "video_id": "KLlXCFG5TnA"
   },
   {
+    "id": 169,
+    "name": "Majority Element",
+    "difficulty": "Easy",
+    "pattern": "Hashing",
+    "subpattern": "Boyer-Moore",
+    "chapter": 3,
+    "order": 18,
+    "leetcode_url": "https://leetcode.com/problems/majority-element/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google",
+      "Meta",
+      "Adobe",
+      "Flipkart",
+      "Oracle"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
     "id": 49,
     "name": "Group Anagrams",
     "difficulty": "Medium",
-    "pattern": "Arrays & Hashing Pattern",
+    "pattern": "Hashing",
+    "subpattern": "Hash map",
+    "chapter": 3,
+    "order": 19,
     "leetcode_url": "https://leetcode.com/problems/group-anagrams/",
     "companies": [
       "Amazon",
@@ -96,11 +376,7 @@
       "Meta",
       "Apple",
       "JPMorgan",
-      "BlackRock",
-      "Flipkart",
-      "Paytm",
-      "Zoho",
-      "Accenture"
+      "BlackRock"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=vzdNOK2oDA4",
     "video_id": "vzdNOK2oDA4"
@@ -109,7 +385,10 @@
     "id": 347,
     "name": "Top K Frequent Elements",
     "difficulty": "Medium",
-    "pattern": "Arrays & Hashing Pattern",
+    "pattern": "Hashing",
+    "subpattern": "Bucket sort",
+    "chapter": 3,
+    "order": 20,
     "leetcode_url": "https://leetcode.com/problems/top-k-frequent-elements/",
     "companies": [
       "Meta",
@@ -117,41 +396,39 @@
       "Microsoft",
       "Google",
       "Oracle",
-      "Uber",
-      "Flipkart",
-      "Paytm",
-      "Zoho",
-      "Infosys"
+      "Uber"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=YPTqKIgVk-k",
     "video_id": "YPTqKIgVk-k"
   },
   {
-    "id": 128,
-    "name": "Longest Consecutive Sequence",
-    "difficulty": "Medium",
-    "pattern": "Arrays & Hashing Pattern",
-    "leetcode_url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+    "id": 724,
+    "name": "Find Pivot Index",
+    "difficulty": "Easy",
+    "pattern": "Prefix Sum & Kadane",
+    "subpattern": "Prefix sum",
+    "chapter": 4,
+    "order": 21,
+    "leetcode_url": "https://leetcode.com/problems/find-pivot-index/",
     "companies": [
       "Amazon",
+      "Adobe",
+      "Bloomberg",
       "Microsoft",
       "Google",
-      "Adobe",
-      "Spotify",
-      "Bloomberg",
-      "Flipkart",
-      "Paytm",
-      "Zoho",
-      "Cognizant"
+      "Meta"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=P6RZZMu_maU",
-    "video_id": "P6RZZMu_maU"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 121,
     "name": "Best Time to Buy and Sell Stock",
     "difficulty": "Easy",
-    "pattern": "Single-Pass Array Optimization Pattern",
+    "pattern": "Prefix Sum & Kadane",
+    "subpattern": "Running min",
+    "chapter": 4,
+    "order": 22,
     "leetcode_url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
     "companies": [
       "Amazon",
@@ -160,17 +437,19 @@
       "Bloomberg",
       "Google",
       "Goldman Sachs",
-      "Walmart Global Tech",
-      "TCS"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=1pkOGcDnx5o",
     "video_id": "1pkOGcDnx5o"
   },
   {
     "id": 53,
-    "name": "Maximum Subarray (Kadane's Algorithm)",
+    "name": "Maximum Subarray",
     "difficulty": "Medium",
-    "pattern": "Single-Pass Array Optimization Pattern",
+    "pattern": "Prefix Sum & Kadane",
+    "subpattern": "Kadane",
+    "chapter": 4,
+    "order": 23,
     "leetcode_url": "https://leetcode.com/problems/maximum-subarray/",
     "companies": [
       "LinkedIn",
@@ -180,32 +459,325 @@
       "Adobe",
       "Google",
       "Samsung",
-      "Walmart Global Tech",
-      "Infosys"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=5WZl3MMT0Eg",
     "video_id": "5WZl3MMT0Eg"
   },
   {
-    "id": 2149,
-    "name": "Rearrange Array Elements by Sign",
+    "id": 560,
+    "name": "Subarray Sum Equals K",
     "difficulty": "Medium",
-    "pattern": "Single-Pass Array Optimization Pattern",
-    "leetcode_url": "https://leetcode.com/problems/rearrange-array-elements-by-sign/",
+    "pattern": "Prefix Sum & Kadane",
+    "subpattern": "Prefix + hash",
+    "chapter": 4,
+    "order": 24,
+    "leetcode_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Google",
+      "Microsoft",
+      "Oracle",
+      "TikTok"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=fFVZt-6sgyo",
+    "video_id": "fFVZt-6sgyo"
+  },
+  {
+    "id": 238,
+    "name": "Product of Array Except Self",
+    "difficulty": "Medium",
+    "pattern": "Prefix Sum & Kadane",
+    "subpattern": "Prefix/suffix",
+    "chapter": 4,
+    "order": 25,
+    "leetcode_url": "https://leetcode.com/problems/product-of-array-except-self/",
     "companies": [
       "Amazon",
-      "Flipkart",
-      "Ola",
-      "Accenture"
+      "Meta",
+      "Microsoft",
+      "Asana",
+      "Apple",
+      "Uber"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=h4aBagy4Uok",
-    "video_id": "h4aBagy4Uok"
+    "youtube_url": "https://www.youtube.com/watch?v=bNvIQI2wAjk",
+    "video_id": "bNvIQI2wAjk"
+  },
+  {
+    "id": 283,
+    "name": "Move Zeroes",
+    "difficulty": "Easy",
+    "pattern": "Two Pointers",
+    "subpattern": "Two pointers",
+    "chapter": 5,
+    "order": 26,
+    "leetcode_url": "https://leetcode.com/problems/move-zeroes/",
+    "companies": [
+      "Meta",
+      "Microsoft",
+      "Apple",
+      "Amazon",
+      "Yandex",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=aayNRwUN3Do",
+    "video_id": "aayNRwUN3Do"
+  },
+  {
+    "id": 88,
+    "name": "Merge Sorted Array",
+    "difficulty": "Easy",
+    "pattern": "Two Pointers",
+    "subpattern": "Two pointers",
+    "chapter": 5,
+    "order": 27,
+    "leetcode_url": "https://leetcode.com/problems/merge-sorted-array/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Apple",
+      "Google",
+      "Bloomberg"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 167,
+    "name": "Two Sum II - Input Array Is Sorted",
+    "difficulty": "Medium",
+    "pattern": "Two Pointers",
+    "subpattern": "Two pointers",
+    "chapter": 5,
+    "order": 28,
+    "leetcode_url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    "companies": [
+      "Amazon",
+      "Adobe",
+      "Google",
+      "Apple",
+      "Microsoft",
+      "Yahoo"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=cQ1Oz4ckcMM",
+    "video_id": "cQ1Oz4ckcMM"
+  },
+  {
+    "id": 15,
+    "name": "3Sum",
+    "difficulty": "Medium",
+    "pattern": "Two Pointers",
+    "subpattern": "Two pointers",
+    "chapter": 5,
+    "order": 29,
+    "leetcode_url": "https://leetcode.com/problems/3sum/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "Microsoft",
+      "Apple",
+      "Adobe",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=jzZsG8n2R9A",
+    "video_id": "jzZsG8n2R9A"
+  },
+  {
+    "id": 11,
+    "name": "Container With Most Water",
+    "difficulty": "Medium",
+    "pattern": "Two Pointers",
+    "subpattern": "Two pointers",
+    "chapter": 5,
+    "order": 30,
+    "leetcode_url": "https://leetcode.com/problems/container-with-most-water/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Adobe",
+      "Meta",
+      "Google",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=UuiTKBwPgAo",
+    "video_id": "UuiTKBwPgAo"
+  },
+  {
+    "id": 912,
+    "name": "Sort an Array",
+    "difficulty": "Medium",
+    "pattern": "Sorting & Intervals",
+    "subpattern": "Merge/quick sort",
+    "chapter": 6,
+    "order": 31,
+    "leetcode_url": "https://leetcode.com/problems/sort-an-array/",
+    "companies": [
+      "Microsoft",
+      "Goldman Sachs",
+      "Amazon",
+      "Google",
+      "Cisco"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 75,
+    "name": "Sort Colors",
+    "difficulty": "Medium",
+    "pattern": "Sorting & Intervals",
+    "subpattern": "Dutch flag",
+    "chapter": 6,
+    "order": 32,
+    "leetcode_url": "https://leetcode.com/problems/sort-colors/",
+    "companies": [
+      "Microsoft",
+      "Amazon",
+      "VMware",
+      "Adobe",
+      "Salesforce",
+      "Nvidia"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=4xbWSRHAqac",
+    "video_id": "4xbWSRHAqac"
+  },
+  {
+    "id": 56,
+    "name": "Merge Intervals",
+    "difficulty": "Medium",
+    "pattern": "Sorting & Intervals",
+    "subpattern": "Intervals",
+    "chapter": 6,
+    "order": 33,
+    "leetcode_url": "https://leetcode.com/problems/merge-intervals/",
+    "companies": [
+      "Meta",
+      "Google",
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "LinkedIn",
+      "Goldman Sachs",
+      "Flipkart"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 57,
+    "name": "Insert Interval",
+    "difficulty": "Medium",
+    "pattern": "Sorting & Intervals",
+    "subpattern": "Intervals",
+    "chapter": 6,
+    "order": 34,
+    "leetcode_url": "https://leetcode.com/problems/insert-interval/",
+    "companies": [
+      "Bloomberg",
+      "Apple",
+      "Microsoft",
+      "Uber",
+      "Google",
+      "Amazon",
+      "LinkedIn",
+      "Meta",
+      "MongoDB",
+      "Walmart Global Tech"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=A8NUOmlwOlM",
+    "video_id": "A8NUOmlwOlM"
+  },
+  {
+    "id": 435,
+    "name": "Non-overlapping Intervals",
+    "difficulty": "Medium",
+    "pattern": "Sorting & Intervals",
+    "subpattern": "Intervals",
+    "chapter": 6,
+    "order": 35,
+    "leetcode_url": "https://leetcode.com/problems/non-overlapping-intervals/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Google",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=nONCGxWoUfM",
+    "video_id": "nONCGxWoUfM"
+  },
+  {
+    "id": 54,
+    "name": "Spiral Matrix",
+    "difficulty": "Medium",
+    "pattern": "Matrix & Arrays",
+    "subpattern": "Matrix",
+    "chapter": 7,
+    "order": 36,
+    "leetcode_url": "https://leetcode.com/problems/spiral-matrix/",
+    "companies": [
+      "Microsoft",
+      "Amazon",
+      "Apple",
+      "Meta",
+      "Google",
+      "Adobe"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=BJnMZNwUk1M",
+    "video_id": "BJnMZNwUk1M"
+  },
+  {
+    "id": 48,
+    "name": "Rotate Image",
+    "difficulty": "Medium",
+    "pattern": "Matrix & Arrays",
+    "subpattern": "Matrix",
+    "chapter": 7,
+    "order": 37,
+    "leetcode_url": "https://leetcode.com/problems/rotate-image/",
+    "companies": [
+      "Cisco",
+      "Meta",
+      "Microsoft",
+      "Amazon",
+      "Apple",
+      "Adobe"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=fMSJSS7EvUw",
+    "video_id": "fMSJSS7EvUw"
+  },
+  {
+    "id": 287,
+    "name": "Find the Duplicate Number",
+    "difficulty": "Medium",
+    "pattern": "Matrix & Arrays",
+    "subpattern": "Cycle detection",
+    "chapter": 7,
+    "order": 38,
+    "leetcode_url": "https://leetcode.com/problems/find-the-duplicate-number/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google",
+      "Meta",
+      "Bloomberg",
+      "Adobe",
+      "Flipkart",
+      "Goldman Sachs"
+    ],
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 31,
     "name": "Next Permutation",
     "difficulty": "Medium",
-    "pattern": "Single-Pass Array Optimization Pattern",
+    "pattern": "Matrix & Arrays",
+    "subpattern": "Arrays",
+    "chapter": 7,
+    "order": 39,
     "leetcode_url": "https://leetcode.com/problems/next-permutation/",
     "companies": [
       "Adobe",
@@ -217,397 +789,58 @@
       "Cisco",
       "DoorDash",
       "Meta",
-      "Factset",
-      "Flipkart",
-      "Goldman Sachs",
-      "IBM",
-      "JPMorgan",
-      "Microsoft",
-      "PayPal",
-      "Rubrik",
-      "Salesforce",
-      "Snapchat",
-      "TCS",
-      "VMware"
+      "FactSet"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=JDOXKqF60RQ",
     "video_id": "JDOXKqF60RQ"
   },
   {
-    "id": 26,
-    "name": "Remove Duplicates from Sorted Array",
-    "difficulty": "Easy",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Adobe",
-      "Microsoft",
-      "LinkedIn",
-      "Bloomberg",
-      "Flipkart",
-      "Myntra",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=DEJAZBq0FDA",
-    "video_id": "DEJAZBq0FDA"
-  },
-  {
-    "id": 283,
-    "name": "Move Zeroes",
-    "difficulty": "Easy",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/move-zeroes/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Apple",
-      "Amazon",
-      "Yandex",
-      "Bloomberg",
-      "Flipkart",
-      "Myntra",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=aayNRwUN3Do",
-    "video_id": "aayNRwUN3Do"
-  },
-  {
-    "id": 455,
-    "name": "Assign Cookies",
-    "difficulty": "Easy",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/assign-cookies/",
-    "companies": [
-      "Apple",
-      "Flipkart",
-      "Myntra",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=DIX2p7P9980",
-    "video_id": "DIX2p7P9980"
-  },
-  {
-    "id": 881,
-    "name": "Boats to Save People",
+    "id": 128,
+    "name": "Longest Consecutive Sequence",
     "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/boats-to-save-people/",
-    "companies": [
-      "Salesforce",
-      "Amazon",
-      "Intuit",
-      "Microsoft",
-      "Uber",
-      "Apple",
-      "Flipkart",
-      "Myntra",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=v1WPcD3hI0g",
-    "video_id": "v1WPcD3hI0g"
-  },
-  {
-    "id": 75,
-    "name": "Sort Colors (Sort 0s, 1s, 2s)",
-    "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/sort-colors/",
-    "companies": [
-      "Microsoft",
-      "Amazon",
-      "VMware",
-      "Adobe",
-      "Salesforce",
-      "Nvidia",
-      "Flipkart",
-      "Myntra",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=4xbWSRHAqac",
-    "video_id": "4xbWSRHAqac"
-  },
-  {
-    "id": 125,
-    "name": "Valid Palindrome",
-    "difficulty": "Easy",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/valid-palindrome/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
-      "Apple",
-      "Adobe",
-      "Bloomberg",
-      "Flipkart",
-      "Myntra",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=0k_eXXchT5E",
-    "video_id": "0k_eXXchT5E"
-  },
-  {
-    "id": 167,
-    "name": "Two Sum II - Input Array Is Sorted",
-    "difficulty": "Easy",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+    "pattern": "Matrix & Arrays",
+    "subpattern": "Hash set",
+    "chapter": 7,
+    "order": 40,
+    "leetcode_url": "https://leetcode.com/problems/longest-consecutive-sequence/",
     "companies": [
       "Amazon",
-      "Adobe",
-      "Google",
-      "Apple",
-      "Microsoft",
-      "Yahoo",
-      "Flipkart",
-      "Myntra",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=cQ1Oz4ckcMM",
-    "video_id": "cQ1Oz4ckcMM"
-  },
-  {
-    "id": 15,
-    "name": "3Sum",
-    "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/3sum/",
-    "companies": [
-      "Amazon",
-      "Meta",
-      "Microsoft",
-      "Apple",
-      "Adobe",
-      "Google",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=jzZsG8n2R9A",
-    "video_id": "jzZsG8n2R9A"
-  },
-  {
-    "id": 16,
-    "name": "3Sum Closest",
-    "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/3sum-closest/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Adobe",
-      "Apple",
-      "Google",
-      "Microsoft",
-      "Flipkart",
-      "Myntra",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=qBr2b4dqZiQ",
-    "video_id": "qBr2b4dqZiQ"
-  },
-  {
-    "id": 11,
-    "name": "Container With Most Water",
-    "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/container-with-most-water/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Adobe",
-      "Meta",
-      "Google",
-      "Apple",
-      "Flipkart",
-      "Myntra",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=UuiTKBwPgAo",
-    "video_id": "UuiTKBwPgAo"
-  },
-  {
-    "id": 42,
-    "name": "Trapping Rain Water",
-    "difficulty": "Hard",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/trapping-rain-water/",
-    "companies": [
-      "Amazon",
-      "Goldman Sachs",
-      "Meta",
-      "Bloomberg",
       "Microsoft",
       "Google",
-      "Flipkart",
-      "Myntra",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=ZI2z5pq0TqA",
-    "video_id": "ZI2z5pq0TqA"
-  },
-  {
-    "id": 18,
-    "name": "4Sum",
-    "difficulty": "Medium",
-    "pattern": "Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/4sum/",
-    "companies": [
       "Adobe",
-      "Amazon",
-      "Apple",
-      "Goldman Sachs"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=EYeR-_1NRlQ",
-    "video_id": "EYeR-_1NRlQ"
-  },
-  {
-    "id": 238,
-    "name": "Product of Array Except Self",
-    "difficulty": "Medium",
-    "pattern": "Prefix Sum Pattern",
-    "leetcode_url": "https://leetcode.com/problems/product-of-array-except-self/",
-    "companies": [
-      "Amazon",
-      "Meta",
-      "Microsoft",
-      "Asana",
-      "Apple",
-      "Uber",
-      "Flipkart",
-      "Paytm",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=bNvIQI2wAjk",
-    "video_id": "bNvIQI2wAjk"
-  },
-  {
-    "id": 560,
-    "name": "Subarray Sum Equals K",
-    "difficulty": "Medium",
-    "pattern": "Prefix Sum Pattern",
-    "leetcode_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Google",
-      "Microsoft",
-      "Oracle",
-      "TikTok",
-      "Flipkart",
-      "Paytm",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=fFVZt-6sgyo",
-    "video_id": "fFVZt-6sgyo"
-  },
-  {
-    "id": 2461,
-    "name": "Maximum Sum of Distinct Subarrays With Length K",
-    "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/",
-    "companies": [
-      "Amazon",
-      "Google",
+      "Spotify",
       "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=x0x0w1_qjE0",
-    "video_id": "x0x0w1_qjE0"
+    "youtube_url": "https://www.youtube.com/watch?v=P6RZZMu_maU",
+    "video_id": "P6RZZMu_maU"
   },
   {
-    "id": 567,
-    "name": "Permutation in String",
-    "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/permutation-in-string/",
+    "id": 643,
+    "name": "Maximum Average Subarray I",
+    "difficulty": "Easy",
+    "pattern": "Sliding Window",
+    "subpattern": "Fixed window",
+    "chapter": 8,
+    "order": 41,
+    "leetcode_url": "https://leetcode.com/problems/maximum-average-subarray-i/",
     "companies": [
-      "Microsoft",
-      "Apple",
-      "Yandex",
       "Oracle",
       "Amazon",
       "Google",
-      "Flipkart",
-      "Swiggy",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=UbyhOgBNlyo",
-    "video_id": "UbyhOgBNlyo"
-  },
-  {
-    "id": 438,
-    "name": "Find All Anagrams in a String",
-    "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Meta",
-      "Apple",
-      "Adobe",
-      "Uber",
-      "Flipkart",
-      "Swiggy",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=G8bHPicZ80A",
-    "video_id": "G8bHPicZ80A"
-  },
-  {
-    "id": 1652,
-    "name": "Defuse the Bomb",
-    "difficulty": "Easy",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/defuse-the-bomb/",
-    "companies": [
-      "Amazon",
-      "Microsoft"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=d_kX27tG43E",
-    "video_id": "d_kX27tG43E"
-  },
-  {
-    "id": 2134,
-    "name": "Minimum Swaps to Group All 1's Together II",
-    "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-swaps-to-group-all-1s-together-ii/",
-    "companies": [
-      "Amazon",
-      "Flipkart",
-      "Swiggy",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=4dFp5y3cI30",
-    "video_id": "4dFp5y3cI30"
-  },
-  {
-    "id": 209,
-    "name": "Minimum Size Subarray Sum",
-    "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
       "Bloomberg",
-      "Goldman Sachs",
-      "Google",
-      "Flipkart",
-      "Swiggy",
-      "Infosys"
+      "Meta"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=aYqYMIJEx50",
-    "video_id": "aYqYMIJEx50"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 3,
     "name": "Longest Substring Without Repeating Characters",
     "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
+    "pattern": "Sliding Window",
+    "subpattern": "Sliding window",
+    "chapter": 8,
+    "order": 42,
     "leetcode_url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
     "companies": [
       "Amazon",
@@ -617,8 +850,7 @@
       "Apple",
       "Google",
       "Walmart Global Tech",
-      "Samsung",
-      "Deloitte"
+      "Samsung"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=wiGpQwVHdE0",
     "video_id": "wiGpQwVHdE0"
@@ -627,418 +859,69 @@
     "id": 424,
     "name": "Longest Repeating Character Replacement",
     "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
+    "pattern": "Sliding Window",
+    "subpattern": "Sliding window",
+    "chapter": 8,
+    "order": 43,
     "leetcode_url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
     "companies": [
       "Google",
       "Amazon",
       "Uber",
       "Adobe",
-      "Flipkart",
-      "Swiggy",
-      "Wipro"
+      "Meta"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=gqXU1UyA8pk",
     "video_id": "gqXU1UyA8pk"
   },
   {
-    "id": 1004,
-    "name": "Max Consecutive Ones III",
+    "id": 567,
+    "name": "Permutation in String",
     "difficulty": "Medium",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Google",
-      "Amazon",
-      "ByteDance",
-      "Apple",
-      "Flipkart",
-      "Swiggy",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=3E4JBHSLpYk",
-    "video_id": "3E4JBHSLpYk"
-  },
-  {
-    "id": 76,
-    "name": "Minimum Window Substring",
-    "difficulty": "Hard",
-    "pattern": "Sliding Window Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-window-substring/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "LinkedIn",
-      "Lyft",
-      "Microsoft",
-      "Airbnb",
-      "Flipkart",
-      "Swiggy",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=jSto0O4AJbM",
-    "video_id": "jSto0O4AJbM"
-  },
-  {
-    "id": 73,
-    "name": "Set Matrix Zeroes",
-    "difficulty": "Medium",
-    "pattern": "Matrix Pattern",
-    "leetcode_url": "https://leetcode.com/problems/set-matrix-zeroes/",
-    "companies": [
-      "Microsoft",
-      "Amazon",
-      "Meta",
-      "Apple",
-      "Bloomberg",
-      "Samsung R&D Institute",
-      "Flipkart",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=T41rL0L3Pnw",
-    "video_id": "T41rL0L3Pnw"
-  },
-  {
-    "id": 54,
-    "name": "Spiral Matrix",
-    "difficulty": "Medium",
-    "pattern": "Matrix Pattern",
-    "leetcode_url": "https://leetcode.com/problems/spiral-matrix/",
-    "companies": [
-      "Microsoft",
-      "Amazon",
-      "Apple",
-      "Meta",
-      "Google",
-      "Adobe",
-      "Samsung R&D Institute",
-      "Flipkart",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=BJnMZNwUk1M",
-    "video_id": "BJnMZNwUk1M"
-  },
-  {
-    "id": 48,
-    "name": "Rotate Image (Rotate 90 Degrees)",
-    "difficulty": "Medium",
-    "pattern": "Matrix Pattern",
-    "leetcode_url": "https://leetcode.com/problems/rotate-image/",
-    "companies": [
-      "Cisco",
-      "Meta",
-      "Microsoft",
-      "Amazon",
-      "Apple",
-      "Adobe",
-      "Samsung R&D Institute",
-      "Flipkart",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=fMSJSS7EvUw",
-    "video_id": "fMSJSS7EvUw"
-  },
-  {
-    "id": 498,
-    "name": "Diagonal Traverse",
-    "difficulty": "Medium",
-    "pattern": "Matrix Pattern",
-    "leetcode_url": "https://leetcode.com/problems/diagonal-traverse/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Google",
-      "Samsung R&D Institute",
-      "Flipkart",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=0kO7T3w9c-E",
-    "video_id": "0kO7T3w9c-E"
-  },
-  {
-    "id": 1572,
-    "name": "Matrix Diagonal Sum",
-    "difficulty": "Easy",
-    "pattern": "Matrix Pattern",
-    "leetcode_url": "https://leetcode.com/problems/matrix-diagonal-sum/",
-    "companies": [
-      "Bloomberg",
-      "Amazon",
-      "Samsung R&D Institute",
-      "Flipkart",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=4_gQ2iVq_rY",
-    "video_id": "4_gQ2iVq_rY"
-  },
-  {
-    "id": 151,
-    "name": "Reverse Words in a String",
-    "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/reverse-words-in-a-string/",
+    "pattern": "Sliding Window",
+    "subpattern": "Fixed window",
+    "chapter": 8,
+    "order": 44,
+    "leetcode_url": "https://leetcode.com/problems/permutation-in-string/",
     "companies": [
       "Microsoft",
       "Apple",
-      "LinkedIn",
-      "Amazon",
-      "Google",
-      "Visa",
-      "Zoho",
-      "Directi",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=vhnRAaJefrA",
-    "video_id": "vhnRAaJefrA"
-  },
-  {
-    "id": 14,
-    "name": "Longest Common Prefix",
-    "difficulty": "Easy",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/longest-common-prefix/",
-    "companies": [
-      "Meta",
-      "Apple",
-      "Google",
-      "Adobe",
-      "Amazon",
-      "Microsoft",
-      "Zoho",
-      "Directi",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=0sWShKIJoo4",
-    "video_id": "0sWShKIJoo4"
-  },
-  {
-    "id": 8,
-    "name": "String to Integer (atoi)",
-    "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/string-to-integer-atoi/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Amazon",
-      "Google",
-      "Bloomberg",
-      "Adobe",
-      "Zoho",
-      "Directi",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=1Ztp5kK0m9A",
-    "video_id": "1Ztp5kK0m9A"
-  },
-  {
-    "id": 43,
-    "name": "Multiply Strings",
-    "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/multiply-strings/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Amazon",
-      "Google",
-      "Two Sigma",
-      "Adobe",
-      "Zoho",
-      "Directi",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=1vZswirL8Y8",
-    "video_id": "1vZswirL8Y8"
-  },
-  {
-    "id": 5,
-    "name": "Longest Palindromic Substring",
-    "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/longest-palindromic-substring/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Google",
-      "Adobe",
-      "Meta",
-      "Apple",
-      "Zoho",
-      "Directi",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=XYQecbcd6_c",
-    "video_id": "XYQecbcd6_c"
-  },
-  {
-    "id": 647,
-    "name": "Palindromic Substrings",
-    "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/palindromic-substrings/",
-    "companies": [
-      "Meta",
-      "Twitter",
-      "Expedia",
-      "Zoho",
-      "Directi",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=4RACzI5-du8",
-    "video_id": "4RACzI5-du8"
-  },
-  {
-    "id": 680,
-    "name": "Valid Palindrome II",
-    "difficulty": "Easy",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/valid-palindrome-ii/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
-      "Apple",
-      "Bloomberg",
+      "Yandex",
       "Oracle",
-      "Zoho",
-      "Directi",
-      "Cognizant"
+      "Amazon",
+      "Google"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=JrxRYBwG6EI",
-    "video_id": "JrxRYBwG6EI"
+    "youtube_url": "https://www.youtube.com/watch?v=UbyhOgBNlyo",
+    "video_id": "UbyhOgBNlyo"
   },
   {
-    "id": 686,
-    "name": "Repeated String Match",
+    "id": 209,
+    "name": "Minimum Size Subarray Sum",
     "difficulty": "Medium",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/repeated-string-match/",
+    "pattern": "Sliding Window",
+    "subpattern": "Sliding window",
+    "chapter": 8,
+    "order": 45,
+    "leetcode_url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
     "companies": [
-      "Google",
-      "Zoho",
-      "Directi",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=BQ9E-X_lfUo",
-    "video_id": "BQ9E-X_lfUo"
-  },
-  {
-    "id": 214,
-    "name": "Shortest Palindrome",
-    "difficulty": "Hard",
-    "pattern": "String Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/shortest-palindrome/",
-    "companies": [
-      "Bloomberg",
-      "Microsoft",
-      "Apple",
-      "Zoho",
-      "Directi",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=c4akZZU138g",
-    "video_id": "c4akZZU138g"
-  },
-  {
-    "id": 136,
-    "name": "Single Number",
-    "difficulty": "Easy",
-    "pattern": "Bit Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/single-number/",
-    "companies": [
+      "Meta",
       "Amazon",
       "Microsoft",
       "Bloomberg",
-      "Google",
-      "Adobe",
-      "Apple",
-      "Samsung R&D Institute",
-      "Directi",
-      "Wipro"
+      "Goldman Sachs",
+      "Google"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=qMPX1AOa83k",
-    "video_id": "qMPX1AOa83k"
-  },
-  {
-    "id": 191,
-    "name": "Number of 1 Bits",
-    "difficulty": "Easy",
-    "pattern": "Bit Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/number-of-1-bits/",
-    "companies": [
-      "Box",
-      "Meta",
-      "Cisco",
-      "Amazon",
-      "Google",
-      "Oracle",
-      "Samsung R&D Institute",
-      "Directi",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=5Km3utixwZs",
-    "video_id": "5Km3utixwZs"
-  },
-  {
-    "id": 338,
-    "name": "Counting Bits",
-    "difficulty": "Easy",
-    "pattern": "Bit Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/counting-bits/",
-    "companies": [
-      "Amazon",
-      "Google",
-      "Bloomberg",
-      "JPMorgan",
-      "Samsung R&D Institute",
-      "Directi",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=RyBM56P6Rr0",
-    "video_id": "RyBM56P6Rr0"
-  },
-  {
-    "id": 190,
-    "name": "Reverse Bits",
-    "difficulty": "Easy",
-    "pattern": "Bit Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/reverse-bits/",
-    "companies": [
-      "Apple",
-      "Meta",
-      "Qualcomm",
-      "Microsoft",
-      "Google",
-      "Samsung R&D Institute",
-      "Directi",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=UcoN6UjAI64",
-    "video_id": "UcoN6UjAI64"
-  },
-  {
-    "id": 371,
-    "name": "Sum of Two Integers",
-    "difficulty": "Medium",
-    "pattern": "Bit Manipulation Pattern",
-    "leetcode_url": "https://leetcode.com/problems/sum-of-two-integers/",
-    "companies": [
-      "Meta",
-      "Samsung R&D Institute",
-      "Directi",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=gVUrDV4tZfY",
-    "video_id": "gVUrDV4tZfY"
+    "youtube_url": "https://www.youtube.com/watch?v=aYqYMIJEx50",
+    "video_id": "aYqYMIJEx50"
   },
   {
     "id": 704,
     "name": "Binary Search",
     "difficulty": "Easy",
-    "pattern": "Binary Search Pattern",
+    "pattern": "Binary Search",
+    "subpattern": "Binary search",
+    "chapter": 9,
+    "order": 46,
     "leetcode_url": "https://leetcode.com/problems/binary-search/",
     "companies": [
       "Amazon",
@@ -1046,39 +929,59 @@
       "Google",
       "Microsoft",
       "Bloomberg",
-      "Adobe",
-      "Flipkart",
-      "MakeMyTrip",
-      "Cognizant"
+      "Adobe"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=s4DPM8ct1pI",
     "video_id": "s4DPM8ct1pI"
   },
   {
-    "id": 74,
-    "name": "Search a 2D Matrix",
-    "difficulty": "Medium",
-    "pattern": "Binary Search Pattern",
-    "leetcode_url": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "id": 35,
+    "name": "Search Insert Position",
+    "difficulty": "Easy",
+    "pattern": "Binary Search",
+    "subpattern": "Binary search",
+    "chapter": 9,
+    "order": 47,
+    "leetcode_url": "https://leetcode.com/problems/search-insert-position/",
     "companies": [
-      "Meta",
+      "Google",
       "Amazon",
-      "Microsoft",
-      "Bloomberg",
       "Apple",
-      "Adobe",
-      "Flipkart",
-      "MakeMyTrip",
-      "Cognizant"
+      "LinkedIn",
+      "Microsoft",
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=Ber2pi2C0j0",
-    "video_id": "Ber2pi2C0j0"
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 69,
+    "name": "Sqrt(x)",
+    "difficulty": "Easy",
+    "pattern": "Binary Search",
+    "subpattern": "Search on answer",
+    "chapter": 9,
+    "order": 48,
+    "leetcode_url": "https://leetcode.com/problems/sqrtx/",
+    "companies": [
+      "Apple",
+      "Bloomberg",
+      "Meta",
+      "Microsoft",
+      "Google",
+      "Amazon"
+    ],
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 34,
     "name": "Find First and Last Position of Element in Sorted Array",
     "difficulty": "Medium",
-    "pattern": "Binary Search Pattern",
+    "pattern": "Binary Search",
+    "subpattern": "Lower/upper bound",
+    "chapter": 9,
+    "order": 49,
     "leetcode_url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
     "companies": [
       "Amazon",
@@ -1090,27 +993,79 @@
       "Oracle",
       "Uber",
       "Adobe",
-      "Apple",
-      "Dell",
-      "eBay",
-      "Expedia",
-      "Flipkart",
-      "Goldman Sachs",
-      "PayPal",
-      "Snapchat",
-      "Twitter",
-      "VMware",
-      "Yahoo",
-      "Yandex"
+      "Apple"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=4sQL7R5ySUU",
     "video_id": "4sQL7R5ySUU"
   },
   {
+    "id": 74,
+    "name": "Search a 2D Matrix",
+    "difficulty": "Medium",
+    "pattern": "Binary Search",
+    "subpattern": "Binary search",
+    "chapter": 9,
+    "order": 50,
+    "leetcode_url": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "Apple",
+      "Adobe"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=Ber2pi2C0j0",
+    "video_id": "Ber2pi2C0j0"
+  },
+  {
+    "id": 162,
+    "name": "Find Peak Element",
+    "difficulty": "Medium",
+    "pattern": "Binary Search",
+    "subpattern": "Binary search",
+    "chapter": 9,
+    "order": 51,
+    "leetcode_url": "https://leetcode.com/problems/find-peak-element/",
+    "companies": [
+      "Google",
+      "Meta",
+      "Microsoft",
+      "Amazon",
+      "Uber",
+      "Bloomberg"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 153,
+    "name": "Find Minimum in Rotated Sorted Array",
+    "difficulty": "Medium",
+    "pattern": "Binary Search",
+    "subpattern": "Rotated array",
+    "chapter": 9,
+    "order": 52,
+    "leetcode_url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "Microsoft",
+      "Adobe",
+      "Goldman Sachs",
+      "Uber"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=nIVW4P8b1VA",
+    "video_id": "nIVW4P8b1VA"
+  },
+  {
     "id": 33,
     "name": "Search in Rotated Sorted Array",
     "difficulty": "Medium",
-    "pattern": "Binary Search on Answer Pattern",
+    "pattern": "Binary Search",
+    "subpattern": "Rotated array",
+    "chapter": 9,
+    "order": 53,
     "leetcode_url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
     "companies": [
       "Amazon",
@@ -1119,37 +1074,19 @@
       "LinkedIn",
       "Apple",
       "Bloomberg",
-      "Walmart Global Tech",
-      "Deloitte"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=U8XENwh8Oy8",
     "video_id": "U8XENwh8Oy8"
   },
   {
-    "id": 153,
-    "name": "Find Minimum in Rotated Sorted Array",
-    "difficulty": "Medium",
-    "pattern": "Binary Search on Answer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
-    "companies": [
-      "Amazon",
-      "Meta",
-      "Microsoft",
-      "Adobe",
-      "Goldman Sachs",
-      "Uber",
-      "Flipkart",
-      "Amazon India",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=nIVW4P8b1VA",
-    "video_id": "nIVW4P8b1VA"
-  },
-  {
     "id": 875,
     "name": "Koko Eating Bananas",
     "difficulty": "Medium",
-    "pattern": "Binary Search on Answer Pattern",
+    "pattern": "Binary Search",
+    "subpattern": "Search on answer",
+    "chapter": 9,
+    "order": 54,
     "leetcode_url": "https://leetcode.com/problems/koko-eating-bananas/",
     "companies": [
       "Google",
@@ -1165,48 +1102,19 @@
     "video_id": "U2SozAs9RzA"
   },
   {
-    "id": 410,
-    "name": "Split Array Largest Sum",
-    "difficulty": "Hard",
-    "pattern": "Binary Search on Answer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/split-array-largest-sum/",
-    "companies": [
-      "Google",
-      "Amazon",
-      "TikTok",
-      "Meta",
-      "ByteDance",
-      "Apple",
-      "Flipkart",
-      "Amazon India",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=YUF3_eBdzsk",
-    "video_id": "YUF3_eBdzsk"
-  },
-  {
-    "id": 1552,
-    "name": "Magnetic Force Between Two Balls",
-    "difficulty": "Medium",
-    "pattern": "Binary Search on Answer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/magnetic-force-between-two-balls/",
-    "companies": [
-      "Google",
-      "Amazon",
-      "Citadel"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=68K_rF1x6hY",
-    "video_id": "68K_rF1x6hY"
-  },
-  {
     "id": 1011,
     "name": "Capacity To Ship Packages Within D Days",
     "difficulty": "Medium",
-    "pattern": "Binary Search on Answer Pattern",
+    "pattern": "Binary Search",
+    "subpattern": "Search on answer",
+    "chapter": 9,
+    "order": 55,
     "leetcode_url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
     "companies": [
       "Amazon",
       "Google",
+      "Meta",
+      "Microsoft",
       "Morgan Stanley",
       "Coinbase"
     ],
@@ -1214,29 +1122,13 @@
     "video_id": "ER_oLmdc-nw"
   },
   {
-    "id": 4,
-    "name": "Median of Two Sorted Arrays",
-    "difficulty": "Hard",
-    "pattern": "Binary Search on Answer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
-    "companies": [
-      "Amazon",
-      "Adobe",
-      "Goldman Sachs",
-      "Microsoft",
-      "Apple",
-      "Google",
-      "Walmart Global Tech",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=q6IEA26hvMl",
-    "video_id": "q6IEA26hvMl"
-  },
-  {
     "id": 206,
     "name": "Reverse Linked List",
     "difficulty": "Easy",
-    "pattern": "Linked List Pattern",
+    "pattern": "Linked List",
+    "subpattern": "Linked list",
+    "chapter": 10,
+    "order": 56,
     "leetcode_url": "https://leetcode.com/problems/reverse-linked-list/",
     "companies": [
       "Amazon",
@@ -1244,19 +1136,119 @@
       "Apple",
       "Bloomberg",
       "Meta",
-      "Google",
-      "Flipkart",
-      "Microsoft India",
-      "Cognizant"
+      "Google"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=G0_I-ZF0S38",
     "video_id": "G0_I-ZF0S38"
   },
   {
+    "id": 876,
+    "name": "Middle of the Linked List",
+    "difficulty": "Easy",
+    "pattern": "Linked List",
+    "subpattern": "Fast & slow",
+    "chapter": 10,
+    "order": 57,
+    "leetcode_url": "https://leetcode.com/problems/middle-of-the-linked-list/",
+    "companies": [
+      "Amazon",
+      "Adobe",
+      "Meta",
+      "Google",
+      "Microsoft",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=A2_ldqM4QcY",
+    "video_id": "A2_ldqM4QcY"
+  },
+  {
+    "id": 21,
+    "name": "Merge Two Sorted Lists",
+    "difficulty": "Easy",
+    "pattern": "Linked List",
+    "subpattern": "Linked list",
+    "chapter": 10,
+    "order": 58,
+    "leetcode_url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Meta",
+      "Adobe",
+      "Oracle",
+      "Uber"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=XIdigk956u0",
+    "video_id": "XIdigk956u0"
+  },
+  {
+    "id": 141,
+    "name": "Linked List Cycle",
+    "difficulty": "Easy",
+    "pattern": "Linked List",
+    "subpattern": "Fast & slow",
+    "chapter": 10,
+    "order": 59,
+    "leetcode_url": "https://leetcode.com/problems/linked-list-cycle/",
+    "companies": [
+      "Amazon",
+      "Spotify",
+      "Microsoft",
+      "Oracle",
+      "Visa",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=gBTe7lFR3vc",
+    "video_id": "gBTe7lFR3vc"
+  },
+  {
+    "id": 160,
+    "name": "Intersection of Two Linked Lists",
+    "difficulty": "Easy",
+    "pattern": "Linked List",
+    "subpattern": "Two pointers",
+    "chapter": 10,
+    "order": 60,
+    "leetcode_url": "https://leetcode.com/problems/intersection-of-two-linked-lists/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "Meta",
+      "Google",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 234,
+    "name": "Palindrome Linked List",
+    "difficulty": "Easy",
+    "pattern": "Linked List",
+    "subpattern": "Linked list",
+    "chapter": 10,
+    "order": 61,
+    "leetcode_url": "https://leetcode.com/problems/palindrome-linked-list/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Apple",
+      "Bloomberg",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=yOzXms1J6Nk",
+    "video_id": "yOzXms1J6Nk"
+  },
+  {
     "id": 19,
     "name": "Remove Nth Node From End of List",
     "difficulty": "Medium",
-    "pattern": "Linked List Pattern",
+    "pattern": "Linked List",
+    "subpattern": "Two pointers",
+    "chapter": 10,
+    "order": 62,
     "leetcode_url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
     "companies": [
       "Meta",
@@ -1264,8 +1256,7 @@
       "Microsoft",
       "Google",
       "Bloomberg",
-      "Walmart Global Tech",
-      "Accenture"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=XVuQxVej6y8",
     "video_id": "XVuQxVej6y8"
@@ -1274,7 +1265,10 @@
     "id": 2,
     "name": "Add Two Numbers",
     "difficulty": "Medium",
-    "pattern": "Linked List Pattern",
+    "pattern": "Linked List",
+    "subpattern": "Linked list",
+    "chapter": 10,
+    "order": 63,
     "leetcode_url": "https://leetcode.com/problems/add-two-numbers/",
     "companies": [
       "Amazon",
@@ -1282,135 +1276,39 @@
       "Meta",
       "Microsoft",
       "Bloomberg",
-      "Google",
-      "Flipkart",
-      "Microsoft India",
-      "Cognizant"
+      "Google"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=wgFPrzTjm7s",
     "video_id": "wgFPrzTjm7s"
   },
   {
-    "id": 138,
-    "name": "Copy List with Random Pointer",
-    "difficulty": "Medium",
-    "pattern": "Linked List Pattern",
-    "leetcode_url": "https://leetcode.com/problems/copy-list-with-random-pointer/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
-      "Bloomberg",
-      "Google",
-      "Apple",
-      "Flipkart",
-      "Microsoft India",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=5Y2EiZST97Y",
-    "video_id": "5Y2EiZST97Y"
-  },
-  {
-    "id": 21,
-    "name": "Merge Two Sorted Lists",
-    "difficulty": "Easy",
-    "pattern": "Linked List Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/merge-two-sorted-lists/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Meta",
-      "Adobe",
-      "Oracle",
-      "Uber",
-      "Flipkart",
-      "Zoho",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=XIdigk956u0",
-    "video_id": "XIdigk956u0"
-  },
-  {
-    "id": 876,
-    "name": "Middle of the Linked List",
-    "difficulty": "Easy",
-    "pattern": "Linked List Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/middle-of-the-linked-list/",
-    "companies": [
-      "Amazon",
-      "Adobe",
-      "Meta",
-      "Google",
-      "Microsoft",
-      "Apple",
-      "Flipkart",
-      "Zoho",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=A2_ldqM4QcY",
-    "video_id": "A2_ldqM4QcY"
-  },
-  {
-    "id": 141,
-    "name": "Linked List Cycle",
-    "difficulty": "Easy",
-    "pattern": "Linked List Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/linked-list-cycle/",
-    "companies": [
-      "Amazon",
-      "Spotify",
-      "Microsoft",
-      "Oracle",
-      "Visa",
-      "Google",
-      "Flipkart",
-      "Zoho",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=gBTe7lFR3vc",
-    "video_id": "gBTe7lFR3vc"
-  },
-  {
     "id": 142,
     "name": "Linked List Cycle II",
     "difficulty": "Medium",
-    "pattern": "Linked List Two-Pointer Pattern",
+    "pattern": "Linked List",
+    "subpattern": "Fast & slow",
+    "chapter": 10,
+    "order": 64,
     "leetcode_url": "https://leetcode.com/problems/linked-list-cycle-ii/",
     "companies": [
       "Amazon",
       "Microsoft",
       "Flipkart",
-      "Zoho",
-      "Wipro"
+      "Meta",
+      "Google",
+      "Bloomberg"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=wjYnzkAhcNk",
     "video_id": "wjYnzkAhcNk"
   },
   {
-    "id": 234,
-    "name": "Palindrome Linked List",
-    "difficulty": "Easy",
-    "pattern": "Linked List Two-Pointer Pattern",
-    "leetcode_url": "https://leetcode.com/problems/palindrome-linked-list/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
-      "Apple",
-      "Bloomberg",
-      "Google",
-      "Flipkart",
-      "Zoho",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=yOzXms1J6Nk",
-    "video_id": "yOzXms1J6Nk"
-  },
-  {
     "id": 143,
     "name": "Reorder List",
     "difficulty": "Medium",
-    "pattern": "Linked List Two-Pointer Pattern",
+    "pattern": "Linked List",
+    "subpattern": "Linked list",
+    "chapter": 10,
+    "order": 65,
     "leetcode_url": "https://leetcode.com/problems/reorder-list/",
     "companies": [
       "Amazon",
@@ -1420,8 +1318,7 @@
       "Bloomberg",
       "Uber",
       "Flipkart",
-      "Zoho",
-      "Infosys"
+      "Zoho"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=S5bfdUtrKLM",
     "video_id": "S5bfdUtrKLM"
@@ -1430,7 +1327,10 @@
     "id": 20,
     "name": "Valid Parentheses",
     "difficulty": "Easy",
-    "pattern": "Stack & Queue Pattern",
+    "pattern": "Stack",
+    "subpattern": "Stack",
+    "chapter": 11,
+    "order": 66,
     "leetcode_url": "https://leetcode.com/problems/valid-parentheses/",
     "companies": [
       "Amazon",
@@ -1438,17 +1338,38 @@
       "Meta",
       "Microsoft",
       "Bloomberg",
-      "Spotify",
-      "TCS"
+      "Spotify"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=WTzjTskDFMg",
     "video_id": "WTzjTskDFMg"
   },
   {
+    "id": 232,
+    "name": "Implement Queue using Stacks",
+    "difficulty": "Easy",
+    "pattern": "Stack",
+    "subpattern": "Stack, queue",
+    "chapter": 11,
+    "order": 67,
+    "leetcode_url": "https://leetcode.com/problems/implement-queue-using-stacks/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Goldman Sachs",
+      "eBay",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=3Et9MrMc02A",
+    "video_id": "3Et9MrMc02A"
+  },
+  {
     "id": 155,
     "name": "Min Stack",
     "difficulty": "Medium",
-    "pattern": "Stack & Queue Pattern",
+    "pattern": "Stack",
+    "subpattern": "Stack design",
+    "chapter": 11,
+    "order": 68,
     "leetcode_url": "https://leetcode.com/problems/min-stack/",
     "companies": [
       "Amazon",
@@ -1456,10 +1377,7 @@
       "Bloomberg",
       "Meta",
       "Google",
-      "Salesforce",
-      "Flipkart",
-      "Adobe India",
-      "Infosys"
+      "Salesforce"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=qkLl7nAwYGo",
     "video_id": "qkLl7nAwYGo"
@@ -1468,7 +1386,10 @@
     "id": 150,
     "name": "Evaluate Reverse Polish Notation",
     "difficulty": "Medium",
-    "pattern": "Stack & Queue Pattern",
+    "pattern": "Stack",
+    "subpattern": "Stack",
+    "chapter": 11,
+    "order": 69,
     "leetcode_url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
     "companies": [
       "Google",
@@ -1476,72 +1397,40 @@
       "Amazon",
       "Microsoft",
       "Meta",
-      "Oracle",
-      "Flipkart",
-      "Adobe India",
-      "TCS"
+      "Oracle"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=iu0082c4HDE",
     "video_id": "iu0082c4HDE"
   },
   {
-    "id": 232,
-    "name": "Implement Queue using Stacks",
-    "difficulty": "Easy",
-    "pattern": "Stack & Queue Pattern",
-    "leetcode_url": "https://leetcode.com/problems/implement-queue-using-stacks/",
+    "id": 394,
+    "name": "Decode String",
+    "difficulty": "Medium",
+    "pattern": "Stack",
+    "subpattern": "Stack",
+    "chapter": 11,
+    "order": 70,
+    "leetcode_url": "https://leetcode.com/problems/decode-string/",
     "companies": [
+      "Google",
       "Amazon",
       "Microsoft",
-      "Goldman Sachs",
-      "eBay",
-      "Google",
-      "Flipkart",
-      "Adobe India",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=3Et9MrMc02A",
-    "video_id": "3Et9MrMc02A"
-  },
-  {
-    "id": 225,
-    "name": "Implement Stack using Queues",
-    "difficulty": "Easy",
-    "pattern": "Stack & Queue Pattern",
-    "leetcode_url": "https://leetcode.com/problems/implement-stack-using-queues/",
-    "companies": [
-      "Amazon",
-      "Flipkart",
-      "Adobe India",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=rW4vm0-DLYc",
-    "video_id": "rW4vm0-DLYc"
-  },
-  {
-    "id": 239,
-    "name": "Sliding Window Maximum",
-    "difficulty": "Hard",
-    "pattern": "Monotonic Stack Pattern",
-    "leetcode_url": "https://leetcode.com/problems/sliding-window-maximum/",
-    "companies": [
-      "Amazon",
-      "Google",
-      "Microsoft",
-      "Salesforce",
-      "Uber",
+      "Bloomberg",
+      "ByteDance",
       "Meta",
-      "D. E. Shaw",
-      "Infosys"
+      "Uber"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=DfljaUwZsOk",
-    "video_id": "DfljaUwZsOk"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 496,
     "name": "Next Greater Element I",
     "difficulty": "Easy",
-    "pattern": "Monotonic Stack Pattern",
+    "pattern": "Monotonic Stack",
+    "subpattern": "Monotonic stack",
+    "chapter": 12,
+    "order": 71,
     "leetcode_url": "https://leetcode.com/problems/next-greater-element-i/",
     "companies": [
       "Amazon",
@@ -1553,12 +1442,7 @@
       "Microsoft",
       "Oracle",
       "PayPal",
-      "Salesforce",
-      "Uber",
-      "Disney+Hotstar",
-      "IBM",
-      "Samsung",
-      "Dunzo"
+      "Salesforce"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=68a11_655Co",
     "video_id": "68a11_655Co"
@@ -1567,7 +1451,10 @@
     "id": 739,
     "name": "Daily Temperatures",
     "difficulty": "Medium",
-    "pattern": "Monotonic Stack Pattern",
+    "pattern": "Monotonic Stack",
+    "subpattern": "Monotonic stack",
+    "chapter": 12,
+    "order": 72,
     "leetcode_url": "https://leetcode.com/problems/daily-temperatures/",
     "companies": [
       "Meta",
@@ -1575,39 +1462,19 @@
       "Microsoft",
       "C3 IoT",
       "Uber",
-      "Salesforce",
-      "Flipkart",
-      "Ola",
-      "Accenture"
+      "Salesforce"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=cTBiBSnjO3c",
     "video_id": "cTBiBSnjO3c"
   },
   {
-    "id": 84,
-    "name": "Largest Rectangle in Histogram",
-    "difficulty": "Hard",
-    "pattern": "Monotonic Stack Pattern",
-    "leetcode_url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Adobe",
-      "Meta",
-      "Uber",
-      "Bloomberg",
-      "Flipkart",
-      "Ola",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=zx5Sw9x30A0",
-    "video_id": "zx5Sw9x30A0"
-  },
-  {
     "id": 503,
     "name": "Next Greater Element II",
     "difficulty": "Medium",
-    "pattern": "Monotonic Stack Pattern",
+    "pattern": "Monotonic Stack",
+    "subpattern": "Monotonic stack",
+    "chapter": 12,
+    "order": 73,
     "leetcode_url": "https://leetcode.com/problems/next-greater-element-ii/",
     "companies": [
       "Adobe",
@@ -1619,9 +1486,7 @@
       "Microsoft",
       "Oracle",
       "Salesforce",
-      "VMware",
-      "Zillow",
-      "Walmart Global Tech"
+      "VMware"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=7PrncD7v9YQ",
     "video_id": "7PrncD7v9YQ"
@@ -1630,24 +1495,572 @@
     "id": 901,
     "name": "Online Stock Span",
     "difficulty": "Medium",
-    "pattern": "Monotonic Stack Pattern",
+    "pattern": "Monotonic Stack",
+    "subpattern": "Monotonic stack",
+    "chapter": 12,
+    "order": 74,
     "leetcode_url": "https://leetcode.com/problems/online-stock-span/",
     "companies": [
       "Amazon",
       "Bloomberg",
       "Adobe",
-      "Flipkart",
-      "Ola",
-      "Accenture"
+      "Meta",
+      "Google"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=slYh0ZNEqSw",
     "video_id": "slYh0ZNEqSw"
   },
   {
+    "id": 735,
+    "name": "Asteroid Collision",
+    "difficulty": "Medium",
+    "pattern": "Monotonic Stack",
+    "subpattern": "Stack",
+    "chapter": 12,
+    "order": 75,
+    "leetcode_url": "https://leetcode.com/problems/asteroid-collision/",
+    "companies": [
+      "Uber",
+      "Lyft",
+      "Amazon",
+      "Bloomberg",
+      "Google",
+      "Flipkart",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 509,
+    "name": "Fibonacci Number",
+    "difficulty": "Easy",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Recursion",
+    "chapter": 13,
+    "order": 76,
+    "leetcode_url": "https://leetcode.com/problems/fibonacci-number/",
+    "companies": [
+      "Amazon",
+      "Apple",
+      "Google",
+      "Adobe",
+      "Bloomberg",
+      "Microsoft"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 50,
+    "name": "Pow(x, n)",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Divide & conquer",
+    "chapter": 13,
+    "order": 77,
+    "leetcode_url": "https://leetcode.com/problems/powx-n/",
+    "companies": [
+      "Adobe",
+      "Amazon",
+      "Apple",
+      "Asana",
+      "Bloomberg",
+      "Meta",
+      "Goldman Sachs",
+      "Google",
+      "LinkedIn",
+      "Microsoft"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=g9YQyYi4IQQ",
+    "video_id": "g9YQyYi4IQQ"
+  },
+  {
+    "id": 78,
+    "name": "Subsets",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 78,
+    "leetcode_url": "https://leetcode.com/problems/subsets/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Google",
+      "Bloomberg",
+      "Microsoft",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=REOH22Xwdlk",
+    "video_id": "REOH22Xwdlk"
+  },
+  {
+    "id": 39,
+    "name": "Combination Sum",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 79,
+    "leetcode_url": "https://leetcode.com/problems/combination-sum/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "Microsoft",
+      "Airbnb",
+      "Apple",
+      "Adobe"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=GBKI9VSKdGg",
+    "video_id": "GBKI9VSKdGg"
+  },
+  {
+    "id": 46,
+    "name": "Permutations",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 80,
+    "leetcode_url": "https://leetcode.com/problems/permutations/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "LinkedIn",
+      "Google",
+      "Microsoft",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=s7AvT7cGdSo",
+    "video_id": "s7AvT7cGdSo"
+  },
+  {
+    "id": 131,
+    "name": "Palindrome Partitioning",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 81,
+    "leetcode_url": "https://leetcode.com/problems/palindrome-partitioning/",
+    "companies": [
+      "Apple",
+      "Google",
+      "TikTok",
+      "Amazon",
+      "Meta"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=3jvWodd7ht0",
+    "video_id": "3jvWodd7ht0"
+  },
+  {
+    "id": 40,
+    "name": "Combination Sum II",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 82,
+    "leetcode_url": "https://leetcode.com/problems/combination-sum-ii/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Reddit",
+      "Bloomberg",
+      "Oracle"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=rSA3t6BDDwg",
+    "video_id": "rSA3t6BDDwg"
+  },
+  {
+    "id": 22,
+    "name": "Generate Parentheses",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 83,
+    "leetcode_url": "https://leetcode.com/problems/generate-parentheses/",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Meta",
+      "Microsoft",
+      "Bloomberg",
+      "Apple",
+      "Uber"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 17,
+    "name": "Letter Combinations of a Phone Number",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Backtracking",
+    "chapter": 13,
+    "order": 84,
+    "leetcode_url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Meta",
+      "Uber",
+      "Apple",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=0snEunUacZY",
+    "video_id": "0snEunUacZY"
+  },
+  {
+    "id": 79,
+    "name": "Word Search",
+    "difficulty": "Medium",
+    "pattern": "Recursion & Backtracking",
+    "subpattern": "Grid backtracking",
+    "chapter": 13,
+    "order": 85,
+    "leetcode_url": "https://leetcode.com/problems/word-search/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google",
+      "Meta",
+      "Bloomberg",
+      "Uber",
+      "ByteDance"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 94,
+    "name": "Binary Tree Inorder Traversal",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 86,
+    "leetcode_url": "https://leetcode.com/problems/binary-tree-inorder-traversal/",
+    "companies": [
+      "Apple",
+      "Microsoft",
+      "Amazon",
+      "Bloomberg",
+      "LinkedIn",
+      "Google"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 104,
+    "name": "Maximum Depth of Binary Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 87,
+    "leetcode_url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+    "companies": [
+      "LinkedIn",
+      "Amazon",
+      "Spotify",
+      "Google",
+      "Microsoft",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=hTM3phVI6YQ",
+    "video_id": "hTM3phVI6YQ"
+  },
+  {
+    "id": 226,
+    "name": "Invert Binary Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 88,
+    "leetcode_url": "https://leetcode.com/problems/invert-binary-tree/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "Google",
+      "Uber",
+      "Apple",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=OnSn2XEQ4MY",
+    "video_id": "OnSn2XEQ4MY"
+  },
+  {
+    "id": 100,
+    "name": "Same Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 89,
+    "leetcode_url": "https://leetcode.com/problems/same-tree/",
+    "companies": [
+      "LinkedIn",
+      "Amazon",
+      "Google",
+      "Apple",
+      "Meta",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=vRbbcKXCxCw",
+    "video_id": "vRbbcKXCxCw"
+  },
+  {
+    "id": 101,
+    "name": "Symmetric Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 90,
+    "leetcode_url": "https://leetcode.com/problems/symmetric-tree/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "LinkedIn",
+      "Bloomberg",
+      "Meta",
+      "Google"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 543,
+    "name": "Diameter of Binary Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 91,
+    "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Bloomberg",
+      "Google",
+      "Microsoft",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=bkxqA8Rfo04",
+    "video_id": "bkxqA8Rfo04"
+  },
+  {
+    "id": 110,
+    "name": "Balanced Binary Tree",
+    "difficulty": "Easy",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 92,
+    "leetcode_url": "https://leetcode.com/problems/balanced-binary-tree/",
+    "companies": [
+      "Amazon",
+      "Spotify",
+      "Meta",
+      "Google",
+      "Adobe"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=QfJsau0ItOY",
+    "video_id": "QfJsau0ItOY"
+  },
+  {
+    "id": 102,
+    "name": "Binary Tree Level Order Traversal",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "Tree BFS",
+    "chapter": 14,
+    "order": 93,
+    "leetcode_url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+    "companies": [
+      "LinkedIn",
+      "Amazon",
+      "Microsoft",
+      "Meta",
+      "Bloomberg",
+      "Oracle"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=6ZnyEApgFYg",
+    "video_id": "6ZnyEApgFYg"
+  },
+  {
+    "id": 103,
+    "name": "Binary Tree Zigzag Level Order Traversal",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "Tree BFS",
+    "chapter": 14,
+    "order": 94,
+    "leetcode_url": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/",
+    "companies": [
+      "LinkedIn",
+      "Microsoft",
+      "Amazon",
+      "Bloomberg",
+      "Google",
+      "Apple"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 199,
+    "name": "Binary Tree Right Side View",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "Tree BFS",
+    "chapter": 14,
+    "order": 95,
+    "leetcode_url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Bloomberg",
+      "Qualtrics",
+      "Oracle",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=d4zLyf32TnQ",
+    "video_id": "d4zLyf32TnQ"
+  },
+  {
+    "id": 235,
+    "name": "Lowest Common Ancestor of a Binary Search Tree",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "BST",
+    "chapter": 14,
+    "order": 96,
+    "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+    "companies": [
+      "LinkedIn",
+      "Meta",
+      "Amazon",
+      "Apple",
+      "Google",
+      "Microsoft"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=gs2LMfuOR9k",
+    "video_id": "gs2LMfuOR9k"
+  },
+  {
+    "id": 236,
+    "name": "Lowest Common Ancestor of a Binary Tree",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "Tree DFS",
+    "chapter": 14,
+    "order": 97,
+    "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "LinkedIn",
+      "Microsoft",
+      "Google",
+      "Oracle"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=gs2LMfuOR9k",
+    "video_id": "gs2LMfuOR9k"
+  },
+  {
+    "id": 98,
+    "name": "Validate Binary Search Tree",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "BST",
+    "chapter": 14,
+    "order": 98,
+    "leetcode_url": "https://leetcode.com/problems/validate-binary-search-tree/",
+    "companies": [
+      "Amazon",
+      "Bloomberg",
+      "Meta",
+      "Microsoft",
+      "Adobe",
+      "Qualtrics"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=s6ATEkipzow",
+    "video_id": "s6ATEkipzow"
+  },
+  {
+    "id": 230,
+    "name": "Kth Smallest Element in a BST",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "BST",
+    "chapter": 14,
+    "order": 99,
+    "leetcode_url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+    "companies": [
+      "Uber",
+      "Amazon",
+      "Meta",
+      "Microsoft",
+      "LinkedIn"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=5LUXSvlkUrw",
+    "video_id": "5LUXSvlkUrw"
+  },
+  {
+    "id": 105,
+    "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "difficulty": "Medium",
+    "pattern": "Trees",
+    "subpattern": "Tree construction",
+    "chapter": 14,
+    "order": 100,
+    "leetcode_url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+    "companies": [
+      "Amazon",
+      "Bloomberg",
+      "Microsoft",
+      "Meta",
+      "Google",
+      "Uber"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 1046,
+    "name": "Last Stone Weight",
+    "difficulty": "Easy",
+    "pattern": "Heap",
+    "subpattern": "Heap",
+    "chapter": 15,
+    "order": 101,
+    "leetcode_url": "https://leetcode.com/problems/last-stone-weight/",
+    "companies": [
+      "Visa",
+      "Nvidia",
+      "Amazon",
+      "Salesforce",
+      "Google",
+      "Microsoft"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=gestn1v8v0Q",
+    "video_id": "gestn1v8v0Q"
+  },
+  {
     "id": 215,
     "name": "Kth Largest Element in an Array",
     "difficulty": "Medium",
-    "pattern": "Heap / Priority Queue Pattern",
+    "pattern": "Heap",
+    "subpattern": "Heap",
+    "chapter": 15,
+    "order": 102,
     "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
     "companies": [
       "Meta",
@@ -1655,37 +2068,19 @@
       "LinkedIn",
       "Microsoft",
       "Google",
-      "Bloomberg",
-      "Flipkart",
-      "Ola",
-      "Infosys"
+      "Bloomberg"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=XEmy13g1Qxc",
     "video_id": "XEmy13g1Qxc"
   },
   {
-    "id": 1046,
-    "name": "Last Stone Weight",
-    "difficulty": "Easy",
-    "pattern": "Heap / Priority Queue Pattern",
-    "leetcode_url": "https://leetcode.com/problems/last-stone-weight/",
-    "companies": [
-      "Visa",
-      "Nvidia",
-      "Amazon",
-      "Salesforce",
-      "Flipkart",
-      "Ola",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=gestn1v8v0Q",
-    "video_id": "gestn1v8v0Q"
-  },
-  {
     "id": 973,
     "name": "K Closest Points to Origin",
     "difficulty": "Medium",
-    "pattern": "Heap / Priority Queue Pattern",
+    "pattern": "Heap",
+    "subpattern": "Heap",
+    "chapter": 15,
+    "order": 103,
     "leetcode_url": "https://leetcode.com/problems/k-closest-points-to-origin/",
     "companies": [
       "Meta",
@@ -1693,10 +2088,7 @@
       "Microsoft",
       "Asana",
       "Google",
-      "LinkedIn",
-      "Flipkart",
-      "Ola",
-      "Accenture"
+      "LinkedIn"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=rI2EBUEMfTk",
     "video_id": "rI2EBUEMfTk"
@@ -1705,7 +2097,10 @@
     "id": 23,
     "name": "Merge k Sorted Lists",
     "difficulty": "Hard",
-    "pattern": "Heap / Priority Queue Pattern",
+    "pattern": "Heap",
+    "subpattern": "Heap",
+    "chapter": 15,
+    "order": 104,
     "leetcode_url": "https://leetcode.com/problems/merge-k-sorted-lists/",
     "companies": [
       "Meta",
@@ -1715,8 +2110,7 @@
       "Google",
       "ByteDance",
       "Walmart Global Tech",
-      "Sprinklr",
-      "Infosys"
+      "Sprinklr"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=q5a5OiGbT6Q",
     "video_id": "q5a5OiGbT6Q"
@@ -1725,7 +2119,10 @@
     "id": 295,
     "name": "Find Median from Data Stream",
     "difficulty": "Hard",
-    "pattern": "Heap / Priority Queue Pattern",
+    "pattern": "Heap",
+    "subpattern": "Two heaps",
+    "chapter": 15,
+    "order": 105,
     "leetcode_url": "https://leetcode.com/problems/find-median-from-data-stream/",
     "companies": [
       "Adobe",
@@ -1737,110 +2134,59 @@
       "Citadel",
       "DoorDash",
       "eBay",
-      "Expedia",
-      "Meta",
-      "Goldman Sachs",
-      "Google",
-      "Indeed",
-      "LinkedIn",
-      "Microsoft",
-      "Nvidia",
-      "Oracle",
-      "Paytm",
-      "Salesforce",
-      "SAP",
-      "Snapchat",
-      "Spotify",
-      "Twilio",
-      "Twitter",
-      "Uber",
-      "VMware",
-      "Walmart Global Tech"
+      "Expedia"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=itmhHWaHupI",
     "video_id": "itmhHWaHupI"
   },
   {
-    "id": 435,
-    "name": "Non-overlapping Intervals",
-    "difficulty": "Medium",
-    "pattern": "Greedy & Intervals Pattern",
-    "leetcode_url": "https://leetcode.com/problems/non-overlapping-intervals/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Microsoft",
-      "Ola",
-      "Swiggy",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=nONCGxWoUfM",
-    "video_id": "nONCGxWoUfM"
-  },
-  {
-    "id": 57,
-    "name": "Insert Interval",
-    "difficulty": "Medium",
-    "pattern": "Greedy & Intervals Pattern",
-    "leetcode_url": "https://leetcode.com/problems/insert-interval/",
-    "companies": [
-      "Bloomberg",
-      "Apple",
-      "Microsoft",
-      "Uber",
-      "Google",
-      "Amazon",
-      "LinkedIn",
-      "Meta",
-      "MongoDB",
-      "Walmart Labs",
-      "Oracle",
-      "TCS",
-      "Tesco",
-      "Tiktok"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=A8NUOmlwOlM",
-    "video_id": "A8NUOmlwOlM"
-  },
-  {
-    "id": 452,
-    "name": "Minimum Number of Arrows to Burst Balloons",
-    "difficulty": "Medium",
-    "pattern": "Greedy & Intervals Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
-    "companies": [
-      "Meta",
-      "Google",
-      "Goldman Sachs",
-      "Ola",
-      "Swiggy",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=lPmkKnvNPrw",
-    "video_id": "lPmkKnvNPrw"
-  },
-  {
-    "id": 860,
-    "name": "Lemonade Change",
+    "id": 455,
+    "name": "Assign Cookies",
     "difficulty": "Easy",
-    "pattern": "Greedy & Intervals Pattern",
-    "leetcode_url": "https://leetcode.com/problems/lemonade-change/",
+    "pattern": "Greedy",
+    "subpattern": "Greedy",
+    "chapter": 16,
+    "order": 106,
+    "leetcode_url": "https://leetcode.com/problems/assign-cookies/",
     "companies": [
-      "Atlassian",
-      "Amazon",
       "Apple",
-      "Ola",
-      "Swiggy",
-      "Cognizant"
+      "Flipkart",
+      "Amazon",
+      "Google",
+      "Microsoft",
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=n_tb4WU4G7E",
-    "video_id": "n_tb4WU4G7E"
+    "youtube_url": "https://www.youtube.com/watch?v=DIX2p7P9980",
+    "video_id": "DIX2p7P9980"
+  },
+  {
+    "id": 763,
+    "name": "Partition Labels",
+    "difficulty": "Medium",
+    "pattern": "Greedy",
+    "subpattern": "Greedy",
+    "chapter": 16,
+    "order": 107,
+    "leetcode_url": "https://leetcode.com/problems/partition-labels/",
+    "companies": [
+      "Amazon",
+      "Meta",
+      "Google",
+      "Microsoft",
+      "Bloomberg",
+      "Uber"
+    ],
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 55,
     "name": "Jump Game",
     "difficulty": "Medium",
-    "pattern": "Greedy & Intervals Pattern",
+    "pattern": "Greedy",
+    "subpattern": "Greedy",
+    "chapter": 16,
+    "order": 108,
     "leetcode_url": "https://leetcode.com/problems/jump-game/",
     "companies": [
       "Amazon",
@@ -1848,507 +2194,186 @@
       "Apple",
       "DoorDash",
       "Flipkart",
-      "Google",
-      "Accenture"
+      "Google"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=Yan0cv2cLy8",
     "video_id": "Yan0cv2cLy8"
   },
   {
-    "id": 678,
-    "name": "Valid Parenthesis String",
+    "id": 45,
+    "name": "Jump Game II",
     "difficulty": "Medium",
-    "pattern": "Greedy & Intervals Pattern",
-    "leetcode_url": "https://leetcode.com/problems/valid-parenthesis-string/",
+    "pattern": "Greedy",
+    "subpattern": "Greedy",
+    "chapter": 16,
+    "order": 109,
+    "leetcode_url": "https://leetcode.com/problems/jump-game-ii/",
     "companies": [
-      "LinkedIn",
-      "Amazon",
-      "Meta",
-      "Google",
-      "Yahoo",
-      "Ola",
-      "Swiggy",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=QhPdNS143Rs",
-    "video_id": "QhPdNS143Rs"
-  },
-  {
-    "id": 78,
-    "name": "Subsets",
-    "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/subsets/",
-    "companies": [
-      "Meta",
       "Amazon",
       "Google",
-      "Bloomberg",
-      "Microsoft",
-      "Apple",
-      "Flipkart",
-      "Microsoft India",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=REOH22Xwdlk",
-    "video_id": "REOH22Xwdlk"
-  },
-  {
-    "id": 90,
-    "name": "Subsets II",
-    "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/subsets-ii/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Bloomberg",
-      "Adobe",
-      "Flipkart",
-      "Microsoft India",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=Vn2v6ajA7U0",
-    "video_id": "Vn2v6ajA7U0"
-  },
-  {
-    "id": 39,
-    "name": "Combination Sum",
-    "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/combination-sum/",
-    "companies": [
-      "Amazon",
       "Meta",
       "Microsoft",
-      "Airbnb",
-      "Apple",
-      "Adobe",
-      "Flipkart",
-      "Microsoft India",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=GBKI9VSKdGg",
-    "video_id": "GBKI9VSKdGg"
-  },
-  {
-    "id": 40,
-    "name": "Combination Sum II",
-    "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/combination-sum-ii/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Reddit",
       "Bloomberg",
-      "Oracle",
+      "Apple",
       "Flipkart",
-      "Microsoft India",
-      "Wipro"
+      "Goldman Sachs"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=rSA3t6BDDwg",
-    "video_id": "rSA3t6BDDwg"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 46,
-    "name": "Permutations",
+    "id": 134,
+    "name": "Gas Station",
     "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/permutations/",
+    "pattern": "Greedy",
+    "subpattern": "Greedy",
+    "chapter": 16,
+    "order": 110,
+    "leetcode_url": "https://leetcode.com/problems/gas-station/",
     "companies": [
       "Amazon",
-      "Meta",
-      "LinkedIn",
       "Google",
       "Microsoft",
-      "Apple",
-      "Flipkart",
-      "Microsoft India",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=s7AvT7cGdSo",
-    "video_id": "s7AvT7cGdSo"
-  },
-  {
-    "id": 17,
-    "name": "Letter Combinations of a Phone Number",
-    "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Meta",
       "Uber",
       "Apple",
-      "Google",
-      "Swiggy",
-      "Infosys"
+      "Goldman Sachs",
+      "Walmart Global Tech"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=0snEunUacZY",
-    "video_id": "0snEunUacZY"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 131,
-    "name": "Palindrome Partitioning",
+    "id": 138,
+    "name": "Copy List with Random Pointer",
     "difficulty": "Medium",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/palindrome-partitioning/",
+    "pattern": "Design & Trie",
+    "subpattern": "Hash map",
+    "chapter": 17,
+    "order": 111,
+    "leetcode_url": "https://leetcode.com/problems/copy-list-with-random-pointer/",
     "companies": [
-      "Apple",
-      "Google",
-      "TikTok",
-      "Amazon",
       "Meta",
-      "Flipkart",
-      "Microsoft India",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=3jvWodd7ht0",
-    "video_id": "3jvWodd7ht0"
-  },
-  {
-    "id": 51,
-    "name": "N-Queens",
-    "difficulty": "Hard",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/n-queens/",
-    "companies": [
       "Amazon",
-      "Meta",
       "Microsoft",
-      "Google",
       "Bloomberg",
-      "Adobe",
-      "Flipkart",
-      "Microsoft India",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=Ph95IHmRp5M",
-    "video_id": "Ph95IHmRp5M"
-  },
-  {
-    "id": 37,
-    "name": "Sudoku Solver",
-    "difficulty": "Hard",
-    "pattern": "Backtracking Pattern",
-    "leetcode_url": "https://leetcode.com/problems/sudoku-solver/",
-    "companies": [
-      "Amazon",
-      "Apple",
-      "Microsoft",
       "Google",
-      "DoorDash",
-      "Intuit",
-      "Flipkart",
-      "Microsoft India",
-      "Accenture"
+      "Apple"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=FWAIf_EVUKE",
-    "video_id": "FWAIf_EVUKE"
+    "youtube_url": "https://www.youtube.com/watch?v=5Y2EiZST97Y",
+    "video_id": "5Y2EiZST97Y"
   },
   {
-    "id": 226,
-    "name": "Invert Binary Tree",
-    "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/invert-binary-tree/",
+    "id": 146,
+    "name": "LRU Cache",
+    "difficulty": "Medium",
+    "pattern": "Design & Trie",
+    "subpattern": "Design",
+    "chapter": 17,
+    "order": 112,
+    "leetcode_url": "https://leetcode.com/problems/lru-cache/",
     "companies": [
-      "Amazon",
       "Meta",
       "Google",
+      "Amazon",
+      "Microsoft",
+      "Netflix",
+      "Oracle",
+      "Bloomberg",
+      "Apple",
+      "Uber"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 380,
+    "name": "Insert Delete GetRandom O(1)",
+    "difficulty": "Medium",
+    "pattern": "Design & Trie",
+    "subpattern": "Design",
+    "chapter": 17,
+    "order": 113,
+    "leetcode_url": "https://leetcode.com/problems/insert-delete-getrandom-o1/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "Google",
+      "Microsoft",
       "Uber",
-      "Apple",
-      "Bloomberg",
-      "Flipkart",
-      "Zoho",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=OnSn2XEQ4MY",
-    "video_id": "OnSn2XEQ4MY"
-  },
-  {
-    "id": 104,
-    "name": "Maximum Depth of Binary Tree",
-    "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
-    "companies": [
       "LinkedIn",
-      "Amazon",
-      "Spotify",
-      "Google",
-      "Microsoft",
-      "Bloomberg",
-      "Flipkart",
-      "Zoho",
-      "Cognizant"
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=hTM3phVI6YQ",
-    "video_id": "hTM3phVI6YQ"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 543,
-    "name": "Diameter of Binary Tree",
-    "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+    "id": 208,
+    "name": "Implement Trie (Prefix Tree)",
+    "difficulty": "Medium",
+    "pattern": "Design & Trie",
+    "subpattern": "Trie",
+    "chapter": 17,
+    "order": 114,
+    "leetcode_url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
     "companies": [
-      "Meta",
-      "Amazon",
-      "Bloomberg",
-      "Google",
-      "Microsoft",
-      "Apple",
-      "Flipkart",
-      "Zoho",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=bkxqA8Rfo04",
-    "video_id": "bkxqA8Rfo04"
-  },
-  {
-    "id": 110,
-    "name": "Balanced Binary Tree",
-    "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/balanced-binary-tree/",
-    "companies": [
-      "Amazon",
-      "Spotify",
-      "Meta",
-      "Google",
-      "Adobe",
-      "Flipkart",
-      "Zoho",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=QfJsau0ItOY",
-    "video_id": "QfJsau0ItOY"
-  },
-  {
-    "id": 100,
-    "name": "Same Tree",
-    "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/same-tree/",
-    "companies": [
-      "LinkedIn",
       "Amazon",
       "Google",
       "Apple",
-      "Meta",
-      "Bloomberg",
-      "Flipkart",
-      "Zoho",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=vRbbcKXCxCw",
-    "video_id": "vRbbcKXCxCw"
-  },
-  {
-    "id": 102,
-    "name": "Binary Tree Level Order Traversal",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
-    "companies": [
-      "LinkedIn",
-      "Amazon",
       "Microsoft",
       "Meta",
       "Bloomberg",
-      "Oracle",
-      "Flipkart",
-      "Zoho",
-      "TCS"
+      "Oracle"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=6ZnyEApgFYg",
-    "video_id": "6ZnyEApgFYg"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 199,
-    "name": "Binary Tree Right Side View",
+    "id": 211,
+    "name": "Design Add and Search Words Data Structure",
     "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+    "pattern": "Design & Trie",
+    "subpattern": "Trie",
+    "chapter": 17,
+    "order": 115,
+    "leetcode_url": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
     "companies": [
       "Meta",
+      "Google",
       "Amazon",
-      "Bloomberg",
-      "Qualtrics",
-      "Oracle",
+      "Microsoft",
       "Apple",
-      "Flipkart",
-      "Zoho",
-      "Accenture"
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=d4zLyf32TnQ",
-    "video_id": "d4zLyf32TnQ"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 236,
-    "name": "Lowest Common Ancestor of a Binary Tree",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "LinkedIn",
-      "Microsoft",
-      "Google",
-      "Oracle",
-      "Flipkart",
-      "Zoho",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=gs2LMfuOR9k",
-    "video_id": "gs2LMfuOR9k"
-  },
-  {
-    "id": 124,
-    "name": "Binary Tree Maximum Path Sum",
-    "difficulty": "Hard",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
-    "companies": [
-      "DoorDash",
-      "Amazon",
-      "Meta",
-      "Microsoft",
-      "Google",
-      "ByteDance",
-      "Sprinklr",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=Hr5cWUld4vU",
-    "video_id": "Hr5cWUld4vU"
-  },
-  {
-    "id": 297,
-    "name": "Serialize and Deserialize Binary Tree",
-    "difficulty": "Hard",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "LinkedIn",
-      "DoorDash",
-      "Uber",
-      "Nvidia",
-      "Flipkart",
-      "Zoho",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=u4JAi2JJhI8",
-    "video_id": "u4JAi2JJhI8"
-  },
-  {
-    "id": 235,
-    "name": "Lowest Common Ancestor of a Binary Search Tree",
+    "id": 733,
+    "name": "Flood Fill",
     "difficulty": "Easy",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+    "pattern": "Graphs",
+    "subpattern": "Graph DFS",
+    "chapter": 18,
+    "order": 116,
+    "leetcode_url": "https://leetcode.com/problems/flood-fill/",
     "companies": [
-      "LinkedIn",
-      "Meta",
       "Amazon",
-      "Apple",
       "Google",
       "Microsoft",
-      "Flipkart",
-      "Zoho",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=gs2LMfuOR9k",
-    "video_id": "gs2LMfuOR9k"
-  },
-  {
-    "id": 98,
-    "name": "Validate Binary Search Tree",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/validate-binary-search-tree/",
-    "companies": [
-      "Amazon",
-      "Bloomberg",
       "Meta",
-      "Microsoft",
-      "Adobe",
-      "Qualtrics",
-      "Flipkart",
-      "Zoho",
-      "Cognizant"
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=s6ATEkipzow",
-    "video_id": "s6ATEkipzow"
-  },
-  {
-    "id": 230,
-    "name": "Kth Smallest Element in a BST",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
-    "companies": [
-      "Uber",
-      "Amazon",
-      "Meta",
-      "Microsoft",
-      "LinkedIn",
-      "Flipkart",
-      "Zoho",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=5LUXSvlkUrw",
-    "video_id": "5LUXSvlkUrw"
-  },
-  {
-    "id": 173,
-    "name": "Binary Search Tree Iterator",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/binary-search-tree-iterator/",
-    "companies": [
-      "Meta",
-      "Microsoft",
-      "Amazon",
-      "Bloomberg",
-      "Salesforce",
-      "Google",
-      "Flipkart",
-      "Zoho",
-      "Infosys"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=RXy5RzGF5wo",
-    "video_id": "RXy5RzGF5wo"
-  },
-  {
-    "id": 450,
-    "name": "Delete Node in a BST",
-    "difficulty": "Medium",
-    "pattern": "Trees & BST Pattern",
-    "leetcode_url": "https://leetcode.com/problems/delete-node-in-a-bst/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Oracle",
-      "Google",
-      "LinkedIn",
-      "Flipkart",
-      "Zoho",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=LFzAoJJt92M",
-    "video_id": "LFzAoJJt92M"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 200,
     "name": "Number of Islands",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Graph DFS",
+    "chapter": 18,
+    "order": 117,
     "leetcode_url": "https://leetcode.com/problems/number-of-islands/",
     "companies": [
       "Amazon",
@@ -2356,10 +2381,7 @@
       "Meta",
       "Bloomberg",
       "Google",
-      "LinkedIn",
-      "Ola",
-      "Swiggy",
-      "Cognizant"
+      "LinkedIn"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=pV2kpPD66nE",
     "video_id": "pV2kpPD66nE"
@@ -2368,7 +2390,10 @@
     "id": 695,
     "name": "Max Area of Island",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Graph DFS",
+    "chapter": 18,
+    "order": 118,
     "leetcode_url": "https://leetcode.com/problems/max-area-of-island/",
     "companies": [
       "Amazon",
@@ -2376,10 +2401,7 @@
       "Microsoft",
       "Google",
       "Qualtrics",
-      "LinkedIn",
-      "Ola",
-      "Swiggy",
-      "Infosys"
+      "LinkedIn"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=iJGr1OtmH0c",
     "video_id": "iJGr1OtmH0c"
@@ -2388,43 +2410,31 @@
     "id": 994,
     "name": "Rotting Oranges",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Multi-source BFS",
+    "chapter": 18,
+    "order": 119,
     "leetcode_url": "https://leetcode.com/problems/rotting-oranges/",
     "companies": [
       "Amazon",
       "Microsoft",
+      "Google",
+      "OpenAI",
+      "Roblox",
       "VMware",
-      "LinkedIn",
-      "Ola",
-      "Swiggy",
-      "Wipro"
+      "LinkedIn"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=y704fEOx0s0",
     "video_id": "y704fEOx0s0"
   },
   {
-    "id": 130,
-    "name": "Surrounded Regions",
-    "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/surrounded-regions/",
-    "companies": [
-      "Google",
-      "Bloomberg",
-      "Uber",
-      "TikTok",
-      "Ola",
-      "Swiggy",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=9z2BunfoZ5Y",
-    "video_id": "9z2BunfoZ5Y"
-  },
-  {
     "id": 133,
     "name": "Clone Graph",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Graph DFS",
+    "chapter": 18,
+    "order": 120,
     "leetcode_url": "https://leetcode.com/problems/clone-graph/",
     "companies": [
       "Meta",
@@ -2432,59 +2442,19 @@
       "Bloomberg",
       "Google",
       "Microsoft",
-      "Pinterest",
-      "Ola",
-      "Swiggy",
-      "Accenture"
+      "Pinterest"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=mQeF6bN8hMk",
     "video_id": "mQeF6bN8hMk"
   },
   {
-    "id": 207,
-    "name": "Course Schedule",
-    "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/course-schedule/",
-    "companies": [
-      "Amazon",
-      "Microsoft",
-      "Meta",
-      "TikTok",
-      "Google",
-      "Apple",
-      "Ola",
-      "Swiggy",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=EgI5nU9etnU",
-    "video_id": "EgI5nU9etnU"
-  },
-  {
-    "id": 210,
-    "name": "Course Schedule II",
-    "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/course-schedule-ii/",
-    "companies": [
-      "Amazon",
-      "Google",
-      "Microsoft",
-      "Robinhood",
-      "Meta",
-      "Apple",
-      "Ola",
-      "Swiggy",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=Akt3glAwyfY",
-    "video_id": "Akt3glAwyfY"
-  },
-  {
     "id": 547,
     "name": "Number of Provinces",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Union find",
+    "chapter": 18,
+    "order": 121,
     "leetcode_url": "https://leetcode.com/problems/number-of-provinces/",
     "companies": [
       "Adobe",
@@ -2496,67 +2466,150 @@
       "Dropbox",
       "eBay",
       "Meta",
-      "Goldman Sachs",
-      "Google",
-      "Microsoft",
-      "PayPal",
-      "Snapchat",
-      "Twitter",
-      "Two Sigma",
-      "Uber",
-      "ByteDance",
-      "Samsung R&D Institute",
-      "Intuit"
+      "Goldman Sachs"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=ACykGxGgkuc",
     "video_id": "ACykGxGgkuc"
   },
   {
+    "id": 207,
+    "name": "Course Schedule",
+    "difficulty": "Medium",
+    "pattern": "Graphs",
+    "subpattern": "Topological sort",
+    "chapter": 18,
+    "order": 122,
+    "leetcode_url": "https://leetcode.com/problems/course-schedule/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Meta",
+      "TikTok",
+      "Google",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=EgI5nU9etnU",
+    "video_id": "EgI5nU9etnU"
+  },
+  {
+    "id": 210,
+    "name": "Course Schedule II",
+    "difficulty": "Medium",
+    "pattern": "Graphs",
+    "subpattern": "Topological sort",
+    "chapter": 18,
+    "order": 123,
+    "leetcode_url": "https://leetcode.com/problems/course-schedule-ii/",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft",
+      "Robinhood",
+      "Meta",
+      "Apple"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=Akt3glAwyfY",
+    "video_id": "Akt3glAwyfY"
+  },
+  {
+    "id": 684,
+    "name": "Redundant Connection",
+    "difficulty": "Medium",
+    "pattern": "Graphs",
+    "subpattern": "Union find",
+    "chapter": 18,
+    "order": 124,
+    "leetcode_url": "https://leetcode.com/problems/redundant-connection/",
+    "companies": [
+      "Google",
+      "Microsoft",
+      "Ola",
+      "Amazon",
+      "Meta",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=FXWRE67PLL0",
+    "video_id": "FXWRE67PLL0"
+  },
+  {
     "id": 417,
     "name": "Pacific Atlantic Water Flow",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Graph DFS",
+    "chapter": 18,
+    "order": 125,
     "leetcode_url": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
     "companies": [
       "Google",
-      "Uber",
+      "Meta",
       "Amazon",
-      "Salesforce",
-      "Ola",
-      "Swiggy",
-      "Deloitte"
+      "Pinterest",
+      "Uber",
+      "Salesforce"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=s-VkcjHqkGI",
     "video_id": "s-VkcjHqkGI"
   },
   {
-    "id": 310,
-    "name": "Minimum Height Trees",
+    "id": 542,
+    "name": "01 Matrix",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-height-trees/",
+    "pattern": "Graphs",
+    "subpattern": "Multi-source BFS",
+    "chapter": 18,
+    "order": 126,
+    "leetcode_url": "https://leetcode.com/problems/01-matrix/",
+    "companies": [
+      "Google",
+      "Amazon",
+      "Microsoft",
+      "Bloomberg",
+      "ByteDance",
+      "Meta"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 127,
+    "name": "Word Ladder",
+    "difficulty": "Hard",
+    "pattern": "Graphs",
+    "subpattern": "BFS",
+    "chapter": 18,
+    "order": 127,
+    "leetcode_url": "https://leetcode.com/problems/word-ladder/",
     "companies": [
       "Amazon",
-      "Snapchat",
-      "Ola",
-      "Swiggy",
-      "Wipro"
+      "Meta",
+      "Google",
+      "Microsoft",
+      "Bloomberg",
+      "LinkedIn",
+      "Apple",
+      "Uber",
+      "Flipkart"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=ivl6BHJVcB0",
-    "video_id": "ivl6BHJVcB0"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
     "id": 743,
-    "name": "Network Delay Time (Dijkstra Pattern)",
+    "name": "Network Delay Time",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Dijkstra",
+    "chapter": 18,
+    "order": 128,
     "leetcode_url": "https://leetcode.com/problems/network-delay-time/",
     "companies": [
       "Google",
       "Amazon",
       "Ola",
-      "Swiggy",
-      "Infosys"
+      "Microsoft",
+      "Meta",
+      "Bloomberg"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=EaphyqKU4PQ",
     "video_id": "EaphyqKU4PQ"
@@ -2565,7 +2618,10 @@
     "id": 787,
     "name": "Cheapest Flights Within K Stops",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Bellman-Ford",
+    "chapter": 18,
+    "order": 129,
     "leetcode_url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
     "companies": [
       "Amazon",
@@ -2574,61 +2630,29 @@
       "Cloudera",
       "Coupang",
       "D. E. Shaw",
-      "MakeMyTrip",
       "Snap",
       "Snowflake",
-      "Stripe"
+      "Stripe",
+      "MakeMyTrip"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=5eIK3zUdYmE",
     "video_id": "5eIK3zUdYmE"
   },
   {
-    "id": 721,
-    "name": "Accounts Merge",
-    "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/accounts-merge/",
-    "companies": [
-      "Meta",
-      "Apple",
-      "Google",
-      "Twitter",
-      "Amazon",
-      "LinkedIn",
-      "Ola",
-      "Swiggy",
-      "Accenture"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=6st4IxEF-90",
-    "video_id": "6st4IxEF-90"
-  },
-  {
-    "id": 684,
-    "name": "Redundant Connection",
-    "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
-    "leetcode_url": "https://leetcode.com/problems/redundant-connection/",
-    "companies": [
-      "Google",
-      "Microsoft",
-      "Ola",
-      "Swiggy",
-      "TCS"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=FXWRE67PLL0",
-    "video_id": "FXWRE67PLL0"
-  },
-  {
     "id": 1584,
-    "name": "Min Cost to Connect All Points (Minimum Spanning Tree)",
+    "name": "Min Cost to Connect All Points",
     "difficulty": "Medium",
-    "pattern": "Graph Traversal Pattern",
+    "pattern": "Graphs",
+    "subpattern": "Spanning tree",
+    "chapter": 18,
+    "order": 130,
     "leetcode_url": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
     "companies": [
       "Amazon",
       "Google",
       "Uber",
-      "Meta"
+      "Meta",
+      "Microsoft"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=f7JOBJIC-NA",
     "video_id": "f7JOBJIC-NA"
@@ -2637,7 +2661,10 @@
     "id": 70,
     "name": "Climbing Stairs",
     "difficulty": "Easy",
-    "pattern": "Dynamic Programming Pattern",
+    "pattern": "Dynamic Programming",
+    "subpattern": "1D DP",
+    "chapter": 19,
+    "order": 131,
     "leetcode_url": "https://leetcode.com/problems/climbing-stairs/",
     "companies": [
       "Amazon",
@@ -2645,19 +2672,40 @@
       "Microsoft",
       "Uber",
       "Google",
-      "Adobe",
-      "Flipkart",
-      "Directi",
-      "Wipro"
+      "Adobe"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=Y0lT9Fck7q8",
     "video_id": "Y0lT9Fck7q8"
   },
   {
+    "id": 152,
+    "name": "Maximum Product Subarray",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "1D DP",
+    "chapter": 19,
+    "order": 132,
+    "leetcode_url": "https://leetcode.com/problems/maximum-product-subarray/",
+    "companies": [
+      "LinkedIn",
+      "Amazon",
+      "Meta",
+      "Google",
+      "Microsoft",
+      "Apple",
+      "Bloomberg"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
     "id": 198,
     "name": "House Robber",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
+    "pattern": "Dynamic Programming",
+    "subpattern": "1D DP",
+    "chapter": 19,
+    "order": 133,
     "leetcode_url": "https://leetcode.com/problems/house-robber/",
     "companies": [
       "Amazon",
@@ -2666,8 +2714,7 @@
       "Cisco",
       "Microsoft",
       "Adobe",
-      "Walmart Global Tech",
-      "TCS"
+      "Walmart Global Tech"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=73r3KWiEvyk",
     "video_id": "73r3KWiEvyk"
@@ -2676,23 +2723,50 @@
     "id": 213,
     "name": "House Robber II",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
+    "pattern": "Dynamic Programming",
+    "subpattern": "1D DP",
+    "chapter": 19,
+    "order": 134,
     "leetcode_url": "https://leetcode.com/problems/house-robber-ii/",
     "companies": [
       "Google",
       "Amazon",
       "Flipkart",
-      "Directi",
-      "Deloitte"
+      "Microsoft",
+      "Meta",
+      "Adobe"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=rWAJCfYYOvM",
     "video_id": "rWAJCfYYOvM"
   },
   {
+    "id": 322,
+    "name": "Coin Change",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "Unbounded knapsack",
+    "chapter": 19,
+    "order": 135,
+    "leetcode_url": "https://leetcode.com/problems/coin-change/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Google",
+      "MathWorks",
+      "Bloomberg",
+      "Meta"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=H9bfqozjoqs",
+    "video_id": "H9bfqozjoqs"
+  },
+  {
     "id": 300,
     "name": "Longest Increasing Subsequence",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
+    "pattern": "Dynamic Programming",
+    "subpattern": "Subsequence DP",
+    "chapter": 19,
+    "order": 136,
     "leetcode_url": "https://leetcode.com/problems/longest-increasing-subsequence/",
     "companies": [
       "Meta",
@@ -2708,126 +2782,75 @@
     "video_id": "cjWnW0hdF1Y"
   },
   {
-    "id": 416,
-    "name": "Partition Equal Subset Sum",
+    "id": 139,
+    "name": "Word Break",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "pattern": "Dynamic Programming",
+    "subpattern": "String DP",
+    "chapter": 19,
+    "order": 137,
+    "leetcode_url": "https://leetcode.com/problems/word-break/",
     "companies": [
-      "Meta",
-      "Microsoft",
       "Amazon",
-      "Apple",
-      "Google",
-      "Walmart Global Tech",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=IsvocB5BJhw",
-    "video_id": "IsvocB5BJhw"
-  },
-  {
-    "id": 62,
-    "name": "Unique Paths",
-    "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/unique-paths/",
-    "companies": [
-      "Google",
       "Meta",
+      "Google",
       "Microsoft",
-      "Amazon",
+      "Uber",
       "Apple",
       "Bloomberg",
-      "Flipkart",
-      "Directi",
-      "Cognizant"
+      "Oracle"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=IlEsdxuD4lY",
-    "video_id": "IlEsdxuD4lY"
+    "youtube_url": "",
+    "video_id": ""
   },
   {
-    "id": 63,
-    "name": "Unique Paths II",
+    "id": 5,
+    "name": "Longest Palindromic Substring",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/unique-paths-ii/",
-    "companies": [
-      "Cruise Automation",
-      "Meta",
-      "Amazon",
-      "Qualtrics",
-      "Google",
-      "Cisco",
-      "Flipkart",
-      "Directi",
-      "Deloitte"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=d3UOz7zdE4I",
-    "video_id": "d3UOz7zdE4I"
-  },
-  {
-    "id": 64,
-    "name": "Minimum Path Sum",
-    "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-path-sum/",
+    "pattern": "Dynamic Programming",
+    "subpattern": "String DP",
+    "chapter": 19,
+    "order": 138,
+    "leetcode_url": "https://leetcode.com/problems/longest-palindromic-substring/",
     "companies": [
       "Amazon",
       "Microsoft",
       "Google",
-      "Goldman Sachs",
-      "Oracle",
-      "Apple",
-      "Flipkart",
-      "Directi",
-      "Wipro"
+      "Adobe",
+      "Meta",
+      "Apple"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=pGMsrvt0fpU",
-    "video_id": "pGMsrvt0fpU"
+    "youtube_url": "https://www.youtube.com/watch?v=XYQecbcd6_c",
+    "video_id": "XYQecbcd6_c"
   },
   {
     "id": 1143,
     "name": "Longest Common Subsequence",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
+    "pattern": "Dynamic Programming",
+    "subpattern": "2D DP",
+    "chapter": 19,
+    "order": 139,
     "leetcode_url": "https://leetcode.com/problems/longest-common-subsequence/",
     "companies": [
       "Amazon",
+      "Google",
+      "Microsoft",
+      "Apple",
       "DoorDash",
-      "Bloomberg",
-      "Karat",
-      "Flipkart",
-      "Directi",
-      "Deloitte"
+      "Bloomberg"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=Ua0GhsJCEWM",
     "video_id": "Ua0GhsJCEWM"
   },
   {
-    "id": 1049,
-    "name": "Last Stone Weight II (0/1 Knapsack Pattern)",
-    "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/last-stone-weight-ii/",
-    "companies": [
-      "Adobe",
-      "Amazon",
-      "Bloomberg",
-      "ByteDance",
-      "Goldman Sachs",
-      "Google",
-      "Samsung R&D Institute",
-      "Expedia Group",
-      "LTIMindtree"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=8KVqVzbhg7U",
-    "video_id": "8KVqVzbhg7U"
-  },
-  {
     "id": 72,
     "name": "Edit Distance",
-    "difficulty": "Hard",
-    "pattern": "Dynamic Programming Pattern",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "2D DP",
+    "chapter": 19,
+    "order": 140,
     "leetcode_url": "https://leetcode.com/problems/edit-distance/",
     "companies": [
       "Amazon",
@@ -2835,84 +2858,214 @@
       "Microsoft",
       "Google",
       "Apple",
-      "Bloomberg",
-      "Flipkart",
-      "Directi",
-      "TCS"
+      "Bloomberg"
     ],
     "youtube_url": "https://www.youtube.com/watch?v=XYi2-LPrwm4",
     "video_id": "XYi2-LPrwm4"
   },
   {
-    "id": 322,
-    "name": "Coin Change",
+    "id": 62,
+    "name": "Unique Paths",
     "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/coin-change/",
+    "pattern": "Dynamic Programming",
+    "subpattern": "Grid DP",
+    "chapter": 19,
+    "order": 141,
+    "leetcode_url": "https://leetcode.com/problems/unique-paths/",
     "companies": [
-      "Amazon",
-      "Microsoft",
       "Google",
-      "Mathworks",
-      "Bloomberg",
       "Meta",
-      "Flipkart",
-      "Directi",
-      "Wipro"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=H9bfqozjoqs",
-    "video_id": "H9bfqozjoqs"
-  },
-  {
-    "id": 494,
-    "name": "Target Sum",
-    "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/target-sum/",
-    "companies": [
-      "Meta",
-      "Amazon",
-      "Google",
-      "Adobe",
-      "Bloomberg",
-      "Flipkart",
-      "Directi",
-      "Cognizant"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=g0npyaQtAQM",
-    "video_id": "g0npyaQtAQM"
-  },
-  {
-    "id": 1039,
-    "name": "Minimum Score Triangulation of Polygon (MCM Pattern)",
-    "difficulty": "Medium",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/minimum-score-triangulation-of-polygon/",
-    "companies": [
-      "Uber",
-      "Amazon"
-    ],
-    "youtube_url": "https://www.youtube.com/watch?v=h6v0c6sW_K4",
-    "video_id": "h6v0c6sW_K4"
-  },
-  {
-    "id": 312,
-    "name": "Burst Balloons",
-    "difficulty": "Hard",
-    "pattern": "Dynamic Programming Pattern",
-    "leetcode_url": "https://leetcode.com/problems/burst-balloons/",
-    "companies": [
-      "Google",
       "Microsoft",
+      "Amazon",
       "Apple",
-      "Bloomberg",
-      "Uber",
-      "Amazon",
-      "Flipkart",
-      "Directi",
-      "TCS"
+      "Bloomberg"
     ],
-    "youtube_url": "https://www.youtube.com/watch?v=VFskby7lUbw",
-    "video_id": "VFskby7lUbw"
+    "youtube_url": "https://www.youtube.com/watch?v=IlEsdxuD4lY",
+    "video_id": "IlEsdxuD4lY"
+  },
+  {
+    "id": 91,
+    "name": "Decode Ways",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "1D DP",
+    "chapter": 19,
+    "order": 142,
+    "leetcode_url": "https://leetcode.com/problems/decode-ways/",
+    "companies": [
+      "Google",
+      "Meta",
+      "Amazon",
+      "Microsoft",
+      "Uber",
+      "Bloomberg",
+      "Goldman Sachs",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 416,
+    "name": "Partition Equal Subset Sum",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "0/1 knapsack",
+    "chapter": 19,
+    "order": 143,
+    "leetcode_url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "companies": [
+      "Meta",
+      "Microsoft",
+      "Amazon",
+      "Apple",
+      "Google",
+      "Walmart Global Tech"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=IsvocB5BJhw",
+    "video_id": "IsvocB5BJhw"
+  },
+  {
+    "id": 647,
+    "name": "Palindromic Substrings",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "String DP",
+    "chapter": 19,
+    "order": 144,
+    "leetcode_url": "https://leetcode.com/problems/palindromic-substrings/",
+    "companies": [
+      "Meta",
+      "Twitter",
+      "Expedia",
+      "Amazon",
+      "Google",
+      "Microsoft"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=4RACzI5-du8",
+    "video_id": "4RACzI5-du8"
+  },
+  {
+    "id": 518,
+    "name": "Coin Change II",
+    "difficulty": "Medium",
+    "pattern": "Dynamic Programming",
+    "subpattern": "Unbounded knapsack",
+    "chapter": 19,
+    "order": 145,
+    "leetcode_url": "https://leetcode.com/problems/coin-change-ii/",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Bloomberg",
+      "Microsoft",
+      "Uber",
+      "Flipkart",
+      "Adobe"
+    ],
+    "youtube_url": "",
+    "video_id": ""
+  },
+  {
+    "id": 42,
+    "name": "Trapping Rain Water",
+    "difficulty": "Hard",
+    "pattern": "Hard Capstone",
+    "subpattern": "Two pointers",
+    "chapter": 20,
+    "order": 146,
+    "leetcode_url": "https://leetcode.com/problems/trapping-rain-water/",
+    "companies": [
+      "Amazon",
+      "Goldman Sachs",
+      "Meta",
+      "Bloomberg",
+      "Microsoft",
+      "Google"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=ZI2z5pq0TqA",
+    "video_id": "ZI2z5pq0TqA"
+  },
+  {
+    "id": 239,
+    "name": "Sliding Window Maximum",
+    "difficulty": "Hard",
+    "pattern": "Hard Capstone",
+    "subpattern": "Monotonic deque",
+    "chapter": 20,
+    "order": 147,
+    "leetcode_url": "https://leetcode.com/problems/sliding-window-maximum/",
+    "companies": [
+      "Amazon",
+      "Google",
+      "Microsoft",
+      "Salesforce",
+      "Uber",
+      "Meta",
+      "D. E. Shaw"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=DfljaUwZsOk",
+    "video_id": "DfljaUwZsOk"
+  },
+  {
+    "id": 84,
+    "name": "Largest Rectangle in Histogram",
+    "difficulty": "Hard",
+    "pattern": "Hard Capstone",
+    "subpattern": "Monotonic stack",
+    "chapter": 20,
+    "order": 148,
+    "leetcode_url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+    "companies": [
+      "Amazon",
+      "Microsoft",
+      "Adobe",
+      "Meta",
+      "Uber",
+      "Bloomberg"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=zx5Sw9x30A0",
+    "video_id": "zx5Sw9x30A0"
+  },
+  {
+    "id": 76,
+    "name": "Minimum Window Substring",
+    "difficulty": "Hard",
+    "pattern": "Hard Capstone",
+    "subpattern": "Sliding window",
+    "chapter": 20,
+    "order": 149,
+    "leetcode_url": "https://leetcode.com/problems/minimum-window-substring/",
+    "companies": [
+      "Meta",
+      "Amazon",
+      "LinkedIn",
+      "Lyft",
+      "Microsoft",
+      "Airbnb"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=jSto0O4AJbM",
+    "video_id": "jSto0O4AJbM"
+  },
+  {
+    "id": 124,
+    "name": "Binary Tree Maximum Path Sum",
+    "difficulty": "Hard",
+    "pattern": "Hard Capstone",
+    "subpattern": "Tree DP",
+    "chapter": 20,
+    "order": 150,
+    "leetcode_url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+    "companies": [
+      "DoorDash",
+      "Amazon",
+      "Meta",
+      "Microsoft",
+      "Google",
+      "ByteDance",
+      "Sprinklr"
+    ],
+    "youtube_url": "https://www.youtube.com/watch?v=Hr5cWUld4vU",
+    "video_id": "Hr5cWUld4vU"
   }
 ]
