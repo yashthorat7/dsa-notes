@@ -39,7 +39,7 @@ flowchart LR
 - **Minimal Home:** Clean landing screen with direct access to **Notes**, **Cheat Sheet**, and **DSA Sheet**, plus a bottom **How to Use** link and dark/light theme toggle.
 - **21 Chapters (Ch 0 to 20):** Complete theory from Big-O time/space complexity and C++ STL up through sorting, linked lists, trees, heaps, graphs, shortest paths, MSTs, and dynamic programming.
 - **150 Curated Problems:** Ordered progression (`45` Easy · `97` Medium · `8` Hard) with bare-function C++ implementations progressing Brute $\rightarrow$ Better $\rightarrow$ Optimal.
-- **269 Responsive Diagrams + 87 Interactive Visualizers:** Consistent `15px` minimum typography, crisp `1px solid` borders, visual grids for matrices/DP tables, and chevron-only step controls (`‹` / `›`).
+- **335 Responsive Diagrams + 98 Interactive Visualizers:** Consistent `15px` minimum typography, crisp `1px solid` borders, visual grids for matrices/DP tables, and naked chevron step controls (`‹` / `›`).
 - **Zero-Build SPA:** Pure HTML/CSS/ES modules with KaTeX math, Prism syntax highlighting, localStorage progress tracking, and dark/light themes.
 
 ---
@@ -72,16 +72,16 @@ flowchart LR
 
 ---
 
-## Interactive Visualizers (20 Parameterized Types)
+## Interactive Visualizers (29 Parameterized Types)
 
-All visualizers share one multi-instance engine ([`assets/scripts/visualizer.js`](assets/scripts/visualizer.js)) with unique per-widget SVG IDs, keyboard navigation (`←` / `→` / `Home` / `End`), and minimal chevron controls (`‹` / `›`):
+All visualizers share one multi-instance engine ([`assets/scripts/visualizer.js`](assets/scripts/visualizer.js)) with unique per-widget SVG IDs, keyboard navigation (`←` / `→` / `Home` / `End`), and minimal naked chevron controls (`‹` / `›`):
 
 | Category | Visualizers |
 | :--- | :--- |
-| **Arrays & Windows** | Prefix Sum, Kadane, Two Pointers, Sliding Window, Merge Intervals, Binary Search, Trapping Rain Water |
-| **Linear Structures** | Linked List Reversal, Floyd Cycle Detection, Monotonic Stack, Monotonic Deque, LRU Cache |
+| **Sorting & Arrays** | Sorting (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick`, `Heap`), Counting & Radix Sort, Prefix Sum, Kadane, Two Pointers, Sliding Window, Merge Intervals, Binary Search, Trapping Rain Water, Matrix Ops (`Spiral`, `Rotate`) |
+| **Hashing & Linear** | Hashing (`Chaining`, `Linear Probing`), Linked List Reversal, Floyd Cycle Detection, Stack/Queue (`Stack`, `Queue`, `Circular Queue`, `Deque`), Monotonic Stack, Monotonic Deque, LRU Cache |
 | **Trees, Heaps & Tries** | Tree Traversals (DFS / BFS toggle), Heap Sift, Backtracking Tree, Trie Insert |
-| **Graphs & DP** | Multi-Source BFS (Grids / Islands), Topological Sort (Kahn), 1D DP Table, 2D LCS Grid |
+| **Graphs & DP** | Graph Types (`Undirected`, `Directed`, `Weighted`, `Cyclic`), Dijkstra, Bellman-Ford, Kruskal & Prim MST, Multi-Source BFS (Grids / Islands), Topological Sort (Kahn), 1D DP Table, 2D LCS Grid |
 
 ---
 

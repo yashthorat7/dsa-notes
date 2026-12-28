@@ -79,12 +79,79 @@ Toggle between **DFS** and **BFS** traversal order step by step:
 
 <div class="viz-widget" data-viz="tree-traversals"></div>
 
-### 2. Top-Down vs. Bottom-Up Recursion
+### 2. Binary Tree Classifications
+
+Four structural labels show up constantly in interviews and complexity proofs:
+
+| Type | Exact Rule | Height (for $n$ nodes) | Where You Meet It |
+| :--- | :--- | :--- | :--- |
+| **Full (Strict)** | Every node has either `0` or `2` children | $O(\log n)$ to $O(n)$ | Expression trees, decision trees |
+| **Complete** | All levels full except possibly the last, which fills **left to right** | $\lfloor \log_2 n \rfloor$ | Binary heaps (`Chapter 15`), array-backed trees |
+| **Perfect** | All internal nodes have `2` children and all leaves sit at the **same depth** | $\log_2(n + 1) - 1$ | Exact node count $n = 2^{h+1} - 1$ |
+| **Balanced / Skewed** | Balanced: `|h(L) - h(R)| <= 1` everywhere. Skewed: every node has at most 1 child | Balanced: $O(\log n)$; Skewed: $O(n)$ | AVL/Red-Black trees vs worst-case BST |
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 206" class="diagram-svg" role="img" aria-label="Binary tree classifications: Full, Complete, Perfect, and Skewed">
+  <rect x="14" y="14" width="176" height="178" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="102" y="40" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Full</text>
+  <line x1="102" y1="68" x2="66" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="102" y1="68" x2="138" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="66" y1="112" x2="44" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="66" y1="112" x2="88" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <circle cx="102" cy="68" r="12" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="66" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="138" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="44" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="88" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="102" y="182" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">0 or 2 children</text>
+  <rect x="206" y="14" width="176" height="178" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="294" y="40" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Complete</text>
+  <line x1="294" y1="68" x2="258" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="294" y1="68" x2="330" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="258" y1="112" x2="236" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="258" y1="112" x2="280" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="330" y1="112" x2="314" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <circle cx="294" cy="68" r="12" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="258" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="330" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="236" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="280" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="314" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="294" y="182" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">filled left→right</text>
+  <rect x="398" y="14" width="176" height="178" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="486" y="40" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Perfect</text>
+  <line x1="486" y1="68" x2="450" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="486" y1="68" x2="522" y2="112" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="450" y1="112" x2="428" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="450" y1="112" x2="472" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="522" y1="112" x2="500" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="522" y1="112" x2="544" y2="154" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <circle cx="486" cy="68" r="12" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="450" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="522" cy="112" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="428" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="472" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="500" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="544" cy="154" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="486" y="182" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">all levels full</text>
+  <rect x="590" y="14" width="176" height="178" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="678" y="40" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Skewed</text>
+  <line x1="650" y1="68" x2="678" y2="110" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="678" y1="110" x2="706" y2="152" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <circle cx="650" cy="68" r="12" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="678" cy="110" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="706" cy="152" r="12" fill="var(--bg-primary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <text x="678" y="182" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">height = O(n)</text>
+</svg>
+<figcaption>Every Perfect tree is both Full and Complete; Complete trees pack tightly into flat arrays (heaps); Skewed trees degrade BST operations to O(n).</figcaption>
+</figure>
+
+### 3. Top-Down vs. Bottom-Up Recursion
 
 - **Structural DFS:** Invert (`LC 226`), Same Tree (`LC 100`), Symmetric (`LC 101`).
 - **Bottom-Up Post-Order:** Diameter (`LC 543`) updates `ans = max(ans, L + R)` while returning `1 + max(L, R)`; Balanced (`LC 110`) bubbles up `-1` on any imbalance for $O(n)$ runtime.
 
-### 3. Level-Order BFS Snapshotting (`LC 102, 103, 199`)
+### 4. Level-Order BFS Snapshotting (`LC 102, 103, 199`)
 
 Freeze `int sz = q.size();` before the inner `for` loop so each outer iteration processes exactly one depth level.
 
@@ -135,7 +202,7 @@ Freeze `int sz = q.size();` before the inner `for` loop so each outer iteration 
 <figcaption>Snapshotting sz = q.size() isolates every depth for Level Order, Zigzag, and Right Side View.</figcaption>
 </figure>
 
-### 4. Binary Search Tree (BST) Invariants & LCA (`LC 98, 230, 235, 236`)
+### 5. Binary Search Tree (BST) Invariants, Operations & LCA (`LC 98, 230, 235, 236`)
 
 Pass strict open bounds `(lo, hi)` initialized to `(LLONG_MIN, LLONG_MAX)` when validating a BST; checking immediate children misses invalid grandchildren deep in a subtree.
 
@@ -170,7 +237,18 @@ Pass strict open bounds `(lo, hi)` initialized to `(LLONG_MIN, LLONG_MAX)` when 
 <figcaption>Every node inherits a strict open interval (lo, hi) from all ancestors: left tightens hi, right tightens lo.</figcaption>
 </figure>
 
-### 5. Reconstructing from Preorder + Inorder (`LC 105`)
+#### Core BST Operations (`Search`, `Insert`, `Delete`)
+
+All three run in **$O(h)$** time: $O(\log n)$ on a balanced tree, $O(n)$ on a skewed chain.
+
+- **Search:** At each node, go left if `key < root->val`, right if `key > root->val`, else found.
+- **Insert:** Follow the exact same comparison until reaching `nullptr`, then attach a new leaf node and return it to the parent link.
+- **Delete:** Locate the target node, then handle three structural cases:
+  1. **Leaf (0 children):** Delete it and return `nullptr`.
+  2. **One child:** Delete it and splice its single child directly into the parent link.
+  3. **Two children:** Find the **inorder successor** (leftmost node in `root->right`), copy its value into `root->val`, and recursively delete that successor from `root->right` (which is guaranteed to have at most one child).
+
+### 6. Reconstructing from Preorder + Inorder (`LC 105`)
 
 Preorder gives roots in order; a hash map of inorder indices splits `[lo, hi]` around `mid` in $O(1)$. Always build `root->left` before `root->right` to consume `preIdx` in preorder sequence.
 
@@ -306,6 +384,43 @@ TreeNode* buildTreeHelper(const vector<int>& pre, int& preIdx,
     int mid = inPos.at(val);
     root->left  = buildTreeHelper(pre, preIdx, lo, mid - 1, inPos);
     root->right = buildTreeHelper(pre, preIdx, mid + 1, hi, inPos);
+    return root;
+}
+```
+
+### BST Operations (`Search`, `Insert`, `Delete`)
+
+```cpp
+// BST Search: Time: O(h) | Space: O(1)
+TreeNode* bstSearch(TreeNode* root, int key) {
+    while (root && root->val != key)
+        root = (key < root->val) ? root->left : root->right;
+    return root;
+}
+
+// BST Insert: Time: O(h) | Space: O(h)
+TreeNode* bstInsert(TreeNode* root, int val) {
+    if (!root) return new TreeNode(val);
+    if (val < root->val) root->left  = bstInsert(root->left, val);
+    else if (val > root->val) root->right = bstInsert(root->right, val);
+    return root;
+}
+
+// BST Delete (leaf, 1 child, 2 children via inorder successor): Time: O(h) | Space: O(h)
+TreeNode* bstDelete(TreeNode* root, int key) {
+    if (!root) return nullptr;
+    if (key < root->val) {
+        root->left = bstDelete(root->left, key);
+    } else if (key > root->val) {
+        root->right = bstDelete(root->right, key);
+    } else {
+        if (!root->left)  { TreeNode* r = root->right; delete root; return r; }
+        if (!root->right) { TreeNode* l = root->left;  delete root; return l; }
+        TreeNode* succ = root->right;
+        while (succ->left) succ = succ->left;
+        root->val = succ->val;
+        root->right = bstDelete(root->right, succ->val);
+    }
     return root;
 }
 ```

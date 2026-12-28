@@ -185,6 +185,24 @@ Step through heap insertion and parent-child sift-up swaps:
 <figcaption>Both heaps meet at the median. Routing new items through lo → hi and rebalancing preserves both invariants.</figcaption>
 </figure>
 
+### 4. Heap Sort
+
+**Heap Sort** turns an array into a max-heap in place, then repeatedly pulls the maximum to the end of the unsorted prefix:
+
+1. **Build max-heap (`buildHeap`) in $O(n)$:** Call `siftDown` from the last non-leaf `n / 2 - 1` down to `0`. Even though a single `siftDown` can take $O(\log n)$, most nodes live near the bottom: half are leaves (0 swaps), a quarter sit 1 edge above leaves (at most 1 swap), an eighth sit 2 edges above (at most 2 swaps). Summing across heights gives:
+   $$\sum_{h=0}^{\lfloor \log_2 n \rfloor} \frac{n}{2^{h+1}} \cdot O(h) = O(n) \sum_{h=0}^{\infty} \frac{h}{2^{h+1}} = O(n)$$
+2. **Extract-max loop in $O(n \log n)$:** For `end = n - 1` down to `1`, swap the root `a[0]` (the largest remaining value) into its final sorted slot `a[end]`, shrink the active heap size to `end`, and call `siftDown(a, 0, end)` to restore the max-heap invariant.
+
+| Property | Value | Why It Matters |
+| :--- | :--- | :--- |
+| **Time (Best / Avg / Worst)** | $O(n \log n)$ | Guaranteed worst-case bound (unlike Quicksort's $O(n^2)$) |
+| **Extra Space** | $O(1)$ | Completely **in-place** (unlike Mergesort's $O(n)$ buffer) |
+| **Stability** | **Unstable** | Swapping root with the last element jumps across equal keys |
+
+Step through both the **binary tree** and its **backing array** synchronously during `buildHeap` and the extract-max loop:
+
+<div class="viz-widget" data-viz="sorting" data-mode="heap"></div>
+
 ---
 
 ## Templates (C++)
@@ -235,6 +253,32 @@ public:
         return ((double)lo.top() + hi.top()) / 2.0;
     }
 };
+```
+
+### Heap Sort (In-Place Max-Heap)
+
+```cpp
+// Time: O(n log n) worst/avg/best | Space: O(1) | Unstable
+void siftDown(vector<int>& a, int i, int heapSize) {
+    while (true) {
+        int largest = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < heapSize && a[l] > a[largest]) largest = l;
+        if (r < heapSize && a[r] > a[largest]) largest = r;
+        if (largest == i) break;
+        swap(a[i], a[largest]);
+        i = largest;
+    }
+}
+
+void heapSort(vector<int>& a) {
+    int n = (int)a.size();
+    for (int i = n / 2 - 1; i >= 0; --i)
+        siftDown(a, i, n);          // O(n) buildHeap
+    for (int end = n - 1; end > 0; --end) {
+        swap(a[0], a[end]);         // place max at final index
+        siftDown(a, 0, end);        // O(log n) restore
+    }
+}
 ```
 
 ---

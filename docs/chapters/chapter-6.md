@@ -30,23 +30,81 @@ Suppose you have 50 unsorted meeting intervals and want to merge overlaps. Compa
 
 ## Deep Concepts
 
-### 1. Sorting Families: Quadratic, O(n log n), Linear & Quickselect (`LC 912`)
+### 1. All Sorting Algorithms from A to Z (`LC 912`)
 
-Every interview expects fluency with all three sorting tiers:
+Every sorting algorithm trades off time complexity, extra memory, stability, and sensitivity to input order. Here is the complete reference across all three tiers:
 
-| Algorithm | Time (Best / Avg / Worst) | Extra Space | Stable? | Mental Model |
-| :--- | :--- | :---: | :---: | :--- |
-| **Bubble Sort** | $O(n)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | Yes | Swap adjacent inversions; early exit if a pass makes 0 swaps |
-| **Selection Sort** | $O(n^2)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | No | Pick minimum of unsorted suffix and swap into front (at most $n$ swaps) |
-| **Insertion Sort** | $O(n)$ / $O(n^2)$ / $O(n^2)$ | $O(1)$ | Yes | Shift sorted prefix right to insert `key`; fast on tiny or nearly-sorted arrays |
-| **Merge Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n \log n)$ | $O(n)$ | Yes | Split in half, sort recursively, zip two sorted halves |
-| **Quick Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n^2)$ | $O(\log n)$ | No | Randomized pivot partitions `< pivot` and `> pivot`, recurse both sides |
-| **Heap Sort** | $O(n \log n)$ / $O(n \log n)$ / $O(n \log n)$ | $O(1)$ | No | Build max-heap in $O(n)$, repeatedly extract max to array back |
-| **Counting Sort** | $O(n + K)$ / $O(n + K)$ / $O(n + K)$ | $O(n + K)$ | Yes | Count shifted keys `x - minVal` in range $K$; breaks $\Omega(n \log n)$ bound |
-| **Radix Sort** | $O(d(n + b))$ | $O(n + b)$ | Yes | Stable counting sort digit by digit (LSD to MSD) in base $b$ |
+| Algorithm | Best | Average | Worst | Space | Stable? | In-Place? | When to Use |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Bubble Sort** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Yes | Yes | Teaching / tiny nearly-sorted checks |
+| **Selection Sort** | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | No | Yes | Minimizing writes (at most $n - 1$ swaps) |
+| **Insertion Sort** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Yes | Yes | Tiny ($n \le 32$) or nearly-sorted arrays |
+| **Merge Sort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(n)$ | Yes | No | Guaranteed $O(n \log n)$, stability, linked lists |
+| **Quick Sort** | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | $O(\log n)$ | No | Yes | Fast general in-memory sorting |
+| **Heap Sort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(1)$ | No | Yes | Worst-case $O(n \log n)$ with $O(1)$ extra space |
+| **Counting Sort** | $O(n + K)$ | $O(n + K)$ | $O(n + K)$ | $O(n + K)$ | Yes | No | Integers in small range $K = \max - \min + 1$ |
+| **Radix Sort** | $O(d(n + b))$ | $O(d(n + b))$ | $O(d(n + b))$ | $O(n + b)$ | Yes | No | Fixed-width integers or equal-length strings |
+| **Quickselect** | $O(n)$ | $O(n)$ | $O(n^2)$ | $O(1)$ | No | Yes | $k$-th smallest / largest without full sort |
 
-- **Stability:** Equal elements preserve their original relative order (essential when sorting by secondary key, then primary key).
-- **Quickselect ($k$-th element):** Same randomized partition as Quick Sort, except after placing the pivot at index `p`, recurse **only into the side containing `k`**. By the geometric series $n + n/2 + n/4 + \dots = 2n$, Quickselect runs in **$O(n)$ average time** and $O(1)$ extra space (iterative).
+- **Stability:** Equal elements preserve their original relative order (essential when sorting by a secondary key, then a primary key).
+- **In-Place:** Uses only $O(1)$ auxiliary memory (or $O(\log n)$ recursion stack for Quick Sort) instead of allocating an $O(n)$ buffer.
+
+Step through each comparison sort interactively. Use the mode buttons to switch across **Bubble · Select · Insert · Merge · Quick · Heap**, and use the bottom-right chevrons to advance pass by pass:
+
+<div class="viz-widget" data-viz="sorting" data-mode="bubble"></div>
+
+#### Quadratic Sorts (Bubble, Selection, Insertion)
+
+- **Bubble Sort:** Repeatedly compares adjacent pairs `a[j]` and `a[j + 1]` and swaps them if out of order. After pass `i`, the `i + 1` largest elements have settled at the right end. Track a `swapped` flag to exit early in **$O(n)$** if the array is already sorted.
+- **Selection Sort:** Splits the array into a sorted prefix `[0, i)` and an unsorted suffix `[i, n)`. Each pass scans the suffix for `minIdx` and performs **at most one swap** into index `i`. It always does $\approx n^2 / 2$ comparisons (never adapts to sorted input), and swapping across intervening equal elements breaks stability.
+- **Insertion Sort:** Treats `[0, i)` as sorted, grabs `key = a[i]`, shifts every element larger than `key` one slot right, and drops `key` into the gap. Adaptive and cache-friendly: if the input is already sorted, the inner `while` loop never runs ($O(n)$). Real-world hybrids (Timsort, Introsort) switch to Insertion Sort for small subarrays.
+
+#### Divide-and-Conquer: Merge Sort & Quick Sort
+
+- **Merge Sort:** Recursively splits `[l, r]` at `m = l + (r - l) / 2` until subarrays reach size `1`, then merges the two sorted halves using a single reusable buffer `buf`. Using `<=` when comparing `nums[i]` and `nums[j]` picks from the left half on ties, guaranteeing **stability**. Its recurrence $T(n) = 2T(n/2) + O(n)$ solves to $\Theta(n \log n)$ in **best, average, and worst** cases. (You can also run it bottom-up iteratively for linked lists in $O(1)$ extra space.)
+- **Quick Sort:** Picks a **pivot**, partitions the array into elements smaller than pivot and larger than pivot, then recurses on both sides.
+  - **Lomuto Partition:** Uses one slow pointer `i` marking the end of the `< pivot` region and scans `j = l..r-1`. Simple to write and remember; places the pivot at its final index `i`.
+  - **Hoare Partition:** Two pointers walk inward from both ends swapping inversions. Performs fewer swaps on average and handles duplicates better than Lomuto (note: pivot is not guaranteed to end at the returned boundary, so recurse on `[l, p]` and `[p + 1, r]`).
+  - **Randomized Pivot & Worst Case:** Always picking the first or last element degrades to **$O(n^2)$** on already-sorted or reverse-sorted arrays (unbalanced splits of size `0` and `n - 1`). Picking `pIdx = l + rand() % (r - l + 1)` gives expected **$O(n \log n)$** on any input. For arrays full of duplicates, pair with **3-way partitioning** (Dutch National Flag below). Production `std::sort` uses **Introsort** (Quick Sort + Heap Sort fallback when recursion depth exceeds $2 \log_2 n$ + Insertion Sort for tiny ranges).
+
+#### Heap Sort: Build-Heap O(n) + Extract-Max Sift-Down
+
+A **binary max-heap** lives inside a plain array with zero pointers: for node at index `i`, its left child is `2 * i + 1`, its right child is `2 * i + 2`, and its parent is `(i - 1) / 2`. Heap Sort runs in two clean phases:
+
+1. **Phase 1: Build Max-Heap in $O(n)$ (Floyd's heapify):** Leaves (`n / 2 .. n - 1`) already satisfy the max-heap property trivially. Loop `i` backward from **`n / 2 - 1` down to `0`** and call `siftDown(a, n, i)` (compare node with both children, swap with the larger child if needed, and continue down). Most nodes live near the bottom and sift down only 0, 1, or 2 levels; summing $\sum_{h=0}^{\log n} \frac{n}{2^{h+1}} \cdot O(h) = O(n)$ gives linear build time.
+2. **Phase 2: Repeated Extract-Max in $O(n \log n)$:** The global maximum is always at `a[0]`. For `end = n - 1` down to `1`:
+   - Swap `a[0]` with `a[end]`, locking the largest remaining element into its final sorted position at the back.
+   - Shrink the active heap size to `end` and call `siftDown(a, end, 0)` to restore the max-heap invariant in $O(\log n)$.
+
+Total time is **$O(n \log n)$ worst-case**, and extra space is strictly **$O(1)$**. Heap Sort is **not stable** because long-distance swaps between root and tail reorder equal values.
+
+Step through Heap Sort's build-heap and extract-max phases interactively right here:
+
+<div class="viz-widget" data-viz="sorting" data-mode="heap"></div>
+
+#### Non-Comparison Linear Sorts: Counting Sort & Radix Sort
+
+Any **comparison-based** sort must distinguish between $n!$ permutations via yes/no decisions, imposing a hard lower bound of $\Omega(n \log n)$ comparisons in the worst case. **Counting Sort** and **Radix Sort** bypass comparisons by using key values (or digits) directly as bucket indices:
+
+- **Counting Sort:** When integer keys fall in `[lo, hi]` with range $K = \text{hi} - \text{lo} + 1$:
+  1. Count frequencies into `cnt[x - lo]`.
+  2. For a **stable** sort (required for objects or Radix Sort), compute **prefix sums** `cnt[v] += cnt[v - 1]` so `cnt[v]` stores the ending output position of value `v + lo`.
+  3. Walk the input **backward (`i = n - 1 .. 0`)**, writing `out[--cnt[a[i] - lo]] = a[i]` to preserve the original relative order of equal keys.
+  Time and space are **$O(n + K)$** (fast when $K = O(n)$, impractical when $K \gg n$).
+- **Radix Sort (LSD):** Sorts multi-digit numbers from **Least Significant Digit to Most Significant Digit** using a stable Counting Sort pass at each digit place in base $b$ (e.g., base 10 for decimals or base 256 per byte for 32-bit ints). Because each pass is stable, ties on a higher digit remain ordered by the lower digits already sorted. Runs in **$O(d(n + b))$** time, where $d$ is the number of digits. For signed 32-bit integers, XOR with `0x80000000u` to flip the sign bit so negative values sort cleanly before non-negative ones, then XOR back afterward.
+
+Explore Counting Sort and Radix Sort digit-by-digit interactively:
+
+<div class="viz-widget" data-viz="counting-radix" data-mode="counting"></div>
+
+#### Quickselect: k-th Order Statistic in O(n) Average
+
+Quickselect reuses the exact same randomized partition as Quick Sort to find the 0-indexed `k`-th smallest element without sorting the whole array. After partitioning places the pivot at its final index `p`:
+- If `p == k`, return `a[p]`.
+- If `p < k`, discard the left half and continue on `[p + 1, r]`.
+- If `p > k`, discard the right half and continue on `[l, p - 1]`.
+
+Recursing on only **one** side turns the work into the geometric series $n + n/2 + n/4 + \dots = 2n$, giving **$O(n)$ average time** and **$O(1)$ extra space** (when written iteratively), though worst-case remains $O(n^2)$ if pivots are consistently unlucky.
 
 ### 2. Dutch National Flag: 3-Way Partition (`LC 75`)
 

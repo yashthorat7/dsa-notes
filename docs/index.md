@@ -32,7 +32,7 @@ A **20-pattern** interview curriculum covering **150 essential LeetCode problems
 
 ## [Chapter 3: Hashing](chapters/chapter-3.md)
 
-- [Buckets, Collisions & Load Factor](chapters/chapter-3.md#1-under-the-hood-buckets-collisions-load-factor)
+- [Hash Functions, Collisions & Load Factor](chapters/chapter-3.md#1-under-the-hood-hash-functions-collisions-load-factor-rehashing)
 - [One-Pass Complement Lookup](chapters/chapter-3.md#2-membership-one-pass-complement-lookup-217-1)
 - [Canonical Key Design](chapters/chapter-3.md#3-canonical-key-design-49-group-anagrams)
 - [Top-K: Sort, Heap & Buckets](chapters/chapter-3.md#4-top-k-frequent-elements-347-sort-heap-buckets)
@@ -61,7 +61,7 @@ A **20-pattern** interview curriculum covering **150 essential LeetCode problems
 
 ## [Chapter 6: Sorting & Intervals](chapters/chapter-6.md)
 
-- [Sorting Families & Quickselect](chapters/chapter-6.md#1-sorting-families-quadratic-on-log-n-linear-quickselect-lc-912)
+- [All Sorting Algorithms A to Z & Quickselect](chapters/chapter-6.md#1-all-sorting-algorithms-from-a-to-z-lc-912)
 - [Dutch National Flag (3-Way Partition)](chapters/chapter-6.md#2-dutch-national-flag-3-way-partition-lc-75)
 - [Interval Representation & Merging](chapters/chapter-6.md#3-interval-representation-merge-intervals-lc-56)
 - [3-Phase Interval Insertion](chapters/chapter-6.md#4-insert-interval-3-phase-linear-scan-lc-57)
@@ -138,10 +138,11 @@ A **20-pattern** interview curriculum covering **150 essential LeetCode problems
 ## [Chapter 14: Trees](chapters/chapter-14.md)
 
 - [Binary Tree Anatomy & DFS Orders](chapters/chapter-14.md#1-binary-tree-anatomy-dfs-traversal-orders)
-- [Top-Down vs. Bottom-Up Recursion](chapters/chapter-14.md#2-top-down-vs-bottom-up-recursion)
-- [Level-Order BFS Snapshotting](chapters/chapter-14.md#3-level-order-bfs-snapshotting-lc-102-103-199)
-- [BST Invariants & LCA](chapters/chapter-14.md#4-binary-search-tree-bst-invariants-lca-lc-98-230-235-236)
-- [Reconstructing from Traversals](chapters/chapter-14.md#5-reconstructing-from-preorder-inorder-lc-105)
+- [Binary Tree Classifications](chapters/chapter-14.md#2-binary-tree-classifications)
+- [Top-Down vs. Bottom-Up Recursion](chapters/chapter-14.md#3-top-down-vs-bottom-up-recursion)
+- [Level-Order BFS Snapshotting](chapters/chapter-14.md#4-level-order-bfs-snapshotting-lc-102-103-199)
+- [BST Invariants, Operations & LCA](chapters/chapter-14.md#5-binary-search-tree-bst-invariants-operations-lca-lc-98-230-235-236)
+- [Reconstructing from Traversals](chapters/chapter-14.md#6-reconstructing-from-preorder-inorder-lc-105)
 - [C++ Templates](chapters/chapter-14.md#templates-c)
 - [Edge Cases & Pitfalls](chapters/chapter-14.md#edge-cases-pitfalls)
 
@@ -150,6 +151,7 @@ A **20-pattern** interview curriculum covering **150 essential LeetCode problems
 - [Array Math, Sift & Heapify](chapters/chapter-15.md#1-array-math-sift-up-sift-down-on-heapify)
 - [Priority Queue & Opposite Heap Rule](chapters/chapter-15.md#2-c-stdpriority_queue-syntax-opposite-heap-rule)
 - [K-Way Merge & Two-Heap Median](chapters/chapter-15.md#3-k-way-merge-frontier-lc-23-two-heap-median-lc-295)
+- [Heap Sort](chapters/chapter-15.md#4-heap-sort)
 - [C++ Templates](chapters/chapter-15.md#templates-c)
 - [Edge Cases & Pitfalls](chapters/chapter-15.md#edge-cases-pitfalls)
 
@@ -176,12 +178,13 @@ A **20-pattern** interview curriculum covering **150 essential LeetCode problems
 
 ## [Chapter 18: Graphs](chapters/chapter-18.md)
 
-- [Connected Components & Cloning](chapters/chapter-18.md#1-connected-components-visited-timing-cloning-lc-733-200-695-547-133)
-- [Multi-Source BFS & Reverse Flow](chapters/chapter-18.md#2-multi-source-bfs-wavefronts-reverse-flow-lc-994-542-417-127)
-- [Topological Sort (Kahn's Algorithm)](chapters/chapter-18.md#3-directed-cycle-detection-topological-sort-lc-207-210-course-schedule-i-ii)
-- [Union-Find (DSU)](chapters/chapter-18.md#4-union-find-disjoint-set-union-lc-684-redundant-connection-lc-547)
-- [Shortest Paths: Dijkstra vs Bellman-Ford](chapters/chapter-18.md#5-weighted-shortest-paths-dijkstra-vs-bellman-ford-lc-743-787)
-- [Minimum Spanning Tree: Prim's vs Kruskal's](chapters/chapter-18.md#6-minimum-spanning-tree-prims-vs-kruskals-lc-1584-min-cost-to-connect-all-points)
+- [Graph Theory Fundamentals](chapters/chapter-18.md#1-graph-theory-fundamentals)
+- [Connected Components & Cloning](chapters/chapter-18.md#2-connected-components-visited-timing-cloning-lc-733-200-695-547-133)
+- [Multi-Source BFS & Reverse Flow](chapters/chapter-18.md#3-multi-source-bfs-wavefronts-reverse-flow-lc-994-542-417-127)
+- [Topological Sort (Kahn's Algorithm)](chapters/chapter-18.md#4-directed-cycle-detection-topological-sort-lc-207-210-course-schedule-i-ii)
+- [Union-Find (DSU)](chapters/chapter-18.md#5-union-find-disjoint-set-union-lc-684-redundant-connection-lc-547)
+- [Shortest Paths: Dijkstra vs Bellman-Ford](chapters/chapter-18.md#6-weighted-shortest-paths-dijkstra-vs-bellman-ford-lc-743-787)
+- [Minimum Spanning Tree: Prim's vs Kruskal's](chapters/chapter-18.md#7-minimum-spanning-tree-prims-vs-kruskals-lc-1584-min-cost-to-connect-all-points)
 - [C++ Templates](chapters/chapter-18.md#templates-c)
 - [Edge Cases & Pitfalls](chapters/chapter-18.md#edge-cases-pitfalls)
 

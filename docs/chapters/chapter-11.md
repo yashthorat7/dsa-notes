@@ -115,6 +115,10 @@ Whenever a problem asks you to **"resolve the most recent unfinished item first,
 <figcaption>All four linear adapters deliver O(1) operations by restricting access to the top, opposite ends, a modular ring, or both ends.</figcaption>
 </figure>
 
+Try every operation interactively across **Stack · Queue · Circular Queue · Deque** right here:
+
+<div class="viz-widget" data-viz="stack-queue" data-mode="stack"></div>
+
 ### 2. LIFO Matching & Nesting Order (`Valid Parentheses`, `LC 20`)
 
 A bracket string is valid iff counts balance **and** nesting order matches (`([)]` balances counts but breaks nesting). Push the **expected closing bracket** (`')'` for `'('`, `'}'` for `'{'`, `']'` for `'['`). On any closing bracket, fail if `st.empty() || st.top() != c`; at the end, return `st.empty()`.

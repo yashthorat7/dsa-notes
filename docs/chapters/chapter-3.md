@@ -26,12 +26,33 @@ Searching an unsorted list of 10,000 names takes $O(n)$ per query. A **hash tabl
 
 ## Deep Concepts
 
-### 1. Under the Hood: Buckets, Collisions & Load Factor
+### 1. Under the Hood: Hash Functions, Collisions, Load Factor & Rehashing
 
-1. **Hash $\rightarrow$ Bucket Index:** `bucket = hash(key) % numBuckets`.
-2. **Collisions:** Two distinct keys can land in the same bucket. Tables resolve this with **chaining** (each bucket holds a short linked list of entries) or **open addressing** (probing the next free slot).
-3. **Load Factor ($\alpha = \text{elements} / \text{buckets}$):** When $\alpha$ crosses a threshold (`~0.75 to 1.0`), the table allocates a larger bucket array and **rehashes** all keys, keeping lookup **$O(1)$ amortized**.
+A hash table is a fixed-size array of **buckets** paired with a **hash function** that maps arbitrary keys to array indices:
+
+1. **Hash Function Properties:** A good hash function is **deterministic** (same key always maps to the same hash), **fast** ($O(1)$ or $O(L)$ for a string of length $L$), **uniform** (spreads keys evenly across all buckets to avoid hot spots), and exhibits the **avalanche effect** (a tiny input change flips many output bits).
+   - *Integer keys:* `bucket = ((key % M) + M) % M` (choosing a prime `M` helps avoid alignment with regular multiples like powers of 2).
+   - *String keys (polynomial rolling hash):* `h = (h * 31 + ch) % M` (using a small prime base such as `31` or `131` so anagrams `"abc"` and `"cba"` hash differently).
+2. **Load Factor ($\alpha = n / m$) & Rehashing:** With $n$ stored entries and $m$ buckets, $\alpha$ measures how full the table is. Once $\alpha$ exceeds a threshold (`~0.75` for open addressing, `~1.0` for chaining), the table allocates a new bucket array (typically **$2\times$ capacity**), **recomputes `hash(key) % newM` for every existing key**, and moves entries over. One rehash costs $O(n)$, but doubling capacity ensures rehashes happen rarely enough that insert remains **$O(1)$ amortized**.
+3. **Collision Resolution:** When two distinct keys map to the same bucket index, there are two main families of fixes:
+   - **Separate Chaining:** Each bucket holds a short linked list (or dynamic array) of all entries that land there. Simple to delete from, gracefully handles $\alpha > 1$, and degrades smoothly. Java's `HashMap` even converts a very long chain into a balanced tree for $O(\log n)$ worst-case lookup.
+   - **Open Addressing (Linear Probing, Quadratic Probing, Double Hashing):** All entries live directly inside the bucket array. On collision at index `i`, **Linear Probing** checks `(i + 1) % m`, `(i + 2) % m`, and so on until an empty slot is found. It has great CPU cache locality, but causes **primary clustering** (long runs of occupied slots grow faster). **Quadratic Probing** steps by `i + 1², i + 2², ...` to reduce primary clustering, and **Double Hashing** uses a second hash `i + k * hash2(key)` for independent probe sequences.
+   - **Deletions in Open Addressing (Tombstones):** You cannot simply mark a deleted slot as "empty", because that would cut off probe chains for keys stored further down. Instead, mark it with a special **DELETED (tombstone)** flag: searches step past tombstones, while future inserts can reuse them.
+
+| Property | Separate Chaining | Open Addressing (Linear Probing) |
+| :--- | :--- | :--- |
+| **Storage** | Bucket array + linked list nodes | Single flat array (no pointers) |
+| **Cache locality** | Lower (pointer chasing) | High (contiguous probe scan) |
+| **Load factor ($\alpha$)** | Works even at $\alpha > 1$ | Must stay $< 1$ (typically $\le 0.75$) |
+| **Deletion** | Simple node unlink | Requires **tombstone** markers |
+| **Clustering** | None (collisions stay in one bucket) | Primary clustering around dense runs |
+| **Worst-case lookup** | $O(n)$ (or $O(\log n)$ with treeified bins) | $O(n)$ when table is nearly full |
+
 4. **Worst-case caveat:** Adversarial hash collisions can degrade `unordered_map` to $O(n)$ per lookup. When you need guaranteed $O(\log n)$ worst-case or sorted keys, use `std::map` / `std::set`.
+
+Explore how keys hash into buckets and collide interactively. Toggle **Chaining · Probing** to compare Separate Chaining against Linear Probing step by step:
+
+<div class="viz-widget" data-viz="hashing" data-mode="chaining"></div>
 
 <figure class="diagram-figure diagram-wide">
 <svg width="760" viewBox="0 0 760 225" class="diagram-svg" role="img" aria-label="Hash table mapping keys through hash function mod 5 into buckets with collision chaining">

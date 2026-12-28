@@ -3204,5 +3204,835 @@ const VISUALIZERS = {
                 `;
             }
         };
+    },
+
+    /* 21. SORTING (Bubble, Selection, Insertion, Merge, Quick, Heap) */
+    'sorting'() {
+        function buildBubbleSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const steps = [{ arr: [...a], active: [], marked: [], sorted: [], caption: `Start with <code>[${a.join(', ')}]</code>.` }];
+            for (let i = 0; i < n - 1; i++) {
+                const sortedTail = Array.from({ length: i }, (_, k) => n - 1 - k);
+                for (let j = 0; j < n - 1 - i; j++) {
+                    if (a[j] > a[j + 1]) {
+                        const x = a[j], y = a[j + 1];
+                        [a[j], a[j + 1]] = [a[j + 1], a[j]];
+                        steps.push({ arr: [...a], active: [j, j + 1], marked: [], sorted: sortedTail, caption: `<code>${x} &gt; ${y}</code>: swap indices <code>${j}</code> and <code>${j + 1}</code>.` });
+                    } else {
+                        steps.push({ arr: [...a], active: [], marked: [j, j + 1], sorted: sortedTail, caption: `<code>${a[j]} &lt;= ${a[j + 1]}</code>: keep order.` });
+                    }
+                }
+            }
+            steps.push({ arr: [...a], active: [], marked: [], sorted: Array.from({ length: n }, (_, k) => k), caption: `Sorted: <code>[${a.join(', ')}]</code>.` });
+            return steps;
+        }
+
+        function buildSelectionSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const steps = [{ arr: [...a], active: [], marked: [], sorted: [], caption: `Start with <code>[${a.join(', ')}]</code>.` }];
+            for (let i = 0; i < n - 1; i++) {
+                const sorted = Array.from({ length: i }, (_, k) => k);
+                let minIdx = i;
+                for (let j = i + 1; j < n; j++) {
+                    if (a[j] < a[minIdx]) minIdx = j;
+                }
+                if (minIdx !== i) {
+                    const oldVal = a[i], minVal = a[minIdx];
+                    steps.push({ arr: [...a], active: [minIdx], marked: [i], sorted, caption: `Pass <code>${i}</code>: min in <code>[${i}..${n - 1}]</code> is <code>${minVal}</code> at index <code>${minIdx}</code>.` });
+                    [a[i], a[minIdx]] = [a[minIdx], a[i]];
+                    steps.push({ arr: [...a], active: [i], marked: [minIdx], sorted: [...sorted, i], caption: `Swap <code>${oldVal}</code> and <code>${minVal}</code> into index <code>${i}</code>.` });
+                } else {
+                    steps.push({ arr: [...a], active: [i], marked: [], sorted: [...sorted, i], caption: `Pass <code>${i}</code>: <code>${a[i]}</code> is already minimum.` });
+                }
+            }
+            steps.push({ arr: [...a], active: [], marked: [], sorted: Array.from({ length: n }, (_, k) => k), caption: `Sorted: <code>[${a.join(', ')}]</code>.` });
+            return steps;
+        }
+
+        function buildInsertionSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const steps = [{ arr: [...a], active: [], marked: [], sorted: [0], caption: `Index <code>0</code> (<code>${a[0]}</code>) is trivially sorted.` }];
+            for (let i = 1; i < n; i++) {
+                const key = a[i];
+                let j = i - 1;
+                steps.push({ arr: [...a], active: [i], marked: [], sorted: Array.from({ length: i }, (_, k) => k), caption: `Lift key <code>${key}</code> at index <code>${i}</code>.` });
+                while (j >= 0 && a[j] > key) {
+                    a[j + 1] = a[j];
+                    j--;
+                }
+                a[j + 1] = key;
+                steps.push({ arr: [...a], active: [j + 1], marked: [], sorted: Array.from({ length: i + 1 }, (_, k) => k), caption: `Insert <code>${key}</code> at index <code>${j + 1}</code>.` });
+            }
+            steps.push({ arr: [...a], active: [], marked: [], sorted: Array.from({ length: n }, (_, k) => k), caption: `Sorted: <code>[${a.join(', ')}]</code>.` });
+            return steps;
+        }
+
+        function buildMergeSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const steps = [{ arr: [...a], active: [], marked: [], sorted: [], caption: `Start with <code>[${a.join(', ')}]</code>. Split until size 1.` }];
+            function mergeSort(l, r) {
+                if (l >= r) return;
+                const m = (l + r) >> 1;
+                mergeSort(l, m);
+                mergeSort(m + 1, r);
+                const left = a.slice(l, m + 1);
+                const right = a.slice(m + 1, r + 1);
+                let i = 0, j = 0, k = l;
+                while (i < left.length && j < right.length) {
+                    a[k++] = left[i] <= right[j] ? left[i++] : right[j++];
+                }
+                while (i < left.length) a[k++] = left[i++];
+                while (j < right.length) a[k++] = right[j++];
+                const range = Array.from({ length: r - l + 1 }, (_, idx) => l + idx);
+                steps.push({
+                    arr: [...a],
+                    active: range,
+                    marked: [],
+                    sorted: l === 0 && r === n - 1 ? range : [],
+                    caption: `Merge <code>[${left.join(',')}]</code> and <code>[${right.join(',')}]</code> -> <code>[${a.slice(l, r + 1).join(',')}]</code>.`
+                });
+            }
+            mergeSort(0, n - 1);
+            return steps;
+        }
+
+        function buildQuickSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const placed = new Set();
+            const steps = [{ arr: [...a], active: [], marked: [], sorted: [], caption: `Start with <code>[${a.join(', ')}]</code>. Lomuto pivot is last item.` }];
+            function partition(lo, hi) {
+                const pivot = a[hi];
+                let i = lo;
+                steps.push({ arr: [...a], active: [hi], marked: Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), sorted: [...placed], caption: `Partition <code>[${lo}..${hi}]</code> with pivot <code>${pivot}</code>.` });
+                for (let j = lo; j < hi; j++) {
+                    if (a[j] < pivot) {
+                        [a[i], a[j]] = [a[j], a[i]];
+                        i++;
+                    }
+                }
+                [a[i], a[hi]] = [a[hi], a[i]];
+                placed.add(i);
+                steps.push({ arr: [...a], active: [i], marked: [], sorted: [...placed], caption: `Pivot <code>${pivot}</code> settles at index <code>${i}</code>.` });
+                return i;
+            }
+            function qs(lo, hi) {
+                if (lo > hi) return;
+                if (lo === hi) {
+                    placed.add(lo);
+                    return;
+                }
+                const p = partition(lo, hi);
+                qs(lo, p - 1);
+                qs(p + 1, hi);
+            }
+            qs(0, n - 1);
+            steps.push({ arr: [...a], active: [], marked: [], sorted: Array.from({ length: n }, (_, k) => k), caption: `Sorted: <code>[${a.join(', ')}]</code>.` });
+            return steps;
+        }
+
+        function buildHeapSteps(input) {
+            const a = [...input];
+            const n = a.length;
+            const steps = [{ arr: [...a], heapSize: n, active: [], marked: [], sorted: [], caption: `Initial array <code>[${a.join(', ')}]</code> as binary tree.` }];
+            function siftDown(i, size, phase) {
+                while (true) {
+                    let largest = i;
+                    const l = 2 * i + 1, r = 2 * i + 2;
+                    if (l < size && a[l] > a[largest]) largest = l;
+                    if (r < size && a[r] > a[largest]) largest = r;
+                    if (largest === i) break;
+                    const parentVal = a[i], childVal = a[largest];
+                    [a[i], a[largest]] = [a[largest], a[i]];
+                    const sorted = Array.from({ length: n - size }, (_, k) => size + k);
+                    steps.push({
+                        arr: [...a],
+                        heapSize: size,
+                        active: [i, largest],
+                        marked: [],
+                        sorted,
+                        caption: `${phase}: sift-down swap <code>${parentVal}</code> and <code>${childVal}</code>.`
+                    });
+                    i = largest;
+                }
+            }
+            for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+                siftDown(i, n, 'Build');
+            }
+            steps.push({ arr: [...a], heapSize: n, active: [0], marked: [], sorted: [], caption: `Max-heap ready: root <code>${a[0]}</code> is maximum.` });
+            for (let end = n - 1; end > 0; end--) {
+                const maxVal = a[0];
+                [a[0], a[end]] = [a[end], a[0]];
+                const sorted = Array.from({ length: n - end }, (_, k) => end + k);
+                steps.push({
+                    arr: [...a],
+                    heapSize: end,
+                    active: [0, end],
+                    marked: [],
+                    sorted,
+                    caption: `Extract max <code>${maxVal}</code> to index <code>${end}</code>, shrink heap.`
+                });
+                siftDown(0, end, 'Heapify');
+            }
+            steps.push({ arr: [...a], heapSize: 0, active: [], marked: [], sorted: Array.from({ length: n }, (_, k) => k), caption: `Sorted: <code>[${a.join(', ')}]</code>.` });
+            return steps;
+        }
+
+        function renderHeapSvg(arr, heapSize, active, sorted) {
+            const coords = [[180, 34], [100, 96], [260, 96], [56, 158], [144, 158]];
+            const edges = [[0, 1], [0, 2], [1, 3], [1, 4]];
+            return svgWrap(360, 190, `
+                ${edges.map(([u, v]) => {
+                    const [x1, y1] = coords[u], [x2, y2] = coords[v];
+                    const inHeap = v < heapSize && u < heapSize;
+                    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${inHeap ? 'var(--border-color-hover)' : 'var(--border-color)'}" stroke-width="${inHeap ? 1.8 : 1}" opacity="${inHeap ? 1 : 0.28}"/>`;
+                }).join('')}
+                ${arr.map((val, i) => {
+                    const [x, y] = coords[i];
+                    const isAct = active.includes(i);
+                    const isSorted = sorted.includes(i);
+                    const inHeap = i < heapSize;
+                    const fill = isAct ? 'var(--text-primary)' : (isSorted ? 'var(--bg-secondary)' : 'transparent');
+                    const stroke = isAct ? 'var(--text-primary)' : (inHeap ? 'var(--border-color-hover)' : 'var(--border-color)');
+                    const txt = isAct ? 'var(--bg-primary)' : (isSorted ? 'var(--text-tertiary)' : 'var(--text-primary)');
+                    return `
+                        <circle class="viz-anim" cx="${x}" cy="${y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 2.2 : 1.5}" opacity="${inHeap || isSorted ? 1 : 0.35}"/>
+                        <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="${isAct ? 700 : 500}" fill="${txt}">${val}</text>
+                    `;
+                }).join('')}
+            `);
+        }
+
+        function renderSortArray(s) {
+            return `
+                <div class="viz-array-wrap">
+                    <div class="viz-idx-row">${s.arr.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                    <div class="viz-row">
+                        ${s.arr.map((v, i) => {
+                            let cls = '';
+                            if (s.active.includes(i)) cls = 'active';
+                            else if (s.marked.includes(i)) cls = 'marked';
+                            else if (s.sorted.includes(i)) cls = 'range';
+                            return `<span class="viz-cell ${cls}">${v}</span>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        return {
+            title: 'Sorting Algorithms',
+            defaultMode: 'bubble',
+            modes: {
+                bubble: { label: 'Bubble Sort', short: 'bubble', steps: buildBubbleSteps([5, 1, 4, 2, 8]) },
+                selection: { label: 'Selection Sort', short: 'selection', steps: buildSelectionSteps([64, 25, 12, 22, 11]) },
+                insertion: { label: 'Insertion Sort', short: 'insertion', steps: buildInsertionSteps([5, 2, 4, 6, 1, 3]) },
+                merge: { label: 'Merge Sort', short: 'merge', steps: buildMergeSteps([38, 27, 43, 3, 9, 82, 10]) },
+                quick: { label: 'Quick Sort', short: 'quick', steps: buildQuickSteps([8, 3, 7, 4, 9, 2, 6, 5]) },
+                heap: { label: 'Heap Sort', short: 'heap', steps: buildHeapSteps([4, 10, 3, 5, 1]) }
+            },
+            render(s, modeKey) {
+                if (modeKey === 'heap') {
+                    return renderHeapSvg(s.arr, s.heapSize, s.active, s.sorted) + renderSortArray(s) + `
+                        <div class="viz-metrics">
+                            <span class="viz-metric">heapSize: <strong>${s.heapSize}</strong></span>
+                            <span class="viz-metric">sorted: <strong>${s.sorted.length}/${s.arr.length}</strong></span>
+                        </div>
+                    `;
+                }
+                return renderSortArray(s);
+            }
+        };
+    },
+
+    /* 22. COUNTING & RADIX SORT */
+    'counting-radix'() {
+        const countInput = [4, 2, 2, 8, 3, 3, 1];
+        const countFreq = Array(9).fill(0);
+        countInput.forEach(v => { countFreq[v]++; });
+        const countPrefix = [...countFreq];
+        for (let i = 1; i < countPrefix.length; i++) countPrefix[i] += countPrefix[i - 1];
+        const countOut = Array(countInput.length).fill('?');
+        const countingSteps = [
+            { inp: [...countInput], cnt: Array(9).fill(0), out: [...countOut], actCnt: -1, actOut: -1, caption: 'Initialize frequency array <code>count[0..8]</code> to zeros.' },
+            { inp: [...countInput], cnt: [...countFreq], out: [...countOut], actCnt: -1, actOut: -1, caption: 'Count occurrences of each value in input.' },
+            { inp: [...countInput], cnt: [...countPrefix], out: [...countOut], actCnt: -1, actOut: -1, caption: 'Prefix sum converts counts into output positions.' }
+        ];
+        const workPrefix = [...countPrefix];
+        for (let i = countInput.length - 1; i >= 0; i--) {
+            const v = countInput[i];
+            const pos = --workPrefix[v];
+            countOut[pos] = v;
+            countingSteps.push({
+                inp: [...countInput],
+                cnt: [...workPrefix],
+                out: [...countOut],
+                actCnt: v,
+                actOut: pos,
+                caption: `Place <code>${v}</code> at <code>out[${pos}]</code> (decrement <code>count[${v}]</code>).`
+            });
+        }
+
+        const radixStart = [170, 45, 75, 90, 802, 24, 2, 66];
+        function radixPass(arr, exp) {
+            const buckets = Array.from({ length: 10 }, () => []);
+            arr.forEach(v => buckets[Math.floor(v / exp) % 10].push(v));
+            return buckets.flat();
+        }
+        const r1 = radixPass(radixStart, 1);
+        const r10 = radixPass(r1, 10);
+        const r100 = radixPass(r10, 100);
+        const radixSteps = [
+            { arr: radixStart, pass: 'init', exp: 0, caption: 'Start with unsorted integers (max 3 digits).' },
+            { arr: r1, pass: 'ones', exp: 1, caption: 'Sort stably by ones digit (<code>exp = 1</code>).' },
+            { arr: r10, pass: 'tens', exp: 10, caption: 'Sort stably by tens digit (<code>exp = 10</code>).' },
+            { arr: r100, pass: 'hundreds', exp: 100, caption: 'Sort stably by hundreds digit (<code>exp = 100</code>). Done.' }
+        ];
+
+        return {
+            title: 'Counting and Radix Sort',
+            defaultMode: 'counting',
+            modes: {
+                counting: { label: 'Counting Sort', short: 'counting', steps: countingSteps },
+                radix: { label: 'Radix Sort', short: 'radix', steps: radixSteps }
+            },
+            render(s, modeKey) {
+                if (modeKey === 'radix') {
+                    return `
+                        <div class="viz-array-wrap">
+                            <div class="viz-idx-row">${s.arr.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                            <div class="viz-row">
+                                ${s.arr.map(v => `<span class="viz-cell ${s.pass === 'hundreds' ? 'range' : (s.pass === 'init' ? '' : 'marked')}">${v}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="viz-metrics">
+                            <span class="viz-metric">pass: <strong>${s.pass}</strong></span>
+                            ${s.exp ? `<span class="viz-metric">digit: <strong>(x / ${s.exp}) % 10</strong></span>` : ''}
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="viz-array-wrap">
+                        <div class="viz-row">
+                            <span class="viz-row-label">in</span>
+                            ${s.inp.map(v => `<span class="viz-cell">${v}</span>`).join('')}
+                        </div>
+                        <div class="viz-idx-row"><span class="viz-row-label">val</span>${s.cnt.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                        <div class="viz-row">
+                            <span class="viz-row-label">count</span>
+                            ${s.cnt.map((v, i) => `<span class="viz-cell ${s.actCnt === i ? 'active' : ''}">${v}</span>`).join('')}
+                        </div>
+                        <div class="viz-row">
+                            <span class="viz-row-label">out</span>
+                            ${s.out.map((v, i) => `<span class="viz-cell ${s.actOut === i ? 'active' : (v === '?' ? 'dim' : 'range')}">${v}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        };
+    },
+
+    /* 23. DIJKSTRA'S SHORTEST PATH */
+    'dijkstra'() {
+        const pos = [[70, 108], [200, 46], [200, 170], [340, 46], [450, 108]];
+        const edges = [
+            [0, 1, 4], [0, 2, 1], [2, 1, 2],
+            [1, 3, 1], [2, 3, 5], [3, 4, 3]
+        ];
+        const steps = [
+            { cur: null, settled: [], dist: [0, Infinity, Infinity, Infinity, Infinity], edge: null, caption: 'Start at node <code>0</code> with <code>dist[0] = 0</code>.' },
+            { cur: 0, settled: [0], dist: [0, 4, Infinity, Infinity, Infinity], edge: [0, 1], caption: 'Pop <code>0</code>: relax <code>0-1</code> -> <code>dist[1] = 4</code>.' },
+            { cur: 0, settled: [0], dist: [0, 4, 1, Infinity, Infinity], edge: [0, 2], caption: 'Relax <code>0-2</code> -> <code>dist[2] = 1</code>.' },
+            { cur: 2, settled: [0, 2], dist: [0, 3, 1, Infinity, Infinity], edge: [2, 1], caption: 'Pop <code>2</code> (min): relax <code>2-1</code> improves <code>dist[1]: 4 -> 3</code>.' },
+            { cur: 2, settled: [0, 2], dist: [0, 3, 1, 6, Infinity], edge: [2, 3], caption: 'Relax <code>2-3</code> -> <code>dist[3] = 6</code>.' },
+            { cur: 1, settled: [0, 2, 1], dist: [0, 3, 1, 4, Infinity], edge: [1, 3], caption: 'Pop <code>1</code> (min): relax <code>1-3</code> improves <code>dist[3]: 6 -> 4</code>.' },
+            { cur: 3, settled: [0, 2, 1, 3], dist: [0, 3, 1, 4, 7], edge: [3, 4], caption: 'Pop <code>3</code> (min): relax <code>3-4</code> -> <code>dist[4] = 7</code>.' },
+            { cur: 4, settled: [0, 2, 1, 3, 4], dist: [0, 3, 1, 4, 7], edge: null, caption: 'All nodes settled. Final distances: <code>[0, 3, 1, 4, 7]</code>.' }
+        ];
+        return {
+            title: "Dijkstra's Shortest Path",
+            steps,
+            render(s) {
+                return svgWrap(520, 216, `
+                    ${edges.map(([u, v, w]) => {
+                        const [x1, y1] = pos[u], [x2, y2] = pos[v];
+                        const isRel = s.edge && ((s.edge[0] === u && s.edge[1] === v) || (s.edge[0] === v && s.edge[1] === u));
+                        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 8;
+                        return `
+                            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isRel ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="${isRel ? 3 : 1.5}"/>
+                            <rect x="${mx - 10}" y="${my - 12}" width="20" height="18" fill="var(--bg-primary)"/>
+                            <text x="${mx}" y="${my + 2}" text-anchor="middle" font-size="15" font-weight="${isRel ? 700 : 500}" fill="${isRel ? 'var(--text-primary)' : 'var(--text-secondary)'}">${w}</text>
+                        `;
+                    }).join('')}
+                    ${pos.map(([x, y], i) => {
+                        const isCur = s.cur === i;
+                        const isSet = s.settled.includes(i);
+                        const fill = isCur ? 'var(--text-primary)' : (isSet ? 'var(--bg-secondary)' : 'var(--bg-primary)');
+                        const stroke = isCur || isSet ? 'var(--text-primary)' : 'var(--border-color-hover)';
+                        const txt = isCur ? 'var(--bg-primary)' : 'var(--text-primary)';
+                        return `
+                            <circle class="viz-anim" cx="${x}" cy="${y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="${isCur || isSet ? 2.2 : 1.4}"/>
+                            <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="${isCur ? 700 : 500}" fill="${txt}">${i}</text>
+                        `;
+                    }).join('')}
+                `) + `
+                    <div class="viz-array-wrap">
+                        <div class="viz-idx-row"><span class="viz-row-label">node</span>${s.dist.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                        <div class="viz-row">
+                            <span class="viz-row-label">dist</span>
+                            ${s.dist.map((d, i) => `<span class="viz-cell ${s.cur === i ? 'active' : (s.settled.includes(i) ? 'range' : '')}">${d === Infinity ? '∞' : d}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        };
+    },
+
+    /* 24. KRUSKAL & PRIM MST */
+    'kruskal-prim'() {
+        const pos = [[70, 56], [220, 56], [370, 56], [140, 174], [300, 174]];
+        const edges = [
+            [0, 1, 2], [0, 3, 6], [1, 2, 3],
+            [1, 3, 8], [1, 4, 5], [2, 4, 7], [3, 4, 9]
+        ];
+        const edgeKey = (u, v) => `${Math.min(u, v)}-${Math.max(u, v)}`;
+        const kruskalSteps = [
+            { mst: [], pick: null, rej: null, weight: 0, caption: 'Sort edges by weight: 2, 3, 5, 6, 7, 8, 9.' },
+            { mst: ['0-1'], pick: [0, 1], rej: null, weight: 2, caption: 'Take <code>0-1 (w=2)</code>: different components.' },
+            { mst: ['0-1', '1-2'], pick: [1, 2], rej: null, weight: 5, caption: 'Take <code>1-2 (w=3)</code>: no cycle.' },
+            { mst: ['0-1', '1-2', '1-4'], pick: [1, 4], rej: null, weight: 10, caption: 'Take <code>1-4 (w=5)</code>: no cycle.' },
+            { mst: ['0-1', '1-2', '1-4', '0-3'], pick: [0, 3], rej: null, weight: 16, caption: 'Take <code>0-3 (w=6)</code>: 4 edges connect all 5 nodes.' },
+            { mst: ['0-1', '1-2', '1-4', '0-3'], pick: null, rej: [2, 4], weight: 16, caption: 'Skip <code>2-4 (w=7)</code>: forms cycle. MST total = <code>16</code>.' }
+        ];
+        const primSteps = [
+            { mst: [], visited: [0], pick: null, weight: 0, caption: 'Start tree at node <code>0</code>.' },
+            { mst: ['0-1'], visited: [0, 1], pick: [0, 1], weight: 2, caption: 'Min crossing edge is <code>0-1 (w=2)</code>.' },
+            { mst: ['0-1', '1-2'], visited: [0, 1, 2], pick: [1, 2], weight: 5, caption: 'Min crossing edge is <code>1-2 (w=3)</code>.' },
+            { mst: ['0-1', '1-2', '1-4'], visited: [0, 1, 2, 4], pick: [1, 4], weight: 10, caption: 'Min crossing edge is <code>1-4 (w=5)</code>.' },
+            { mst: ['0-1', '1-2', '1-4', '0-3'], visited: [0, 1, 2, 4, 3], pick: [0, 3], weight: 16, caption: 'Min crossing edge is <code>0-3 (w=6)</code>. MST total = <code>16</code>.' }
+        ];
+
+        return {
+            title: 'Minimum Spanning Tree (Kruskal and Prim)',
+            defaultMode: 'kruskal',
+            modes: {
+                kruskal: { label: "Kruskal's MST", short: 'kruskal', steps: kruskalSteps },
+                prim: { label: "Prim's MST", short: 'prim', steps: primSteps }
+            },
+            render(s, modeKey) {
+                return svgWrap(440, 224, `
+                    ${edges.map(([u, v, w]) => {
+                        const [x1, y1] = pos[u], [x2, y2] = pos[v];
+                        const k = edgeKey(u, v);
+                        const inMst = s.mst.includes(k);
+                        const isPick = s.pick && edgeKey(s.pick[0], s.pick[1]) === k;
+                        const isRej = s.rej && edgeKey(s.rej[0], s.rej[1]) === k;
+                        const stroke = isPick || inMst ? 'var(--text-primary)' : 'var(--border-color)';
+                        const sw = isPick ? 3.4 : (inMst ? 2.6 : 1.2);
+                        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+                        return `
+                            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" opacity="${isRej ? 0.35 : 1}"/>
+                            <rect x="${mx - 10}" y="${my - 10}" width="20" height="20" fill="var(--bg-primary)"/>
+                            <text x="${mx}" y="${my + 5}" text-anchor="middle" font-size="15" font-weight="${inMst || isPick ? 700 : 400}" fill="${inMst || isPick ? 'var(--text-primary)' : 'var(--text-tertiary)'}">${w}</text>
+                        `;
+                    }).join('')}
+                    ${pos.map(([x, y], i) => {
+                        const vis = modeKey === 'prim' && s.visited && s.visited.includes(i);
+                        return `
+                            <circle cx="${x}" cy="${y}" r="20" fill="${vis ? 'var(--text-primary)' : 'var(--bg-primary)'}" stroke="${vis ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="${vis ? 2.2 : 1.5}"/>
+                            <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="${vis ? 'var(--bg-primary)' : 'var(--text-primary)'}">${i}</text>
+                        `;
+                    }).join('')}
+                `) + `
+                    <div class="viz-metrics">
+                        <span class="viz-metric">edges: <strong>${s.mst.length}/4</strong></span>
+                        <span class="viz-metric">total weight: <strong>${s.weight}</strong></span>
+                    </div>
+                `;
+            }
+        };
+    },
+
+    /* 25. BELLMAN-FORD */
+    'bellman-ford'() {
+        const pos = [[70, 108], [210, 46], [210, 170], [360, 108]];
+        const edges = [
+            [0, 1, 4], [0, 2, 5], [1, 2, -3], [2, 3, 4], [1, 3, 6]
+        ];
+        const steps = [
+            { round: 'init', dist: [0, Infinity, Infinity, Infinity], edge: null, caption: 'Start at node <code>0</code>. Negative edge <code>1 -> 2 (-3)</code> present.' },
+            { round: '1', dist: [0, 4, 5, Infinity], edge: [0, 2], caption: 'Round 1: relax <code>0->1 (4)</code> and <code>0->2 (5)</code>.' },
+            { round: '1', dist: [0, 4, 1, 10], edge: [1, 2], caption: 'Round 1: <code>1->2 (-3)</code> improves <code>dist[2]: 5 -> 1</code>.' },
+            { round: '2', dist: [0, 4, 1, 5], edge: [2, 3], caption: 'Round 2: <code>2->3 (4)</code> improves <code>dist[3]: 10 -> 5</code>.' },
+            { round: '3', dist: [0, 4, 1, 5], edge: null, caption: 'Round 3: no changes. Shortest distances locked.' },
+            { round: 'check', dist: [0, 4, 1, 5], edge: null, caption: 'Extra pass relaxes nothing: no negative cycle reachable.' }
+        ];
+        return {
+            title: 'Bellman-Ford Shortest Paths',
+            steps,
+            render(s, _m, uid) {
+                const arrId = `${uid}-bf-arr`;
+                const actId = `${uid}-bf-act`;
+                return svgWrap(430, 216, `
+                    <defs>
+                        <marker id="${arrId}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M0,0 L7,3.5 L0,7 z" fill="var(--text-tertiary)"/>
+                        </marker>
+                        <marker id="${actId}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M0,0 L7,3.5 L0,7 z" fill="var(--text-primary)"/>
+                        </marker>
+                    </defs>
+                    ${edges.map(([u, v, w]) => {
+                        const [x1, y1] = pos[u], [x2, y2] = pos[v];
+                        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+                        const ux = dx / len, uy = dy / len;
+                        const isAct = s.edge && s.edge[0] === u && s.edge[1] === v;
+                        const mx = (x1 + x2) / 2 + (u === 1 && v === 2 ? 22 : 0);
+                        const my = (y1 + y2) / 2 + (u === 1 && v === 2 ? 4 : -10);
+                        return `
+                            <line x1="${x1 + ux * 22}" y1="${y1 + uy * 22}" x2="${x2 - ux * 26}" y2="${y2 - uy * 26}" stroke="${isAct ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="${isAct ? 2.6 : 1.5}" marker-end="url(#${isAct ? actId : arrId})"/>
+                            <text x="${mx}" y="${my}" text-anchor="middle" font-size="15" font-weight="${isAct || w < 0 ? 700 : 500}" fill="${isAct || w < 0 ? 'var(--text-primary)' : 'var(--text-secondary)'}">${w}</text>
+                        `;
+                    }).join('')}
+                    ${pos.map(([x, y], i) => `
+                        <circle cx="${x}" cy="${y}" r="20" fill="${i === 0 ? 'var(--text-primary)' : 'var(--bg-primary)'}" stroke="${i === 0 ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="1.6"/>
+                        <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="${i === 0 ? 'var(--bg-primary)' : 'var(--text-primary)'}">${i}</text>
+                    `).join('')}
+                `) + `
+                    <div class="viz-array-wrap">
+                        <div class="viz-idx-row"><span class="viz-row-label">node</span>${s.dist.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                        <div class="viz-row">
+                            <span class="viz-row-label">dist</span>
+                            ${s.dist.map((d, i) => `<span class="viz-cell ${s.edge && s.edge[1] === i ? 'active' : 'range'}">${d === Infinity ? '∞' : d}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="viz-metrics">
+                        <span class="viz-metric">round: <strong>${s.round}</strong></span>
+                    </div>
+                `;
+            }
+        };
+    },
+
+    /* 26. GRAPH TYPES */
+    'graph-types'() {
+        const pos = [[75, 108], [195, 48], [195, 168], [325, 108]];
+        const modes = {
+            undirected: {
+                label: 'Undirected Graph',
+                short: 'undirected',
+                steps: [
+                    { focus: 0, edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]], caption: 'Node <code>0</code>: symmetric edges to 1 and 2 (<code>deg = 2</code>).' },
+                    { focus: 1, edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]], caption: 'Node <code>1</code>: edges to 0, 2, 3 (<code>deg = 3</code>).' },
+                    { focus: 3, edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]], caption: 'Handshaking lemma: sum of degrees equals <code>2 * |E| = 10</code>.' }
+                ]
+            },
+            directed: {
+                label: 'Directed Graph',
+                short: 'directed',
+                steps: [
+                    { focus: 0, edges: [[0, 1], [0, 2], [1, 3], [2, 3]], caption: 'Node <code>0</code>: source with <code>in = 0</code>, <code>out = 2</code>.' },
+                    { focus: 1, edges: [[0, 1], [0, 2], [1, 3], [2, 3]], caption: 'Node <code>1</code>: one-way arrows give <code>in = 1</code>, <code>out = 1</code>.' },
+                    { focus: 3, edges: [[0, 1], [0, 2], [1, 3], [2, 3]], caption: 'Node <code>3</code>: sink with <code>in = 2</code>, <code>out = 0</code>. No cycles (DAG).' }
+                ]
+            },
+            weighted: {
+                label: 'Weighted Graph',
+                short: 'weighted',
+                steps: [
+                    { focus: null, edges: [[0, 1, 5], [1, 3, 3], [0, 2, 2], [2, 3, 2]], path: [0, 1, 3], caption: 'Upper path <code>0-1-3</code> costs <code>5 + 3 = 8</code>.' },
+                    { focus: null, edges: [[0, 1, 5], [1, 3, 3], [0, 2, 2], [2, 3, 2]], path: [0, 2, 3], caption: 'Lower path <code>0-2-3</code> costs <code>2 + 2 = 4</code> (cheaper).' }
+                ]
+            },
+            cyclic: {
+                label: 'Cyclic Graph',
+                short: 'cyclic',
+                steps: [
+                    { focus: 1, edges: [[0, 1], [1, 2], [2, 3], [3, 1]], cycle: [[1, 2]], caption: 'Enter cycle at <code>1 -> 2</code>.' },
+                    { focus: 2, edges: [[0, 1], [1, 2], [2, 3], [3, 1]], cycle: [[1, 2], [2, 3]], caption: 'Continue <code>2 -> 3</code>.' },
+                    { focus: 3, edges: [[0, 1], [1, 2], [2, 3], [3, 1]], cycle: [[1, 2], [2, 3], [3, 1]], caption: 'Back-edge <code>3 -> 1</code> closes the cycle.' }
+                ]
+            }
+        };
+        return {
+            title: 'Graph Types',
+            defaultMode: 'undirected',
+            modes,
+            render(s, modeKey, uid) {
+                const isDir = modeKey === 'directed' || modeKey === 'cyclic';
+                const arrId = `${uid}-gt-arr`;
+                const actId = `${uid}-gt-act`;
+                return svgWrap(400, 216, `
+                    ${isDir ? `
+                    <defs>
+                        <marker id="${arrId}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M0,0 L7,3.5 L0,7 z" fill="var(--text-tertiary)"/>
+                        </marker>
+                        <marker id="${actId}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                            <path d="M0,0 L7,3.5 L0,7 z" fill="var(--text-primary)"/>
+                        </marker>
+                    </defs>` : ''}
+                    ${s.edges.map(e => {
+                        const [u, v, w] = e;
+                        const [x1, y1] = pos[u], [x2, y2] = pos[v];
+                        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+                        const ux = dx / len, uy = dy / len;
+                        const inCycle = s.cycle && s.cycle.some(([a, b]) => a === u && b === v);
+                        const inPath = s.path && s.path.includes(u) && s.path.includes(v);
+                        const lit = inCycle || inPath || s.focus === u || (modeKey === 'undirected' && s.focus === v);
+                        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 8;
+                        return `
+                            <line x1="${isDir ? x1 + ux * 22 : x1}" y1="${isDir ? y1 + uy * 22 : y1}" x2="${isDir ? x2 - ux * 26 : x2}" y2="${isDir ? y2 - uy * 26 : y2}" stroke="${lit ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="${lit ? 2.6 : 1.5}" ${isDir ? `marker-end="url(#${lit ? actId : arrId})"` : ''}/>
+                            ${w !== undefined ? `<text x="${mx}" y="${my}" text-anchor="middle" font-size="15" font-weight="${lit ? 700 : 500}" fill="${lit ? 'var(--text-primary)' : 'var(--text-secondary)'}">${w}</text>` : ''}
+                        `;
+                    }).join('')}
+                    ${pos.map(([x, y], i) => {
+                        const isFocus = s.focus === i || (s.path && s.path.includes(i));
+                        return `
+                            <circle cx="${x}" cy="${y}" r="20" fill="${isFocus ? 'var(--text-primary)' : 'var(--bg-primary)'}" stroke="${isFocus ? 'var(--text-primary)' : 'var(--border-color-hover)'}" stroke-width="${isFocus ? 2.2 : 1.5}"/>
+                            <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="600" fill="${isFocus ? 'var(--bg-primary)' : 'var(--text-primary)'}">${i}</text>
+                        `;
+                    }).join('')}
+                `);
+            }
+        };
+    },
+
+    /* 27. STACK, QUEUE, CIRCULAR QUEUE & DEQUE */
+    'stack-queue'() {
+        const modes = {
+            stack: {
+                label: 'Stack LIFO',
+                short: 'stack',
+                steps: [
+                    { items: [], caption: 'Empty stack (LIFO: Last In, First Out).' },
+                    { items: [10], caption: '<code>push(10)</code>' },
+                    { items: [10, 20], caption: '<code>push(20)</code>' },
+                    { items: [10, 20, 30], caption: '<code>push(30)</code> -> top is <code>30</code>.' },
+                    { items: [10, 20], caption: '<code>pop()</code> removes <code>30</code>.' },
+                    { items: [10, 20, 40], caption: '<code>push(40)</code> -> top is <code>40</code>.' }
+                ]
+            },
+            queue: {
+                label: 'Queue FIFO',
+                short: 'queue',
+                steps: [
+                    { items: [], caption: 'Empty queue (FIFO: First In, First Out).' },
+                    { items: [10], caption: '<code>enqueue(10)</code>' },
+                    { items: [10, 20], caption: '<code>enqueue(20)</code>' },
+                    { items: [10, 20, 30], caption: '<code>enqueue(30)</code> -> front is <code>10</code>.' },
+                    { items: [20, 30], caption: '<code>dequeue()</code> removes <code>10</code>.' },
+                    { items: [20, 30, 40], caption: '<code>enqueue(40)</code> at back.' }
+                ]
+            },
+            circular: {
+                label: 'Circular Queue',
+                short: 'circular',
+                steps: [
+                    { buf: [null, null, null, null, null], head: 0, tail: 0, size: 0, caption: 'Ring buffer <code>cap = 5</code>, <code>head = 0, tail = 0</code>.' },
+                    { buf: [10, 20, 30, null, null], head: 0, tail: 3, size: 3, caption: 'Enqueue <code>10, 20, 30</code> -> <code>tail = 3</code>.' },
+                    { buf: [null, 20, 30, null, null], head: 1, tail: 3, size: 2, caption: 'Dequeue <code>10</code> -> <code>head = 1</code>.' },
+                    { buf: [null, 20, 30, 40, 50], head: 1, tail: 0, size: 4, caption: 'Enqueue <code>40, 50</code> -> <code>tail = (3+2) % 5 = 0</code> (wraps).' },
+                    { buf: [60, 20, 30, 40, 50], head: 1, tail: 1, size: 5, caption: 'Enqueue <code>60</code> at index <code>0</code>. Buffer full.' }
+                ]
+            },
+            deque: {
+                label: 'Deque',
+                short: 'deque',
+                steps: [
+                    { items: [], caption: 'Empty double-ended queue (push/pop both ends).' },
+                    { items: [10], caption: '<code>push_back(10)</code>' },
+                    { items: [20, 10], caption: '<code>push_front(20)</code>' },
+                    { items: [20, 10, 30], caption: '<code>push_back(30)</code>' },
+                    { items: [10, 30], caption: '<code>pop_front()</code> removes <code>20</code>.' },
+                    { items: [10], caption: '<code>pop_back()</code> removes <code>30</code>.' }
+                ]
+            }
+        };
+        return {
+            title: 'Stack, Queue, Circular Queue, and Deque',
+            defaultMode: 'stack',
+            modes,
+            render(s, modeKey) {
+                if (modeKey === 'stack') {
+                    return `
+                        <div class="viz-mono-layout">
+                            <div class="viz-stack-box">
+                                <span class="viz-stack-title">stack</span>
+                                <div class="viz-stack-well">
+                                    ${s.items.length ? s.items.map((v, i) => `<div class="viz-stack-item ${i === s.items.length - 1 ? 'top' : ''}">${v}</div>`).join('') : '<div class="viz-stack-item empty">empty</div>'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                if (modeKey === 'circular') {
+                    return `
+                        <div class="viz-array-wrap">
+                            <div class="viz-idx-row">${s.buf.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                            <div class="viz-row">
+                                ${s.buf.map((v, i) => `<span class="viz-cell ${i === s.head && s.size > 0 ? 'active' : (v !== null ? 'range' : 'dim')}">${v === null ? '·' : v}</span>`).join('')}
+                            </div>
+                            <div class="viz-ptr-row">
+                                ${s.buf.map((_, i) => {
+                                    const tags = [];
+                                    if (i === s.head) tags.push('H');
+                                    if (i === s.tail) tags.push('T');
+                                    return `<span class="viz-ptr">${tags.join('/')}</span>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div class="viz-metrics">
+                            <span class="viz-metric">size: <strong>${s.size}/5</strong></span>
+                            <span class="viz-metric">head: <strong>${s.head}</strong></span>
+                            <span class="viz-metric">tail: <strong>${s.tail}</strong></span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="viz-deque-strip">
+                        <span class="viz-deque-label">${modeKey}</span>
+                        <span class="viz-dll-end">front</span>
+                        ${s.items.length ? s.items.map((v, i) => `<span class="viz-deque-item ${i === 0 ? 'front' : ''}">${v}</span>`).join('<span class="viz-dll-arrow">→</span>') : '<span class="viz-deque-item">empty</span>'}
+                        <span class="viz-dll-end">back</span>
+                    </div>
+                `;
+            }
+        };
+    },
+
+    /* 28. MATRIX OPS (Spiral & Rotate 90) */
+    'matrix-ops'() {
+        const base = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+        const spiralOrder = [[0,0],[0,1],[0,2],[1,2],[2,2],[2,1],[2,0],[1,0],[1,1]];
+        const spiralSteps = [{ mat: base, cur: null, vis: [], out: [], caption: '3x3 matrix. Traverse right, down, left, up.' }];
+        const vis = [];
+        const out = [];
+        spiralOrder.forEach(([r, c]) => {
+            vis.push(`${r},${c}`);
+            out.push(base[r][c]);
+            spiralSteps.push({
+                mat: base,
+                cur: `${r},${c}`,
+                vis: [...vis],
+                out: [...out],
+                caption: `Visit <code>(${r},${c}) = ${base[r][c]}</code>.`
+            });
+        });
+
+        const rotateSteps = [
+            { mat: [[1,2,3],[4,5,6],[7,8,9]], mark: [], caption: 'Start with 3x3 matrix. Step 1: transpose across main diagonal.' },
+            { mat: [[1,4,3],[2,5,6],[7,8,9]], mark: ['0,1','1,0'], caption: 'Transpose swap <code>(0,1)</code> and <code>(1,0)</code>.' },
+            { mat: [[1,4,7],[2,5,6],[3,8,9]], mark: ['0,2','2,0'], caption: 'Transpose swap <code>(0,2)</code> and <code>(2,0)</code>.' },
+            { mat: [[1,4,7],[2,5,8],[3,6,9]], mark: ['1,2','2,1'], caption: 'Transpose swap <code>(1,2)</code> and <code>(2,1)</code>.' },
+            { mat: [[7,4,1],[8,5,2],[9,6,3]], mark: ['0,0','0,2','1,0','1,2','2,0','2,2'], caption: 'Reverse every row: rotated 90 degrees clockwise.' }
+        ];
+
+        return {
+            title: 'Matrix Operations',
+            defaultMode: 'spiral',
+            modes: {
+                spiral: { label: 'Spiral Order', short: 'spiral', steps: spiralSteps },
+                rotate: { label: 'Rotate 90', short: 'rotate', steps: rotateSteps }
+            },
+            render(s, modeKey) {
+                return `
+                    <div class="viz-matrix-grid">
+                        ${s.mat.map((row, r) => row.map((v, c) => {
+                            const key = `${r},${c}`;
+                            let cls = '';
+                            if (modeKey === 'spiral') {
+                                if (s.cur === key) cls = 'active';
+                                else if (s.vis.includes(key)) cls = 'range';
+                            } else {
+                                if (s.mark.includes(key)) cls = 'marked';
+                            }
+                            return `<div class="viz-matrix-cell ${cls}">${v}</div>`;
+                        }).join('')).join('')}
+                    </div>
+                    ${modeKey === 'spiral' ? `
+                    <div class="viz-metrics">
+                        <span class="viz-metric">out: <strong>[${s.out.join(', ')}]</strong></span>
+                    </div>` : ''}
+                `;
+            }
+        };
+    },
+
+    /* 29. HASHING (Chaining & Linear Probing) */
+    'hashing'() {
+        const cap = 5;
+        const chainKeys = [12, 7, 15, 22, 9, 10];
+        const buckets = Array.from({ length: cap }, () => []);
+        const chainSteps = [{ buckets: buckets.map(b => [...b]), actB: -1, actK: null, caption: 'Hash table size <code>5</code> with <code>h(k) = k % 5</code>.' }];
+        chainKeys.forEach(k => {
+            const b = k % cap;
+            const col = buckets[b].length > 0;
+            buckets[b].push(k);
+            chainSteps.push({
+                buckets: buckets.map(x => [...x]),
+                actB: b,
+                actK: k,
+                caption: `Insert <code>${k}</code> -> bucket <code>${b}</code>${col ? ' (collision chained)' : ''}.`
+            });
+        });
+
+        const probeKeys = [12, 7, 15, 22, 9];
+        const slots = Array(cap).fill(null);
+        const probeSteps = [{ slots: [...slots], act: -1, caption: 'Linear probing: <code>(k % 5 + i) % 5</code>.' }];
+        probeKeys.forEach(k => {
+            const start = k % cap;
+            let idx = start;
+            let probes = 0;
+            while (slots[idx] !== null) {
+                idx = (idx + 1) % cap;
+                probes++;
+            }
+            slots[idx] = k;
+            probeSteps.push({
+                slots: [...slots],
+                act: idx,
+                caption: `Insert <code>${k}</code> (hash <code>${start}</code>) -> slot <code>${idx}</code>${probes ? ` after ${probes} probe${probes === 1 ? '' : 's'}` : ''}.`
+            });
+        });
+
+        return {
+            title: 'Hashing: Chaining and Linear Probing',
+            defaultMode: 'chaining',
+            modes: {
+                chaining: { label: 'Chaining', short: 'chaining', steps: chainSteps },
+                probing: { label: 'Linear Probing', short: 'probing', steps: probeSteps }
+            },
+            render(s, modeKey) {
+                if (modeKey === 'probing') {
+                    return `
+                        <div class="viz-array-wrap">
+                            <div class="viz-idx-row">${s.slots.map((_, i) => `<span class="viz-idx">${i}</span>`).join('')}</div>
+                            <div class="viz-row">
+                                ${s.slots.map((v, i) => `<span class="viz-cell ${s.act === i ? 'active' : (v !== null ? 'range' : 'dim')}">${v === null ? '·' : v}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="viz-hash-table">
+                        ${s.buckets.map((chain, b) => `
+                            <div class="viz-hash-row">
+                                <span class="viz-hash-bucket ${s.actB === b ? 'active' : ''}">${b}</span>
+                                <span class="viz-hash-chain">
+                                    ${chain.length
+                                        ? chain.map(k => `<span class="viz-hash-node ${s.actK === k ? 'active' : ''}">${k}</span>`).join('<span class="viz-dll-arrow">→</span>')
+                                        : '<span class="viz-hash-empty">empty</span>'}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        };
     }
 };

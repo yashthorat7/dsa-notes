@@ -157,6 +157,14 @@ A **90° clockwise** rotation maps $(r, c) \rightarrow (c, n - 1 - r)$. Split th
 <figcaption>Only swap upper-triangle entries (j &gt; i) during transpose; for 90° counter-clockwise, reverse each row first, then transpose.</figcaption>
 </figure>
 
+**Other useful matrix rotations ($n \times n$):**
+- **90° counter-clockwise:** reverse each row, then transpose (or transpose, then reverse each column).
+- **180°:** reverse the order of rows, and reverse each row.
+
+Step through both layer-by-layer traversal and in-place matrix rotation interactively. Toggle **Spiral · Rotate** to switch modes:
+
+<div class="viz-widget" data-viz="matrix-ops" data-mode="spiral"></div>
+
 ### 3. Find the Duplicate Number: Implicit Cycle (`LC 287`)
 
 Given `n + 1` integers in `[1, n]`, treating index `i` as a node pointing to `nums[i]` creates a linked list starting at `0` (nothing points to `0`). Because a duplicate `d` appears at two indices, two edges enter `d`, creating a cycle whose entrance is `d`. Floyd's cycle detection finds it in $O(n)$ time and $O(1)$ space without modifying `nums`.

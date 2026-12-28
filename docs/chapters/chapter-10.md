@@ -34,9 +34,28 @@ Almost every singly, doubly, and circular linked list problem reduces to four bu
 
 ### 1. Singly, Doubly & Circular Linked List Basics
 
-- **Singly Linked List (`ListNode`):** Each node holds `val` and `next` (terminated by `nullptr`). Deleting node `x` requires its predecessor `prev` (`prev->next = x->next`). Stack-allocating `ListNode dummy(0);` as a sentinel before `head` removes empty-list and head-deletion edge cases.
-- **Doubly Linked List (`DNode`):** Each node holds `val`, `prev`, and `next`. Maintaining two dummy sentinels (`head` and `tail`, wired initially `head->next = tail; tail->prev = head`) guarantees every real node sits strictly between two non-null neighbors. Both unlinking an arbitrary node (`unlink(node)`) and inserting right after `head` (`pushFront(node)`) run in **$O(1)$** with zero null checks, which is the exact foundation of **LRU Cache** (Chapter 17).
-- **Circular Linked List:** The final node's `next` points back to `head` (`tail->next = head`) instead of `nullptr`. Traversal uses a **`do { ... } while (curr != head);`** loop guarded by `if (!head)` up front, stopping after one full cycle.
+A linked list trades contiguous memory for dynamic pointer links. Knowing how all three variants work (and when an array beats them) is foundational:
+
+| Feature | Dynamic Array (`vector`) | Singly Linked List | Doubly Linked List | Circular Linked List |
+| :--- | :---: | :---: | :---: | :---: |
+| **Index access `arr[i]`** | **$O(1)$** | $O(n)$ | $O(n)$ | $O(n)$ |
+| **Insert / delete at head** | $O(n)$ (shift) | **$O(1)$** | **$O(1)$** | $O(1)$ with tail ptr |
+| **Insert / delete at tail** | $O(1)$ amortized | $O(1)$ with tail ptr (delete $O(n)$) | **$O(1)$** | **$O(1)$** with tail ptr |
+| **Insert / delete middle (given node)** | $O(n)$ (shift) | $O(1)$ after node (delete needs `prev`) | **$O(1)$** | $O(1)$ after node |
+| **Memory per element** | 1 value (compact) | `val` + 1 ptr | `val` + 2 ptrs | `val` + 1 ptr |
+| **CPU cache locality** | **Excellent** (contiguous) | Poor (heap-scattered) | Poor | Poor |
+
+- **Singly Linked List (`ListNode`):** Each node holds `val` and `next` (terminated by `nullptr`).
+  - *Insert at head ($O(1)$):* `node->next = head; head = node;`.
+  - *Insert at tail ($O(n)$, or $O(1)$ with `tail`):* Walk until `curr->next == nullptr`, then set `curr->next = node;`.
+  - *Insert at middle / after node `prev` ($O(1)$ once located):* Save `node->next = prev->next;` **first**, then link `prev->next = node;`.
+  - *Delete node:* Because you cannot step backward, keep `prev` right before the target (`prev->next = prev->next->next;`). Stack-allocating `ListNode dummy(0, head);` as a sentinel before `head` removes empty-list and head-deletion special cases.
+- **Doubly Linked List (`DNode`):** Each node holds `val`, `prev`, and `next`. Maintaining two dummy sentinels (`head` and `tail`, wired initially `head->next = tail; tail->prev = head`) guarantees every real node sits strictly between two non-null neighbors.
+  - *Insert after node `p` (or at head):* Wire all 4 pointers cleanly (`node->next = p->next; node->prev = p; p->next->prev = node; p->next = node;`).
+  - *Delete arbitrary node ($O(1)$ given pointer):* `node->prev->next = node->next; node->next->prev = node->prev;` with zero null checks. That $O(1)$ unlink-and-promote is the foundation of **LRU Cache** (Chapter 17).
+- **Circular Linked List:** The final node's `next` points back to `head` (`tail->next = head`) instead of `nullptr`.
+  - *Insert at head or tail ($O(1)$ with a `tail` pointer):* Because `tail->next` is always `head`, inserting after `tail` handles both ends in one step (`node->next = tail->next; tail->next = node;`, and advance `tail = node` if inserting at tail).
+  - *Traversal:* Use a **`do { ... } while (curr != head);`** loop guarded by `if (!head)` up front, stopping after one full cycle. (A normal `while (curr != nullptr)` loops forever.)
 
 ### 2. Iterative vs. Recursive Reversal (`LC 206`)
 

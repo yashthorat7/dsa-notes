@@ -43,7 +43,39 @@ The invariant for any graph traversal is simple: **never revisit a node unless a
 
 ## Deep Concepts
 
-### 1. Connected Components, Visited Timing & Cloning (LC 733, 200, 695, 547, 133)
+### 1. Graph Theory Fundamentals
+
+A graph $G = (V, E)$ consists of vertices $V$ (nodes) and edges $E$ (connections). Before picking an algorithm, classify the graph along four axes:
+
+- **Undirected vs. Directed (Digraph):**
+  - *Undirected:* Edge `{u, v}` is symmetric (you can walk both ways). Every vertex has a single **degree** (`deg(u)`), and the sum of all degrees equals $2|E|$.
+  - *Directed:* Edge `u -> v` is one-way (prerequisites, web links, flights). Every vertex splits its degree into **in-degree** (incoming edges) and **out-degree** (outgoing edges), with $\sum \text{in}(v) = \sum \text{out}(v) = |E|$.
+- **Weighted vs. Unweighted:**
+  - *Unweighted:* Every edge costs `1` hop, so BFS finds shortest paths directly.
+  - *Weighted:* Each edge carries a cost `w` (distance, latency, fee). Non-negative weights use Dijkstra; negative weights require Bellman-Ford or Floyd-Warshall.
+- **Cyclic vs. Acyclic (DAG):**
+  - A **cycle** is a path that starts and ends at the same vertex.
+  - A **tree** is a connected, acyclic undirected graph ($|E| = |V| - 1$).
+  - A **DAG (Directed Acyclic Graph)** has directed edges with no cycles, which is the exact condition required for a valid **topological ordering**.
+- **Connected vs. Disconnected & SCC Intuition:**
+  - An undirected graph is **connected** if every vertex can reach every other vertex; otherwise it partitions into **connected components**.
+  - In a directed graph, reachability is asymmetric. A **Strongly Connected Component (SCC)** is a maximal group of vertices where **every** vertex can reach **every other** vertex inside the group. If you collapse each SCC into one super-node, the resulting condensation graph is always a **DAG** (computed in $O(V + E)$ by Kosaraju's or Tarjan's algorithm).
+
+#### Adjacency Matrix vs. Adjacency List
+
+| Operation / Metric | Adjacency List | Adjacency Matrix |
+| :--- | :--- | :--- |
+| **Space** | $O(V + E)$ | $O(V^2)$ |
+| **Check if edge `(u, v)` exists** | $O(\deg(u))$ | $O(1)$ |
+| **Iterate all neighbors of `u`** | $O(\deg(u))$ | $O(V)$ |
+| **Add an edge** | $O(1)$ | $O(1)$ |
+| **Best for** | Sparse graphs ($E \ll V^2$), most interviews | Dense graphs ($E \approx V^2$), `O(1)` edge queries, Floyd-Warshall |
+
+Explore undirected, directed, weighted, DAG, and disconnected graphs interactively:
+
+<div class="viz-widget" data-viz="graph-types" data-mode="undirected"></div>
+
+### 2. Connected Components, Visited Timing & Cloning (LC 733, 200, 695, 547, 133)
 
 Every component problem runs the same outer loop: scan all nodes (or grid cells); whenever an unvisited valid node appears, launch DFS/BFS to consume its entire connected component.
 
@@ -54,7 +86,7 @@ Every component problem runs the same outer loop: scan all nodes (or grid cells)
 
 **Critical BFS rule: mark `visited` on ENQUEUE, never on DEQUEUE.** Marking only upon popping allows multiple neighbors to enqueue duplicates of the same node, blowing up queue size and triggering TLE on grids.
 
-### 2. Multi-Source BFS Wavefronts & Reverse Flow (LC 994, 542, 417, 127)
+### 3. Multi-Source BFS Wavefronts & Reverse Flow (LC 994, 542, 417, 127)
 
 When asking for the distance from every cell to its **nearest** target (**LC 542: 01 Matrix**) or minutes until all fresh oranges rot from **all** initially rotten oranges (**LC 994: Rotting Oranges**), running a separate BFS from every cell costs $O((mn)^2)$. Instead, push **all starting sources into the queue at step 0**. Because BFS processes levels in non-decreasing distance, the first wave reaching any cell comes from its closest source.
 
@@ -138,7 +170,7 @@ Step through the Multi-Source BFS wavefront (`Rotting Oranges`) minute by minute
 
 <div class="viz-widget" data-viz="graph-bfs"></div>
 
-### 3. Directed Cycle Detection & Topological Sort (LC 207, 210: Course Schedule I & II)
+### 4. Directed Cycle Detection & Topological Sort (LC 207, 210: Course Schedule I & II)
 
 For prerequisite `[a, b]` ("take `b` before `a`"), add the directed edge **`b` $\rightarrow$ `a`**. A valid linear order exists **if and only if** the directed graph is a **DAG** (acyclic).
 
@@ -153,7 +185,7 @@ Step through Kahn's indegree peel and queue updates:
 
 <div class="viz-widget" data-viz="topo-sort"></div>
 
-### 4. Union-Find / Disjoint Set Union (LC 684: Redundant Connection, LC 547)
+### 5. Union-Find / Disjoint Set Union (LC 684: Redundant Connection, LC 547)
 
 **DSU** maintains disjoint components in **amortized $O(\alpha(n))$** per operation:
 - `find(x)` applies **path compression** (`parent[x] = find(parent[x])`), flattening chains directly under the root.
@@ -204,12 +236,18 @@ In **LC 684**, scanning undirected edges in input order identifies the first edg
 <figcaption>Path compression rewires every visited node straight to its root during find(x), turning tall chains into flat trees.</figcaption>
 </figure>
 
-### 5. Weighted Shortest Paths: Dijkstra vs Bellman-Ford (LC 743, 787)
+### 6. Weighted Shortest Paths: Dijkstra vs Bellman-Ford (LC 743, 787)
 
 When edges carry non-negative weights, fewer hops can still cost more than longer detours:
 
 - **Dijkstra (LC 743: Network Delay Time):** Runs a min-heap ordered by cumulative distance `d`. Because `std::priority_queue` has no `decrease-key`, push `{dist[v], v}` whenever an edge improves and discard stale entries with `if (d > dist[u]) continue;`. Negative edges violate Dijkstra's non-decreasing lock-in invariant.
+
+<div class="viz-widget" data-viz="dijkstra"></div>
+
 - **Bellman-Ford with $K$-Stop Snapshot (LC 787: Cheapest Flights Within K Stops):** At most `K` stops allows at most **`K + 1` edges**. Run `K + 1` relaxation rounds; in each round, snapshot `vector<int> tmp = dist;`, **read** from `dist`, and **write** to `tmp` so one pass cannot chain more than one edge.
+
+<div class="viz-widget" data-viz="bellman-ford"></div>
+
 - **Floyd-Warshall (All-Pairs Shortest Paths):** Three nested loops with intermediate node `k` on the outside compute shortest distances between every pair `(i, j)` in $O(V^3)$ time and $O(V^2)$ space, handling negative edges (detect negative cycles via `dist[i][i] < 0`).
 - **Bipartite Check (2-Coloring):** BFS/DFS assigns alternating colors `0`/`1`; if any edge connects two same-color vertices, the graph contains an odd cycle and is not bipartite.
 
@@ -250,11 +288,15 @@ When edges carry non-negative weights, fewer hops can still cost more than longe
 <figcaption>Bellman-Ford runs K + 1 snapshot rounds so each iteration extends paths by at most one edge.</figcaption>
 </figure>
 
-### 6. Minimum Spanning Tree: Prim's vs Kruskal's (LC 1584: Min Cost to Connect All Points)
+### 7. Minimum Spanning Tree: Prim's vs Kruskal's (LC 1584: Min Cost to Connect All Points)
 
 A **Minimum Spanning Tree (MST)** connects all $V$ vertices with exactly $V - 1$ acyclic edges of minimum total weight:
 - **Kruskal's ($O(E \log E)$):** Sort all edges ascending by weight and add `(u, v, w)` whenever `dsu.unite(u, v)` succeeds until `edgesUsed == n - 1`. Ideal for **sparse** edge lists.
 - **Prim's ($O(E \log V)$ heap for sparse graphs; $O(V^2)$ array for dense graphs):** Grow one tree from vertex `0`, repeatedly adding the closest vertex not yet in the tree and updating `minDist[v]` to all unvisited neighbors. On complete $n$-point graphs like **LC 1584** ($\approx n^2/2$ edges), $O(V^2)$ array Prim's beats Kruskal's in both speed and $O(V)$ space.
+
+Step through both **Kruskal's** (edge-sorted DSU) and **Prim's** (frontier growth) MST construction:
+
+<div class="viz-widget" data-viz="kruskal-prim" data-mode="kruskal"></div>
 
 ---
 
