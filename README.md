@@ -1,107 +1,123 @@
-# Dunno DSA
-
 <p align="center">
-  <img src="assets/images/cover.png" alt="Dunno DSA" width="230">
+  <img src="assets/images/hero-title.svg" alt="DUNNO DSA: Visual-first C++ Handbook" width="820">
 </p>
 
 <p align="center">
-  <strong>Complete C++ DSA handbook, interactive visualizers, cheat sheet, and 150-problem tracker.</strong><br>
-  Distilled from 1,000+ LeetCode problems across 20 ordered patterns (45 Easy · 97 Medium · 8 Hard).
+  A clean, friendly, visual-first <strong>C++ Data Structures &amp; Algorithms</strong> handbook built for real coding interviews, including <strong>FAANG</strong> rounds.<br>
+  Researched across <strong>1,000+ LeetCode problems</strong>, <strong>Reddit</strong> prep threads, <strong>Striver's SDE Sheet</strong>, and <strong>NeetCode 150</strong>.
 </p>
 
 <p align="center">
-  <a href="https://dunno-dsa.vercel.app"><strong>Open Dunno DSA</strong></a>
+  <a href="https://dunno-dsa.vercel.app"><strong>🚀 Launch App</strong></a>
   &nbsp;·&nbsp;
-  <a href="docs/index.md">Notes</a>
+  <a href="docs/problems.md">📋 DSA Sheet</a>
   &nbsp;·&nbsp;
-  <a href="docs/cheatsheet.md">Cheat Sheet</a>
+  <a href="docs/index.md">📘 Notes</a>
   &nbsp;·&nbsp;
-  <a href="docs/problems.md">DSA Sheet</a>
+  <a href="docs/cheatsheet.md">⚡ Cheat Sheet</a>
   &nbsp;·&nbsp;
-  <a href="docs/roadmap.md">How to Use</a>
+  <a href="docs/roadmap.md">🧭 How to Use</a>
 </p>
 
 ---
 
-## How It Fits Together
+## ✨ Why This Exists
 
-```mermaid
-flowchart LR
-    Home["Dunno DSA (Home)"] --> Notes["Notes (Ch 0 to 20)"]
-    Home --> Sheet["DSA Sheet (150 Tracker)"]
-    Home --> CS["Cheat Sheet"]
-    Home --> Guide["How to Use"]
-    Notes --> Sol["Problem Solutions"]
-    Sheet --> Sol
-    Sol --> Viz["Interactive Visualizers & SVG Grids"]
-```
+Getting ready for FAANG and top product interviews usually means bouncing between dozens of Reddit threads, bloated 500-question sheets, dry textbooks, and half-finished playlists.
 
-- **Minimal Home:** Clean landing screen with direct access to **Notes**, **Cheat Sheet**, and **DSA Sheet**, plus a bottom **How to Use** link and dark/light theme toggle.
-- **21 Chapters (Ch 0 to 20):** Complete theory from Big-O time/space complexity and C++ STL up through sorting, linked lists, trees, heaps, graphs, shortest paths, MSTs, and dynamic programming.
-- **150 Curated Problems:** Ordered progression (`45` Easy · `97` Medium · `8` Hard) with bare-function C++ implementations progressing Brute $\rightarrow$ Better $\rightarrow$ Optimal.
-- **335 Responsive Diagrams + 98 Interactive Visualizers:** Consistent `15px` minimum typography, crisp `1px solid` borders, visual grids for matrices/DP tables, and naked chevron step controls (`‹` / `›`).
-- **Zero-Build SPA:** Pure HTML/CSS/ES modules with KaTeX math, Prism syntax highlighting, localStorage progress tracking, and dark/light themes.
+**Dunno DSA** pulls the highest-signal patterns and complete A-to-Z fundamentals into one fast, consistent, zero-build textbook and web app so you actually *understand* why algorithms work instead of memorizing them.
 
 ---
 
-## Curriculum Overview
+## 📊 At a Glance
 
-| Ch | Topic | Core Algorithms & Data Structures | Problems |
-| :--- | :--- | :--- | :---: |
-| [0](docs/chapters/chapter-0.md) | **C++ STL & Complexity** | Big-O / $\Omega$ / $\Theta$, recurrences, amortized analysis, `vector`, `map`/`unordered_map`, `set`, `deque`, `priority_queue`, `<algorithm>` | Foundation |
-| [1](docs/chapters/chapter-1.md) | **Arrays & Math** | Single-pass scans, compaction, 3-reverse rotation, digit math, overflow guards, XOR & Kernighan bit tricks | 10 |
-| [2](docs/chapters/chapter-2.md) | **Strings** | ASCII/`<cctype>`, opposite-end pointers, fixed frequency arrays, LCP | 5 |
-| [3](docs/chapters/chapter-3.md) | **Hashing** | Buckets/collisions/load factor, complement lookup, canonical keys, Top-K buckets, Boyer-Moore | 5 |
-| [4](docs/chapters/chapter-4.md) | **Prefix Sum & Kadane** | 1-indexed sentinel, prefix + hash map, running min, Kadane, prefix/suffix product | 5 |
-| [5](docs/chapters/chapter-5.md) | **Two Pointers** | Same-direction partition, backward merge, sorted pair/triplet sum, container bottleneck | 5 |
-| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | Bubble, Selection, Insertion, Merge, Quick, Heap, Counting, Radix, Quickselect, Dutch National Flag, Interval sweep | 5 |
-| [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral boundaries, transpose + reverse grid rotation, cycle duplicate, next permutation, consecutive sequences | 5 |
-| [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed window, variable window, `matches` counter, stale-index guard, `maxFreq` | 5 |
-| [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peak finding, 2D matrix, binary search on answer | 10 |
-| [10](docs/chapters/chapter-10.md) | **Linked List** | Singly, Doubly & Circular lists, dummy sentinel, iterative/recursive reverse, fast/slow, Floyd cycle entry, Y-intersection, reorder | 10 |
-| [11](docs/chapters/chapter-11.md) | **Stacks & Queues** | Stack (LIFO), Queue (FIFO), Circular Queue (ring buffer), Deque, 2-stack queue, Min Stack, RPN, decode string | 5 |
-| [12](docs/chapters/chapter-12.md) | **Monotonic Stack** | Amortized stack proof, NGE/NSE variants, circular array scan, stock span, asteroid collision | 5 |
-| [13](docs/chapters/chapter-13.md) | **Recursion & Backtracking** | Call stack, binary exponentiation, subsets, combinations, permutations, dedup, grid DFS | 10 |
-| [14](docs/chapters/chapter-14.md) | **Trees & BSTs** | Pre/In/Post DFS, top-down vs bottom-up, BFS snapshots, BST bounds, LCA, rebuild from traversals | 15 |
-| [15](docs/chapters/chapter-15.md) | **Heap / Priority Queue** | Array heap math, sift/heapify, comparator rules, Top-K, K-way merge, two-heap median | 5 |
-| [16](docs/chapters/chapter-16.md) | **Greedy** | Exchange arguments, counterexamples, matching, jump frontiers, partition labels, gas station | 5 |
-| [17](docs/chapters/chapter-17.md) | **Design & Trie** | Random-pointer clone, LRU Cache (`list::splice`), RandomizedSet, Trie, wildcard DFS | 5 |
-| [18](docs/chapters/chapter-18.md) | **Graphs** | BFS/DFS, multi-source BFS, Kahn topo sort, DSU, Dijkstra, Bellman-Ford, Floyd-Warshall, Bipartite 2-color, Prim's & Kruskal's MST | 15 |
-| [19](docs/chapters/chapter-19.md) | **Dynamic Programming** | Memo vs tab, 1D/circular DP, knapsack loop order, LIS, LCS, edit distance, 2D grid DP | 15 |
-| [20](docs/chapters/chapter-20.md) | **Hard Capstone** | Trapping rain water, monotonic deque, largest histogram rectangle, minimum window substring, max tree path sum | 5 |
-
----
-
-## Interactive Visualizers (29 Parameterized Types)
-
-All visualizers share one multi-instance engine ([`assets/scripts/visualizer.js`](assets/scripts/visualizer.js)) with unique per-widget SVG IDs, keyboard navigation (`←` / `→` / `Home` / `End`), and minimal naked chevron controls (`‹` / `›`):
-
-| Category | Visualizers |
+| Metric | Details |
 | :--- | :--- |
-| **Sorting & Arrays** | Sorting (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick`, `Heap`), Counting & Radix Sort, Prefix Sum, Kadane, Two Pointers, Sliding Window, Merge Intervals, Binary Search, Trapping Rain Water, Matrix Ops (`Spiral`, `Rotate`) |
-| **Hashing & Linear** | Hashing (`Chaining`, `Linear Probing`), Linked List Reversal, Floyd Cycle Detection, Stack/Queue (`Stack`, `Queue`, `Circular Queue`, `Deque`), Monotonic Stack, Monotonic Deque, LRU Cache |
-| **Trees, Heaps & Tries** | Tree Traversals (DFS / BFS toggle), Heap Sift, Backtracking Tree, Trie Insert |
-| **Graphs & DP** | Graph Types (`Undirected`, `Directed`, `Weighted`, `Cyclic`), Dijkstra, Bellman-Ford, Kruskal & Prim MST, Multi-Source BFS (Grids / Islands), Topological Sort (Kahn), 1D DP Table, 2D LCS Grid |
+| 📘 **21 A-to-Z Chapters** | From Big-O complexity and C++ STL all the way through sorting, linked lists, trees, heaps, graphs, shortest paths, MSTs, and DP |
+| 🎯 **150 Ordered Problems** | `45` Easy · `97` Medium · `8` Hard, structured across `20` progressive patterns |
+| 🖼️ **335 SVG Diagrams** | Crisp responsive vector diagrams and real matrix/DP grids with zero ASCII art |
+| 🎮 **98 Interactive Traces** | `29` parameterized algorithm visualizers with naked chevron controls (`‹` / `›`) and keyboard support (`←` / `→`) |
+| 🎬 **107 Video-Ready Layouts** | Every video solution shows a tailored Example-1 diagram right before the YouTube walkthrough |
+| 💻 **Pure Bare-Function C++** | Zero `class Solution` boilerplate (DS classes only where genuinely required), progressing Brute $\rightarrow$ Better $\rightarrow$ Optimal |
+| 🔍 **Strict `15px` Reading Floor** | Uniform legibility across prose, code, tables, captions, and SVG labels in dark and light themes |
+| ⚡ **Zero Build Step** | Pure HTML, CSS, and ES modules with KaTeX math, Prism highlighting, and localStorage progress saving |
 
 ---
 
-## Cheat Sheet & DSA Sheet
+## 🧭 How It's Organized
 
-- **[Cheat Sheet](docs/cheatsheet.md):** Constraints-to-complexity table, STL quick-lookup, 20-pattern trigger matrix, bare-function templates, compact 150-problem one-liner index, C++ pitfalls checklist, and a compact **Beyond the 150** reference table.
-- **[DSA Sheet](docs/problems.md):** Interactive problem tracker in the web app with status chips (`Todo` / `Progress` / `Solved`), difficulty filters, company tag popovers, live search, and direct links to each chapter and solution.
+| Section | What You Do There |
+| :--- | :--- |
+| **🏠 2×2 Home** | Jump cleanly straight to **DSA Sheet**, **Notes**, **Cheat Sheet**, or **How to Use** with a single theme toggle |
+| **📋 DSA Sheet** | Track `Todo`, `Progress`, and `Solved` in your browser with live search, difficulty filters, and company tags |
+| **📘 Notes (Ch 0 to 20)** | Read complete A-to-Z CS fundamentals with interactive visualizers embedded right where each concept is taught |
+| **⚡ Cheat Sheet** | Last-minute revision: constraints-to-complexity, C++ STL quick-lookup, pattern triggers, templates, and a 150-problem one-liner index |
 
 ---
 
-## Running Locally
+## 🎮 Interactive Visualizers (`29` Types)
 
-No build step or package install required:
+Every visualizer runs on a single multi-instance engine ([`assets/scripts/visualizer.js`](assets/scripts/visualizer.js)) with unique per-widget SVG IDs, clean horizontal scrolling on mobile, and minimal naked chevrons (`‹` / `›`).
+
+| Category | Interactive Visualizers |
+| :--- | :--- |
+| 🔢 **Sorting & Selection** | Sorting (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick`, `Heap` synced tree + array), Counting & Radix Sort |
+| 📈 **Arrays, Windows & Matrices** | Prefix Sum, Kadane, Two Pointers, Sliding Window, Merge Intervals, Binary Search, Trapping Rain Water, Matrix Ops (`Spiral`, `Rotate 90°`) |
+| 🔗 **Hashing & Linear** | Hashing (`Chaining`, `Linear Probing`), Linked List Reversal, Floyd Cycle Detection, Stack/Queue (`Stack`, `Queue`, `Circular Queue`, `Deque`), Monotonic Stack, Monotonic Deque, LRU Cache |
+| 🌳 **Trees, Heaps & Tries** | Tree Traversals (DFS / BFS toggle), Heap Sift, Backtracking Tree, Trie Insert |
+| 🗺️ **Graphs & DP** | Graph Types (`Undirected`, `Directed`, `Weighted`, `Cyclic`), Dijkstra, Bellman-Ford, Kruskal & Prim MST, Multi-Source BFS (Grids / Islands), Topological Sort (Kahn), 1D DP Table, 2D LCS Grid |
+
+---
+
+## 📚 Complete Curriculum (Ch 0 to 20)
+
+| Ch | Topic | Core Coverage | Qs |
+| :--- | :--- | :--- | :---: |
+| [0](docs/chapters/chapter-0.md) | **C++ STL & Complexity** | Big-O / $\Omega$ / $\Theta$, recurrences, amortized analysis, STL containers & `<algorithm>` | Base |
+| [1](docs/chapters/chapter-1.md) | **Arrays & Math** | Single-pass scans, compaction, 3-reverse rotation, digit math, overflow guards, XOR | 10 |
+| [2](docs/chapters/chapter-2.md) | **Strings** | ASCII / `<cctype>`, opposite-end pointers, frequency arrays, LCP | 5 |
+| [3](docs/chapters/chapter-3.md) | **Hashing** | Hash functions, chaining vs probing, load factor, canonical keys, Boyer-Moore | 5 |
+| [4](docs/chapters/chapter-4.md) | **Prefix Sum & Kadane** | 1-indexed sentinel, prefix + map, running min, Kadane, prefix/suffix product | 5 |
+| [5](docs/chapters/chapter-5.md) | **Two Pointers** | Same-dir partition, backward merge, sorted pair/triplet, container water | 5 |
+| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | Bubble, Selection, Insertion, Merge, Quick, Heap, Counting, Radix, Quickselect, DNF, Intervals | 5 |
+| [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral bounds, 90°/180° rotation, cycle duplicate, next permutation, consecutive seq | 5 |
+| [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed & variable windows, `matches` counter, stale-index guard, `maxFreq` | 5 |
+| [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peaks, 2D matrix, search on answer | 10 |
+| [10](docs/chapters/chapter-10.md) | **Linked List** | Singly, Doubly & Circular lists, reverse, Floyd cycle entry, intersection, reorder | 10 |
+| [11](docs/chapters/chapter-11.md) | **Stacks & Queues** | Stack, Queue, Circular Queue, Deque, 2-stack queue, Min Stack, RPN, decode | 5 |
+| [12](docs/chapters/chapter-12.md) | **Monotonic Stack** | Amortized proof, NGE/NSE, circular scan, stock span, asteroid collision | 5 |
+| [13](docs/chapters/chapter-13.md) | **Recursion & Backtracking** | Call stack, binary exp, subsets, combos, permutations, dedup, grid DFS | 10 |
+| [14](docs/chapters/chapter-14.md) | **Trees & BSTs** | Tree classifications, DFS/BFS orders, BST search/insert/delete, LCA, rebuild | 15 |
+| [15](docs/chapters/chapter-15.md) | **Heap / Priority Queue** | Array heap math, sift/heapify, Heap Sort, comparators, Top-K, K-way merge, median | 5 |
+| [16](docs/chapters/chapter-16.md) | **Greedy** | Exchange arguments, counterexamples, matching, jumps, partitions, gas station | 5 |
+| [17](docs/chapters/chapter-17.md) | **Design & Trie** | Random-pointer clone, LRU Cache (`list::splice`), RandomizedSet, Trie, wildcard DFS | 5 |
+| [18](docs/chapters/chapter-18.md) | **Graphs** | Graph types, BFS/DFS, multi-source BFS, Kahn, DSU, Dijkstra, Bellman-Ford, Floyd-Warshall, Bipartite, MST | 15 |
+| [19](docs/chapters/chapter-19.md) | **Dynamic Programming** | Memo vs tab, 1D/circular, knapsack, LIS, LCS, edit distance, 2D grid DP | 15 |
+| [20](docs/chapters/chapter-20.md) | **Hard Capstone** | Trapping rain water, monotonic deque, histogram, min window, max tree path | 5 |
+
+---
+
+## 💡 Design Philosophy
+
+| Principle | Why It Matters |
+| :--- | :--- |
+| **Visual First** | Diagrams and step traces appear right beside the idea, not buried at the bottom |
+| **No Boilerplate** | Pure bare-function C++ lets you focus straight on logic and edge cases |
+| **Interview-Ready Flow** | Every solution walks cleanly from Brute $\rightarrow$ Better $\rightarrow$ Optimal |
+| **Zero Noise** | Flat `1px solid` borders, `15px` minimum text, dark & light mode, zero distracting fluff |
+
+---
+
+## 🚀 Quick Start
+
+No bundler, no `npm install`, no build step:
 
 ```bash
 python3 serve.py
 # Open http://localhost:8000
 ```
 
-Or with Node:
+Or with Node.js:
 
 ```bash
 npx serve .
@@ -109,30 +125,45 @@ npx serve .
 
 ---
 
-## Project Structure
+## 🗂️ Project Structure
 
 ```text
 dsa-material/
-├── index.html                  # Home view, SPA shell & problem tracker
-├── serve.py                    # Local no-cache dev server
+├── index.html              # 2x2 Home screen, SPA shell & problem tracker
+├── serve.py                # Local no-cache dev server
 ├── assets/
-│   ├── images/                 # Cover, favicon, LeetCode icons
-│   ├── scripts/                # router, nav, markdown, tracker, state, visualizer.js
-│   └── styles/                 # variables, base, nav, markdown, tables, tracker, visualizer.css
+│   ├── images/             # Wordmark hero SVG, favicon, LeetCode icons
+│   ├── scripts/            # router, nav, markdown, tracker, state, visualizer.js
+│   └── styles/             # variables, base, nav, markdown, tables, tracker, visualizer.css
 └── docs/
-    ├── index.md                # Notes directory (Chapters 0 to 20)
-    ├── roadmap.md              # How to Use guide (linked from Home)
-    ├── cheatsheet.md           # Last-minute STL, template & 150-problem sheet
-    ├── problems.md             # 150-problem table grouped by pattern
-    ├── problems.json           # Tracker metadata & exact 1..150 order
-    ├── chapters/               # Chapters 0 to 20
-    └── solutions/              # 150 bare-function C++ breakdowns with diagrams & visualizers
+    ├── index.md            # Notes directory (Chapters 0 to 20)
+    ├── roadmap.md          # How to Use guide
+    ├── cheatsheet.md       # STL, templates, 150-problem one-liner sheet & pitfalls
+    ├── problems.md         # 150-problem sheet grouped by pattern
+    ├── problems.json       # Tracker metadata & exact 1..150 order
+    ├── chapters/           # 21 complete A-to-Z chapters (0 to 20)
+    └── solutions/          # 150 bare-function C++ solutions with diagrams & visualizers
 ```
 
 ---
 
-## Acknowledgments
+## 🤝 Contributing
 
-- **Striver (take U forward)** for the SDE Sheet and clear algorithmic intuition.
-- **NeetCode** for pattern-first problem curation.
-- **LeetCode** for the problem platform.
+PRs and issues are genuinely welcome. Great places to jump in:
+- 📝 Fixing typos, edge cases, or clarifying a tricky step
+- 🎨 Improving an SVG diagram or adding a new visualizer mode
+- 💻 Suggesting a cleaner bare-function C++ approach
+- 📖 Expanding the **Beyond the 150** notes in the cheat sheet
+
+---
+
+## 🙏 Credits
+
+<p align="center">
+  Built and maintained by <a href="https://github.com/yashthorat7"><strong>yashthorat7</strong></a><br>
+  Curated with insights from <strong>Reddit DSA communities</strong>, <strong>Striver (take U forward)</strong>, <strong>NeetCode</strong>, and <strong>LeetCode</strong>.
+</p>
+
+<p align="center">
+  If <strong>Dunno DSA</strong> helps your prep, please <a href="https://github.com/yashthorat7/dsa-notes"><strong>⭐ star it on GitHub</strong></a>.
+</p>
