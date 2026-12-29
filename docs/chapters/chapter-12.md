@@ -31,6 +31,8 @@ Because warmer elements clear cooler ones above them before sitting down, the st
 
 ### 1. Why Every Pop Is Permanent & Amortized O(n)
 
+> **Level: Core**
+
 Every index `0..n-1` is pushed **once** ($n$ pushes) and popped **at most once** ($\le n$ pops). Therefore total operations across the outer `for` loop and inner `while` loop are bounded by $2n = O(n)$.
 
 <figure class="diagram-figure diagram-wide">
@@ -76,6 +78,8 @@ Every index `0..n-1` is pushed **once** ($n$ pushes) and popped **at most once**
 
 ### 2. All Four Monotonic Stack Combinations
 
+> **Level: Core**
+
 | Query | Scan | Stack Order (bottom $\rightarrow$ top) | Pop Condition | Answer Recorded |
 | :--- | :--- | :--- | :--- | :--- |
 | **Next Greater** | L $\rightarrow$ R | Decreasing | `nums[top] < cur` | When popped: `ans[top] = cur` (or `i`) |
@@ -85,13 +89,17 @@ Every index `0..n-1` is pushed **once** ($n$ pushes) and popped **at most once**
 
 Always store **indices**, not raw values, so distances (`i - j`) and duplicate values stay unambiguous.
 
+> **Duplicate Tie-Breaking Rule (Contribution Problems):** When finding **both** previous and next smaller elements to count how many subarrays have `nums[i]` as their minimum (e.g., *Sum of Subarray Minimums*, `LC 907`), make **one side strict (`<`) and the other non-strict (`<=`)** so identical values never double-count the same subarray.
+
 Step through pushes and pops on a monotonic decreasing stack (`Daily Temperatures`):
 
 <div class="viz-widget" data-viz="monotonic-stack"></div>
 
-### 3. Circular Arrays (`LC 503`), Stock Span (`LC 901`) & Collision (`LC 735`)
+### 3. Circular Arrays, Running Span & Opposite-Direction Collisions
 
-- **Circular Arrays (`LC 503`):** Simulate doubling by looping `i = 0 .. 2n - 1` and reading `nums[i % n]`, pushing only when `i < n`.
+> **Level: Core**
+
+- **Circular Arrays:** Simulate doubling by looping `i = 0 .. 2n - 1` and reading `nums[i % n]`, pushing only when `i < n`.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="780" viewBox="0 0 780 198" class="diagram-svg" role="img" aria-label="Circular array [1, 2, 1] unrolled to 2n=6 virtual indices using i mod n">
@@ -130,8 +138,8 @@ Step through pushes and pops on a monotonic decreasing stack (`Daily Temperature
 <figcaption>A virtual double pass handles circular wrap-around in O(n) time with if (i &lt; n) st.push(i);.</figcaption>
 </figure>
 
-- **Online Stock Span (`LC 901`):** Compress consecutive days into `{price, span}` pairs on a decreasing stack. When `price` arrives, absorb `span += st.top().second` while `st.top().first <= price` (using `<=` because equal prices extend the span).
-- **Asteroid Collision (`LC 735`):** Positive asteroids move right, negatives move left. Only a right-moving `st.back() > 0` followed by a left-moving `a < 0` can collide.
+- **Online Stock Span:** Compress consecutive days into `{price, span}` pairs on a decreasing stack; absorb `span += st.top().second` while `st.top().first <= price` (`<=` extends equal prices).
+- **Opposite-Direction Collisions:** Only a right-moving `st.back() > 0` meeting a left-moving `a < 0` can collide.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="780" viewBox="0 0 780 165" class="diagram-svg" role="img" aria-label="Four asteroid direction pairs showing only right-moving followed by left-moving collides">
@@ -167,14 +175,165 @@ Step through pushes and pops on a monotonic decreasing stack (`Daily Temperature
 <figcaption>Only top &gt; 0 meeting incoming cur &lt; 0 triggers collision resolution in a while loop.</figcaption>
 </figure>
 
----
+### 4. Bridge to Monotonic Deque (Sliding Window Extrema)
+
+> **Level: Intermediate**
+
+A monotonic stack drops elements **permanently dominated** by a newer value, which answers global nearest-neighbor queries (`next greater`, `previous smaller`, `histogram width` in Chapter 20). What if elements must **also expire** once they leave a sliding window of size `k`?
+
+Replace the stack with a **`std::deque<int>`** (double-ended queue):
+- **Front (`pop_front`):** evict **expired** indices where `dq.front() <= i - k`.
+- **Back (`pop_back`):** evict **dominated** values (`nums[dq.back()] <= nums[i]` for max-deque, `>=` for min-deque) — the exact same monotonic stack pop loop.
+- **Query (`front`):** `nums[dq.front()]` is the current window's extremum in $O(1)$.
+
+This powers **Sliding Window Maximum (`LC 239`, [Chapter 20](chapter-20.md))** and *Shortest Subarray with Sum at Least K* (`LC 862`, prefix sums + increasing monotonic deque).
 
 ## Templates (C++)
 
-### Daily Temperatures (`LC 739`) & Circular Next Greater (`LC 503`)
+### Next Greater Element Index
+
+Decreasing stack — pop whenever `a[top] < a[i]` and record `ans[top] = i`.
+
+| `i` | `a[i]` | Popped (`ans[top] = i`) | Stack (idx) |
+| :---: | :---: | :--- | :--- |
+| 0 | `2` | — | `[0]` |
+| 1 | `1` | — | `[0, 1]` |
+| 2 | `2` | `1 → 2` | `[0, 2]` |
+| 3 | `4` | `2 → 3`, `0 → 3` | `[3]` |
+| 4 | `3` | — | `[3, 4]` |
 
 ```cpp
-// LC 739: Time: O(n) | Space: O(n)
+// Time: O(n) | Space: O(n)
+vector<int> nextGreaterIdx(const vector<int>& a) {
+    int n = a.size();
+    vector<int> ans(n, -1);
+    stack<int> st;
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && a[st.top()] < a[i]) {
+            ans[st.top()] = i;
+            st.pop();
+        }
+        st.push(i);
+    }
+    return ans;
+}
+```
+
+**Code Walkthrough:**
+- **Strict `<`:** Equal values stay waiting until a strictly greater element arrives.
+- **Amortized $O(n)$:** Each index is pushed once and popped at most once; survivors keep `-1`.
+
+**Practice:**
+- [496. Next Greater Element I](../solutions/lc-0496.md)
+
+### Next Smaller Element Index
+
+Increasing stack — pop whenever `a[top] > a[i]` and record `ans[top] = i`.
+
+| `i` | `a[i]` | Popped (`ans[top] = i`) | Stack (idx) |
+| :---: | :---: | :--- | :--- |
+| 0 | `2` | — | `[0]` |
+| 1 | `1` | `0 → 1` | `[1]` |
+| 2 | `5` | — | `[1, 2]` |
+| 3 | `6` | — | `[1, 2, 3]` |
+| 4 | `2` | `3 → 4`, `2 → 4` | `[1, 4]` |
+
+```cpp
+// Time: O(n) | Space: O(n)
+vector<int> nextSmallerIdx(const vector<int>& a) {
+    int n = a.size();
+    vector<int> ans(n, -1);
+    stack<int> st;
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && a[st.top()] > a[i]) {
+            ans[st.top()] = i;
+            st.pop();
+        }
+        st.push(i);
+    }
+    return ans;
+}
+```
+
+**Code Walkthrough:**
+- **Flip comparison only:** Changing `<` to `>` turns next-greater into next-smaller; returns `[1, -1, 4, 4, -1]`.
+- **Complexity & note:** $O(n)$ time/space; pair with `prevSmallerIdx` (one strict, one `<=`) to bound histogram widths or subarray minimums.
+
+### Previous Greater Element Index
+
+Decreasing stack — pop `<= a[i]`, then read the surviving `st.top()` as the nearest strictly greater index on the left.
+
+| `i` | `a[i]` | Popped (`<= a[i]`) | `ans[i]` | Stack (idx) |
+| :---: | :---: | :--- | :---: | :--- |
+| 0 | `2` | — | `-1` | `[0]` |
+| 1 | `1` | — | `0` | `[0, 1]` |
+| 2 | `2` | `1`, `0` | `-1` | `[2]` |
+| 3 | `4` | `2` | `-1` | `[3]` |
+| 4 | `3` | — | `3` | `[3, 4]` |
+
+```cpp
+// Time: O(n) | Space: O(n)
+vector<int> prevGreaterIdx(const vector<int>& a) {
+    int n = a.size();
+    vector<int> ans(n, -1);
+    stack<int> st;
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && a[st.top()] <= a[i]) st.pop();
+        ans[i] = st.empty() ? -1 : st.top();
+        st.push(i);
+    }
+    return ans;
+}
+```
+
+**Code Walkthrough:**
+- **Non-strict `<=`:** Pops equal elements so `st.top()` is strictly greater than `a[i]`.
+- **Answer timing:** Recorded *after* popping (before pushing `i`), unlike "next" queries which record *during* popping.
+
+### Previous Smaller Element Index
+
+Increasing stack — pop `>= a[i]`, then read the surviving `st.top()` as the nearest strictly smaller index on the left.
+
+| `i` | `a[i]` | Popped (`>= a[i]`) | `ans[i]` | Stack (idx) |
+| :---: | :---: | :--- | :---: | :--- |
+| 0 | `2` | — | `-1` | `[0]` |
+| 1 | `1` | `0` | `-1` | `[1]` |
+| 2 | `5` | — | `1` | `[1, 2]` |
+| 3 | `6` | — | `2` | `[1, 2, 3]` |
+| 4 | `2` | `3`, `2` | `1` | `[1, 4]` |
+
+```cpp
+// Time: O(n) | Space: O(n)
+vector<int> prevSmallerIdx(const vector<int>& a) {
+    int n = a.size();
+    vector<int> ans(n, -1);
+    stack<int> st;
+    for (int i = 0; i < n; ++i) {
+        while (!st.empty() && a[st.top()] >= a[i]) st.pop();
+        ans[i] = st.empty() ? -1 : st.top();
+        st.push(i);
+    }
+    return ans;
+}
+```
+
+**Code Walkthrough:**
+- **Duplicate safeguard:** Use `>=` on one side and strict `>` on the other side when multiplying `(i - prev[i]) * (next[i] - i)` to prevent double-counting.
+- **Complexity:** $O(n)$ time, $O(n)$ space.
+
+### Next-Warmer Distance (Index Gap)
+
+Store indices on a decreasing stack; when a warmer day `i` pops day `j`, the wait distance is `i - j`.
+
+| `i` | `temps[i]` | Popped (`i - j`) | Stack (idx) |
+| :---: | :---: | :--- | :--- |
+| 0–2 | `73, 74, 75` | `0→1, 1→1` | `[2]` |
+| 3–4 | `71, 69` | — | `[2, 3, 4]` |
+| 5 | `72` | `4→1, 3→2` | `[2, 5]` |
+| 6 | `76` | `5→1, 2→4` | `[6]` |
+
+```cpp
+// Time: O(n) | Space: O(n)
 vector<int> dailyTemperatures(const vector<int>& temps) {
     int n = temps.size();
     vector<int> ans(n, 0);
@@ -188,8 +347,28 @@ vector<int> dailyTemperatures(const vector<int>& temps) {
     }
     return ans;
 }
+```
 
-// LC 503: Time: O(n) | Space: O(n)
+**Code Walkthrough:**
+- **Zero default:** Unresolved indices remaining in `st` at loop end keep `0` automatically.
+- **Why indices:** Storing raw temperatures cannot compute `i - j` or distinguish duplicate days.
+
+**Practice:**
+- [739. Daily Temperatures](../solutions/lc-0739.md)
+
+### Circular Next Greater
+
+Run a virtual double pass `i = 0 .. 2n - 1` reading `nums[i % n]`, pushing real indices only during pass 1 (`i < n`).
+
+| `i` | `i % 3` | `cur` | Action | `ans` |
+| :---: | :---: | :---: | :--- | :--- |
+| 0 | `0` | `1` | Push `0` | `[-1,-1,-1]` |
+| 1 | `1` | `2` | Pop `0→2`, push `1` | `[2,-1,-1]` |
+| 2 | `2` | `1` | Push `2` | `[2,-1,-1]` |
+| 4 | `1` | `2` | Pop `2→2` (no push) | **`[2,-1,2]`** |
+
+```cpp
+// Time: O(n) | Space: O(n)
 vector<int> nextGreaterCircular(const vector<int>& nums) {
     int n = nums.size();
     vector<int> ans(n, -1);
@@ -206,10 +385,27 @@ vector<int> nextGreaterCircular(const vector<int>& nums) {
 }
 ```
 
-### Online Stock Span (`LC 901`) & Asteroid Collision (`LC 735`)
+**Code Walkthrough:**
+- **No copy needed:** Indexing `nums[i % n]` avoids duplicating the array ($O(n)$ extra stack space only).
+- **Guard `if (i < n)`:** Pass 2 only resolves unresolved indices from pass 1 so nothing is processed twice.
+
+**Practice:**
+- [503. Next Greater Element II](../solutions/lc-0503.md)
+
+### Online Compressed Span
+
+Compress consecutive smaller-or-equal days into `{price, span}` pairs so each `next(price)` runs in amortized **$O(1)$**.
+
+| `price` | Popped Pairs (`<=`) | `span` | Stack (top right) |
+| :---: | :--- | :---: | :--- |
+| `100` | — | `1` | `[(100,1)]` |
+| `80, 60` | — | `1, 1` | `[(100,1),(80,1),(60,1)]` |
+| `70` | `(60,1)` | `2` | `[(100,1),(80,1),(70,2)]` |
+| `60` | — | `1` | `[...,(70,2),(60,1)]` |
+| `75` | `(60,1),(70,2)` | **`4`** | `[(100,1),(80,1),(75,4)]` |
 
 ```cpp
-// LC 901: next(): amortized O(1) | Space: O(n)
+// next(): amortized O(1) | Space: O(n)
 class StockSpanner {
     stack<pair<int, int>> st;                  // {price, compressed span}
 public:
@@ -223,22 +419,48 @@ public:
         return span;
     }
 };
+```
 
-// LC 735: Time: O(n) | Space: O(n)
+**Code Walkthrough:**
+- **Jump compression:** Absorbing `st.top().second` skips over entire blocks of already-beaten earlier days in one pop.
+- **Non-strict `<=`:** Equal prices count inside the consecutive span, unlike strict next-greater.
+
+**Practice:**
+- [901. Online Stock Span](../solutions/lc-0901.md)
+
+### Opposite-Direction Collision Simulation
+
+Simulate right-moving (`> 0`) vs left-moving (`< 0`) collisions — only `st.back() > 0 && a < 0` can collide.
+
+| Incoming `a` | `st` Before | Collision Step | `st` After |
+| :---: | :--- | :--- | :--- |
+| `10` | `[5]` | Same dir → push | `[5, 10]` |
+| `2` | `[10]` | Same dir → push | `[10, 2]` |
+| `-5` | `[10, 2]` | `2 < 5` pop `2`; `10 > 5` stop | **`[10]`** |
+
+```cpp
+// Time: O(n) | Space: O(n)
 vector<int> asteroidCollision(const vector<int>& asteroids) {
     vector<int> st;
     for (int a : asteroids) {
         bool alive = true;
         while (alive && !st.empty() && st.back() > 0 && a < 0) {
-            if (st.back() < -a)      { st.pop_back(); }
-            else if (st.back() == -a){ st.pop_back(); alive = false; }
-            else                     { alive = false; }
+            if (st.back() < -a)       { st.pop_back(); }
+            else if (st.back() == -a) { st.pop_back(); alive = false; }
+            else                      { alive = false; }
         }
         if (alive) st.push_back(a);
     }
     return st;
 }
 ```
+
+**Code Walkthrough:**
+- **Explicit sign check:** `st.back() > 0 && a < 0` never collides `[-1, 1]` (which drift apart).
+- **`alive` flag:** Handles both mutual destruction (`==`) and incoming loss (`>`) cleanly in $O(n)$ total time.
+
+**Practice:**
+- [735. Asteroid Collision](../solutions/lc-0735.md)
 
 ---
 
@@ -278,6 +500,7 @@ Final output: `[1, 1, 4, 2, 1, 1, 0, 0]`.
 1. **Maintain the sorted invariant:** push indices into a decreasing stack for greater neighbors or an increasing stack for smaller neighbors.
 2. **One push + at most one pop per element** guarantees amortized $O(n)$ time.
 3. **Store indices** unless compressing `{price, span}` pairs in a stream.
+4. **Need window expiration too?** Upgrade the monotonic stack to a **monotonic deque** (`pop_front` expired, `pop_back` dominated).
 
 ---
 

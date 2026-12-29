@@ -2,64 +2,84 @@
 
 > **Pattern 10 · 10 Problems · 6 Easy · 4 Medium**
 
-Linked lists store nodes scattered across heap memory, connected by `next` (and optionally `prev`) pointers. You give up $O(1)$ random indexing in exchange for **$O(1)$ pointer rewiring**: inserting, deleting, splitting, and reversing chains without shifting elements.
+Linked lists store nodes scattered across heap memory connected by `next` (and optionally `prev`) pointers. You trade $O(1)$ random access for **$O(1)$ pointer rewiring** — inserting, deleting, splitting, and reversing chains without shifting elements.
 
 ## Core Intuition
 
-Almost every singly, doubly, and circular linked list problem reduces to four building blocks:
-1. **Dummy sentinel node(s):** eliminate special cases at `head` (and `tail` in doubly linked lists).
-2. **3-pointer iterative reversal:** save `next`, flip `curr->next = prev`, shift `prev` and `curr` in $O(1)$ space.
-3. **Fast & slow pointers:** advance `2x` vs `1x` speed to find midpoints, detect cycles, or locate cycle entry.
-4. **Fixed-gap / track-switching pointers:** maintain an $n$-node gap or switch lists at `nullptr`.
+Nearly every linked list problem combines four primitives:
 
----
+1. **Dummy sentinel node(s):** erase head/tail null checks completely.
+2. **3-pointer reversal:** save `next`, flip `curr->next = prev`, slide `prev` and `curr`.
+3. **Fast & slow pointers:** advance `2x` vs `1x` to locate midpoints, cycles, or cycle entries.
+4. **Fixed-gap / track-switching pointers:** maintain an `n`-node gap or swap lists at `nullptr`.
 
-## When to Use This Pattern
+### Pointer Safety Checklist
 
-| Cue in the Problem | Approach | When NOT to Use |
-| :--- | :--- | :--- |
-| Reverse entire list in place | **3-pointer iterative reversal** (`prev`, `curr`, `next`) | Prefer iterative ($O(1)$ space) over recursive ($O(n)$ stack) |
-| Head itself may be deleted or built | **Dummy sentinel head** (`ListNode dummy(0, head)`) | Eliminates `if (!head)` branches cleanly |
-| $O(1)$ deletion/promotion given node pointer | **Doubly Linked List** with dummy `head` & `tail` | Singly linked list cannot find `node->prev` in $O(1)$ |
-| Ring buffer / round-robin wrap-around | **Circular Linked List** (`tail->next == head`) | Do not use `while (curr != nullptr)` (loops indefinitely) |
-| Find **middle** node in one pass | **Fast & slow** (watch even-length convention) | Second vs first middle matters when splitting |
-| Detect **cycle** or find **entry node** | **Floyd's algorithm** (meet $\rightarrow$ reset one to `head`) | Beats hash-set $O(n)$ space when $O(1)$ is required |
-| Find **Y-intersection** of two lists | Switch tracks on `nullptr` (`a + c + b == b + c + a`) | Guarantees equal distance for disjoint lists too |
-| Remove **$n$-th from end** in 1 pass | Dummy + **fixed gap of `n`** between `slow` and `fast` | Use when single pass is required |
-| **Palindrome** or **reorder** `L0→Ln→L1→Ln-1` | **Middle $\rightarrow$ Sever $\rightarrow$ Reverse 2nd half $\rightarrow$ Zip** | Forgetting `slow->next = nullptr` creates a cycle |
+- **Always null-check before chaining:** guard `fast && fast->next` before reading `fast->next->next`.
+- **Save `next` before rewiring:** overwriting `curr->next` first drops the remainder of the list forever.
+- **Sever halves before zipping:** forgetting `slow->next = nullptr` turns split-and-interleave into a cycle.
+- **Use stack-allocated `ListNode dummy(0, head)`:** eliminates empty-list and head-deletion branches with zero heap allocation.
+- **Free removed nodes in manual C++:** remember `delete victim;` in production code to prevent memory leaks.
 
----
+## List Variant Trade-Offs
 
-## Deep Concepts
-
-### 1. Singly, Doubly & Circular Linked List Basics
-
-A linked list trades contiguous memory for dynamic pointer links. Knowing how all three variants work (and when an array beats them) is foundational:
-
-| Feature | Dynamic Array (`vector`) | Singly Linked List | Doubly Linked List | Circular Linked List |
+| Feature | Dynamic Array (`vector`) | Singly List | Doubly List | Circular List |
 | :--- | :---: | :---: | :---: | :---: |
 | **Index access `arr[i]`** | **$O(1)$** | $O(n)$ | $O(n)$ | $O(n)$ |
-| **Insert / delete at head** | $O(n)$ (shift) | **$O(1)$** | **$O(1)$** | $O(1)$ with tail ptr |
-| **Insert / delete at tail** | $O(1)$ amortized | $O(1)$ with tail ptr (delete $O(n)$) | **$O(1)$** | **$O(1)$** with tail ptr |
-| **Insert / delete middle (given node)** | $O(n)$ (shift) | $O(1)$ after node (delete needs `prev`) | **$O(1)$** | $O(1)$ after node |
-| **Memory per element** | 1 value (compact) | `val` + 1 ptr | `val` + 2 ptrs | `val` + 1 ptr |
-| **CPU cache locality** | **Excellent** (contiguous) | Poor (heap-scattered) | Poor | Poor |
+| **Insert / delete head** | $O(n)$ | **$O(1)$** | **$O(1)$** | $O(1)$ w/ tail ptr |
+| **Delete given node pointer** | $O(n)$ | Needs `prev` | **$O(1)$** | Needs `prev` |
+| **Cache locality** | **Excellent** | Poor | Poor | Poor |
 
-- **Singly Linked List (`ListNode`):** Each node holds `val` and `next` (terminated by `nullptr`).
-  - *Insert at head ($O(1)$):* `node->next = head; head = node;`.
-  - *Insert at tail ($O(n)$, or $O(1)$ with `tail`):* Walk until `curr->next == nullptr`, then set `curr->next = node;`.
-  - *Insert at middle / after node `prev` ($O(1)$ once located):* Save `node->next = prev->next;` **first**, then link `prev->next = node;`.
-  - *Delete node:* Because you cannot step backward, keep `prev` right before the target (`prev->next = prev->next->next;`). Stack-allocating `ListNode dummy(0, head);` as a sentinel before `head` removes empty-list and head-deletion special cases.
-- **Doubly Linked List (`DNode`):** Each node holds `val`, `prev`, and `next`. Maintaining two dummy sentinels (`head` and `tail`, wired initially `head->next = tail; tail->prev = head`) guarantees every real node sits strictly between two non-null neighbors.
-  - *Insert after node `p` (or at head):* Wire all 4 pointers cleanly (`node->next = p->next; node->prev = p; p->next->prev = node; p->next = node;`).
-  - *Delete arbitrary node ($O(1)$ given pointer):* `node->prev->next = node->next; node->next->prev = node->prev;` with zero null checks. That $O(1)$ unlink-and-promote is the foundation of **LRU Cache** (Chapter 17).
-- **Circular Linked List:** The final node's `next` points back to `head` (`tail->next = head`) instead of `nullptr`.
-  - *Insert at head or tail ($O(1)$ with a `tail` pointer):* Because `tail->next` is always `head`, inserting after `tail` handles both ends in one step (`node->next = tail->next; tail->next = node;`, and advance `tail = node` if inserting at tail).
-  - *Traversal:* Use a **`do { ... } while (curr != head);`** loop guarded by `if (!head)` up front, stopping after one full cycle. (A normal `while (curr != nullptr)` loops forever.)
+## Concept Guides & Implementations
 
-### 2. Iterative vs. Recursive Reversal (`LC 206`)
+### 1. Doubly-Linked Sentinels & Circular Traversal
 
-Always save `next = curr->next` before overwriting `curr->next = prev`, then shift `prev = curr; curr = next;`.
+> **Tier:** `Core`
+
+A **doubly linked list** with two dummy sentinels (`head` and `tail`, wired initially `head->next = tail; tail->prev = head`) guarantees every real node sits strictly between two non-null neighbors — giving branchless **$O(1)$** insert and unlink (the backbone of LRU Cache, [Chapter 17](chapter-17.md)).
+
+| Operation | Pointer Steps (order matters) | Null Checks Needed? |
+| :--- | :--- | :---: |
+| `pushFront(node)` | `node->next = head->next; node->prev = head; head->next->prev = node; head->next = node;` | **0** |
+| `unlink(node)` | `node->prev->next = node->next; node->next->prev = node->prev;` | **0** |
+
+```cpp
+// O(1) insert/unlink with zero null branches
+struct DNode {
+    int key, val;
+    DNode *prev, *next;
+    DNode(int k = 0, int v = 0) : key(k), val(v), prev(nullptr), next(nullptr) {}
+};
+
+struct DoublyList {
+    DNode *head, *tail;
+    DoublyList() {
+        head = new DNode();
+        tail = new DNode();
+        head->next = tail;
+        tail->prev = head;
+    }
+    void pushFront(DNode* node) {
+        node->next = head->next;                  // link node outward FIRST
+        node->prev = head;
+        head->next->prev = node;                  // then update neighbors
+        head->next = node;
+    }
+    void unlink(DNode* node) {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+    }
+};
+```
+
+- **Code walkthrough:** Wiring `node->next` and `node->prev` *before* mutating `head->next` preserves the pointer to the old first node.
+- **Circular variant:** When `tail->next == head`, never write `while (curr != nullptr)` — guard `if (!head)` and loop with `do { ... curr = curr->next; } while (curr != head);`.
+
+### 2. Three-Pointer Iterative Reversal
+
+> **Tier:** `Core`
+
+Reverse a singly linked list in **$O(n)$ time and $O(1)$ space** by flipping one edge per step while preserving the unvisited suffix in `next`.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 202" class="diagram-svg" role="img" aria-label="Three-pointer iterative linked list reversal showing save next, flip arrow, and shift">
@@ -103,24 +123,80 @@ Always save `next = curr->next` before overwriting `curr->next = prev`, then shi
   <line x1="428" y1="148" x2="488" y2="148" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#ch10-rv-arr)"/>
   <line x1="562" y1="148" x2="616" y2="148" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#ch10-rv-arr)"/>
 </svg>
-<figcaption>Saving next before overwriting curr-&gt;next preserves the remainder of the list in O(n) time and O(1) space.</figcaption>
+<figcaption>Save next before overwriting curr-&gt;next so the remaining chain is never orphaned.</figcaption>
 </figure>
-
-Step through each in-place pointer reversal interactively:
 
 <div class="viz-widget" data-viz="linked-list-reverse"></div>
 
-### 3. Fast & Slow Pointers: Midpoint Choice & Floyd's Cycle Proof (`LC 876, 141, 142`)
+| Step | `prev` | `curr` | `next` | Reversed Prefix |
+| :---: | :---: | :---: | :---: | :--- |
+| 0 | `null` | `1` | — | `null` |
+| 1 | `1` | `2` | `2` | `1 -> null` |
+| 2 | `2` | `3` | `3` | `2 -> 1 -> null` |
+| 3 | **`3`** | `null` | `null` | **`3 -> 2 -> 1 -> null`** |
 
-On an even-length list `[1, 2, 3, 4]`:
-- `while (fast && fast->next)`: stops with `slow` at `3` (second middle, LC 876).
-- `while (fast->next && fast->next->next)`: stops with `slow` at `2` (first middle, ideal for splitting LC 143).
+```cpp
+// Time: O(n) | Space: O(1)
+ListNode* reverseList(ListNode* head) {
+    ListNode *prev = nullptr, *curr = head;
+    while (curr != nullptr) {
+        ListNode* next = curr->next;              // 1. save unvisited suffix
+        curr->next = prev;                        // 2. reverse current link
+        prev = curr;                              // 3. advance both pointers
+        curr = next;
+    }
+    return prev;                                  // new head
+}
+```
 
-For **Floyd's Cycle Entry (`LC 142`)**, let $L$ = distance from `head` to `entry`, $k$ = distance from `entry` to `meet`, and $C$ = cycle length:
+- **Code walkthrough:** Loop exits when `curr == nullptr`, leaving `prev` pointing to the old tail (the new head). Preferred over recursion ($O(n)$ call stack).
+- **Practice:** [206. Reverse Linked List](../solutions/lc-0206.md)
 
-$$2(L + k) = L + k + mC \implies L = (m - 1)C + (C - k)$$
+### 3. Dummy-Sentinel Sorted List Merge
 
-Resetting one pointer to `head` and stepping both by 1 makes them meet at `entry`.
+> **Tier:** `Core`
+
+A stack-allocated `ListNode dummy(0)` lets a single `tail` pointer splice nodes from two sorted chains without special-casing which list supplies the first node.
+
+| Step | `l1` | `l2` | Attached to `tail` | Merged Result |
+| :---: | :---: | :---: | :---: | :--- |
+| 1 | `1` | `1` | `l1(1)` | `1` |
+| 2 | `3` | `1` | `l2(1)` | `1 -> 1` |
+| 3 | `3` | `4` | `l1(3)` | `1 -> 1 -> 3` |
+| Done | `null` | `4` | splice `l2(4)` | **`1 -> 1 -> 3 -> 4`** |
+
+```cpp
+// Time: O(m + n) | Space: O(1) extra
+ListNode* mergeTwoSorted(ListNode* l1, ListNode* l2) {
+    ListNode dummy(0), *tail = &dummy;            // stack sentinel (no heap leak)
+    while (l1 && l2) {
+        if (l1->val <= l2->val) { tail->next = l1; l1 = l1->next; }
+        else                    { tail->next = l2; l2 = l2->next; }
+        tail = tail->next;
+    }
+    tail->next = l1 ? l1 : l2;                    // attach remaining sorted tail
+    return dummy.next;
+}
+```
+
+- **Code walkthrough:** Because `<=` prefers `l1` on ties, the merge is **stable**. Splicing `l1 ? l1 : l2` attaches the leftover chain in $O(1)$ without looping.
+- **Practice:** [21. Merge Two Sorted Lists](../solutions/lc-0021.md)
+
+### 4. Fast & Slow Pointers: Tortoise-and-Hare Cycle Proof
+
+> **Tier:** `Core`
+
+Advancing `fast` 2 steps per 1 step of `slow` solves both midpoint finding and cycle detection:
+
+- **Even-length midpoint (`[1, 2, 3, 4]`):**
+  - `while (fast && fast->next)` stops at `3` (second middle).
+  - `while (fast->next && fast->next->next)` stops at `2` (first middle, ideal for splitting in half).
+- **Step-by-step Cycle Entry Proof:** Let $L$ = `head -> entry`, $k$ = `entry -> meet`, and $C$ = cycle length. When they collide, `fast` has traveled exactly twice as far as `slow`:
+  1. $d(\text{slow}) = L + k$
+  2. $d(\text{fast}) = L + k + mC$ (for some integer $m \ge 1$ full laps)
+  3. Since $d(\text{fast}) = 2 \cdot d(\text{slow})$, we have $2(L + k) = L + k + mC$
+  4. Simplifying: $L + k = mC \implies L = (m - 1)C + (C - k)$
+  5. Therefore walking $L$ steps from `head` and walking $L$ steps from `meet` **both land on `entry` simultaneously!**
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 220" class="diagram-svg" role="img" aria-label="Floyd cycle detection lasso diagram showing distances L, k, and C minus k">
@@ -150,17 +226,39 @@ Resetting one pointer to `head` and stepping both by 1 makes them meet at `entry
   <text x="606" y="128" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">L + k = mC</text>
   <text x="606" y="150" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--text-primary)">L ≡ C - k (mod C)</text>
 </svg>
-<figcaption>Walking L steps from head and L steps from meet both land on the cycle entry node.</figcaption>
+<figcaption>Resetting slow to head and stepping both by 1 guarantees meeting at entry.</figcaption>
 </figure>
-
-Step through `slow` and `fast` colliding and locating the cycle entry:
 
 <div class="viz-widget" data-viz="fast-slow-cycle"></div>
 
-### 4. Intersection of Two Lists (`LC 160`) & Fixed-Gap Deletion (`LC 19`)
+```cpp
+// Returns cycle entry node or nullptr | Time: O(n) | Space: O(1)
+ListNode* findCycleEntry(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+    while (fast && fast->next) {                  // guard fast->next->next
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) {
+            slow = head;                          // Phase 2: walk L steps
+            while (slow != fast) {
+                slow = slow->next;
+                fast = fast->next;
+            }
+            return slow;
+        }
+    }
+    return nullptr;
+}
+```
 
-- **Y-Intersection (`LC 160`):** Redirect each pointer to the other list's head when it reaches `nullptr`. Both travel $a + c + b$ steps, meeting at the first shared node or simultaneously hitting `nullptr` if disjoint.
-- **Remove Nth From End (`LC 19`):** Start `slow` and `fast` at `dummy`, advance `fast` by `n` steps, then step both together until `fast->next == nullptr`. Delete with `slow->next = slow->next->next;`.
+- **Code walkthrough:** Phase 1 terminates in at most $L + C$ steps because `fast` closes the gap inside the cycle by `1` node per iteration.
+- **Practice:** [876. Middle of the Linked List](../solutions/lc-0876.md), [141. Linked List Cycle](../solutions/lc-0141.md), [142. Linked List Cycle II](../solutions/lc-0142.md)
+
+### 5. Track-Switching Y-Intersection & Fixed-Gap Deletion
+
+> **Tier:** `Core`
+
+Redirecting pointer `a` to `headB` at `nullptr` (and `b` to `headA`) equalizes any prefix difference without counting lengths first: both pointers traverse **`a + c + b`** nodes.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 185" class="diagram-svg" role="img" aria-label="Two-pointer Y-intersection diagram showing equalized path lengths a + c + b and b + c + a">
@@ -185,8 +283,22 @@ Step through `slow` and `fast` colliding and locating the cycle entry:
   <text x="370" y="144" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">pA: [a(2)] + [c(2)] + [b(3)] = 7 steps</text>
   <text x="370" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">pB: [b(3)] + [c(2)] + [a(2)] = 7 steps → meet</text>
 </svg>
-<figcaption>Switching tracks at nullptr cancels any prefix length difference in O(m + n) time and O(1) space.</figcaption>
+<figcaption>Switching on nullptr (not ->next == nullptr) lets disjoint lists terminate simultaneously at nullptr.</figcaption>
 </figure>
+
+```cpp
+// Y-Intersection: Time: O(m + n) | Space: O(1)
+ListNode* findIntersection(ListNode* headA, ListNode* headB) {
+    ListNode *a = headA, *b = headB;
+    while (a != b) {
+        a = a ? a->next : headB;                  // switch AT nullptr
+        b = b ? b->next : headA;
+    }
+    return a;                                     // shared node or nullptr
+}
+```
+
+- **Code walkthrough:** If the lists do **not** intersect (`c = 0`), both reach `nullptr` after `a + b` steps so `a == b == nullptr` ends the loop cleanly.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="760" viewBox="0 0 760 165" class="diagram-svg" role="img" aria-label="Remove Nth node from end using dummy head and fixed gap of n=2">
@@ -223,132 +335,42 @@ Step through `slow` and `fast` colliding and locating the cycle entry:
   <text x="414" y="44" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">slow-&gt;next = slow-&gt;next-&gt;next</text>
   <text x="684" y="93" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">gap = 2</text>
 </svg>
-<figcaption>Starting both pointers at dummy handles deleting the head node (n == length) cleanly.</figcaption>
+<figcaption>Starting both pointers at dummy handles deleting head (n == length) cleanly.</figcaption>
 </figure>
 
-### 5. Composite Pattern: Palindrome (`LC 234`) & Reorder List (`LC 143`)
+| Step | `slow` | `fast` | Note |
+| :---: | :---: | :---: | :--- |
+| Init | `dummy` | `dummy` | Both start at sentinel |
+| Advance ×2 | `dummy` | `2` | Gap `n = 2` locked in |
+| Loop 1 | `1` | `3` | `fast->next` (`4`) non-null |
+| Loop 2 | `2` | `4` | `fast->next` (`5`) non-null |
+| Stop | **`3`** | **`5`** | `fast->next == null` $\rightarrow$ skip `4` |
 
-1. Find the middle with fast and slow.
-2. Sever the first half (`slow->next = nullptr` for Reorder List).
-3. Reverse the second half in place.
-4. Compare values (`LC 234`) or interleave nodes alternately (`LC 143`).
+- **Practice:** [160. Intersection of Two Linked Lists](../solutions/lc-0160.md), [19. Remove Nth Node From End](../solutions/lc-0019.md)
 
----
+### 6. Composite Split-Reverse-Zip Pattern
 
-## Templates (C++)
+> **Tier:** `Core`
 
-### Doubly Linked List & Circular Linked List Primitives
+Many medium linked-list problems simply chain three primitives: **find first middle $\rightarrow$ sever `slow->next = nullptr` & reverse second half $\rightarrow$ compare or interleave**.
 
-```cpp
-struct DNode {
-    int key, val;
-    DNode *prev, *next;
-    DNode(int k = 0, int v = 0) : key(k), val(v), prev(nullptr), next(nullptr) {}
-};
-
-// Doubly Linked List with sentinel head & tail: O(1) insert/remove
-struct DoublyList {
-    DNode *head, *tail;
-    DoublyList() {
-        head = new DNode();
-        tail = new DNode();
-        head->next = tail;
-        tail->prev = head;
-    }
-    void pushFront(DNode* node) {
-        node->next = head->next;
-        node->prev = head;
-        head->next->prev = node;
-        head->next = node;
-    }
-    void unlink(DNode* node) {
-        node->prev->next = node->next;
-        node->next->prev = node->prev;
-    }
-};
-
-// Circular Linked List: traversal & insert at tail: Time: O(n)
-vector<int> traverseCircular(ListNode* head) {
-    vector<int> vals;
-    if (!head) return vals;
-    ListNode* curr = head;
-    do {
-        vals.push_back(curr->val);
-        curr = curr->next;
-    } while (curr != head); // stop after one full loop
-    return vals;
-}
-```
-
-### Iterative Reverse (`LC 206`) & Merge Two Sorted Lists (`LC 21`)
+| Step | `first` Half | `second` Half (reversed) | Action |
+| :---: | :--- | :--- | :--- |
+| Split | `1 -> 2 -> null` | `4 -> 3 -> null` | `slow->next = nullptr` stops cycles |
+| Zip 1 | `2` | `3` | `1 -> 4 -> 2` |
+| Zip 2 | `null` | `null` | **`1 -> 4 -> 2 -> 3`** |
 
 ```cpp
-// LC 206: Time: O(n) | Space: O(1)
-ListNode* reverseList(ListNode* head) {
-    ListNode *prev = nullptr, *curr = head;
-    while (curr != nullptr) {
-        ListNode* next = curr->next;
-        curr->next = prev;
-        prev = curr;
-        curr = next;
-    }
-    return prev;
-}
-
-// LC 21: Time: O(m + n) | Space: O(1) extra
-ListNode* mergeTwoLists(ListNode* l1, ListNode* l2) {
-    ListNode dummy(0), *tail = &dummy;
-    while (l1 && l2) {
-        if (l1->val <= l2->val) { tail->next = l1; l1 = l1->next; }
-        else { tail->next = l2; l2 = l2->next; }
-        tail = tail->next;
-    }
-    tail->next = l1 ? l1 : l2;
-    return dummy.next;
-}
-```
-
-### Floyd's Cycle Entry (`LC 141, 142`), Y-Intersection (`LC 160`) & Reorder (`LC 143`)
-
-```cpp
-// LC 142: Time: O(n) | Space: O(1)
-ListNode* detectCycle(ListNode* head) {
-    ListNode *slow = head, *fast = head;
-    while (fast && fast->next) {
-        slow = slow->next;
-        fast = fast->next->next;
-        if (slow == fast) {
-            slow = head;
-            while (slow != fast) {
-                slow = slow->next;
-                fast = fast->next;
-            }
-            return slow;
-        }
-    }
-    return nullptr;
-}
-
-// LC 160: Time: O(m + n) | Space: O(1)
-ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
-    ListNode *a = headA, *b = headB;
-    while (a != b) {
-        a = a ? a->next : headB;
-        b = b ? b->next : headA;
-    }
-    return a;
-}
-
-// LC 143: Time: O(n) | Space: O(1)
+// Time: O(n) | Space: O(1)
 void reorderList(ListNode* head) {
     if (!head || !head->next) return;
     ListNode *slow = head, *fast = head;
-    while (fast->next && fast->next->next) {
+    while (fast->next && fast->next->next) {      // first middle
         slow = slow->next;
         fast = fast->next->next;
     }
     ListNode *second = reverseList(slow->next);
-    slow->next = nullptr; // sever 1st half to prevent cycles
+    slow->next = nullptr;                         // sever 1st half!
     ListNode *first = head;
     while (second) {
         ListNode *t1 = first->next, *t2 = second->next;
@@ -360,43 +382,33 @@ void reorderList(ListNode* head) {
 }
 ```
 
----
+- **Code walkthrough:** Saving both `t1 = first->next` and `t2 = second->next` before rewiring ensures neither half is orphaned during alternating splicing.
+- **Practice:** [234. Palindrome Linked List](../solutions/lc-0234.md), [143. Reorder List](../solutions/lc-0143.md)
 
-## Worked Walkthrough
+### 7. Advanced Pointer Patterns Overview
 
-Trace `removeNthFromEnd(1` $\rightarrow$ `2` $\rightarrow$ `3` $\rightarrow$ `4` $\rightarrow$ `5, n = 2)`:
+> **Tier:** `Intermediate`
 
-| Step | `slow` | `fast` | Note |
-| :--- | :--- | :--- | :--- |
-| Init | `dummy` | `dummy` | Both start at sentinel |
-| Advance `fast` $\times 2$ | `dummy` | `2` | Gap of `n = 2` locked in |
-| Step 1 | `1` | `3` | `fast->next` (`4`) != null |
-| Step 2 | `2` | `4` | `fast->next` (`5`) != null |
-| Step 3 | **`3`** | **`5`** | `fast->next == null` $\rightarrow$ stop |
-| Delete | `3->next = 5` | | Node `4` skipped $\rightarrow$ `1` $\rightarrow$ `2` $\rightarrow$ `3` $\rightarrow$ `5` |
-
----
+- **Bottom-Up / Top-Down Merge Sort (`LC 148`):** Quicksort requires random access; **Merge Sort** only rewires pointers in **$O(n \log n)$** worst-case ($O(1)$ extra space iteratively).
+- **Random-Pointer Clone (`LC 138`):** Splice each clone `node'` right after `node`, wire `node'->random = node->random->next`, then unweave in $O(1)$ extra space ([Chapter 17](chapter-17.md)).
+- **Reverse Nodes in k-Group (`LC 25`, `Hard`):** Probe ahead `k` nodes before reversing; keep `groupPrev` to stitch each reversed block back into the main chain.
 
 ## Edge Cases & Pitfalls
 
 | Pitfall / Edge Case | Why It Breaks | Clean Fix |
 | :--- | :--- | :--- |
-| Dereferencing `fast->next->next` when `fast->next` is null | Segfault near list tail | Check `while (fast && fast->next)` |
-| Overwriting `curr->next` before saving `next` | Loses remainder of list | First line: `ListNode* next = curr->next;` |
-| Forgetting `slow->next = nullptr` in `Reorder List` | Creates a cycle | Always sever the first half before zipping |
-| Dropping final carry in `Add Two Numbers` | `99 + 1` outputs `0` $\rightarrow$ `0` | Loop `while (l1 || l2 || carry)` |
-| Switching on `a->next == nullptr` in `LC 160` | Infinite loop on disjoint lists | Switch on `a == nullptr` |
-| Circular list loop using `curr != nullptr` | Never terminates | Use `do { ... } while (curr != head);` with `!head` guard |
-
----
+| Reading `fast->next->next` without guarding `fast->next` | Segfault at tail | Check `while (fast && fast->next)` |
+| Overwriting `curr->next` before saving `next` | Loses remainder of list | Save `next = curr->next;` first |
+| Omitting `slow->next = nullptr` before zipping | Forms a cycle | Always sever the first half |
+| Switching on `a->next == nullptr` in intersection | Infinite loop on disjoint lists | Switch on `a == nullptr` |
+| Circular loop using `curr != nullptr` | Never terminates | Use `do { ... } while (curr != head);` |
+| Dropping final carry when adding two digit lists | `99 + 1` outputs `0 -> 0` | Loop `while (l1 || l2 || carry)` |
 
 ## Key Takeaways
 
-1. **Dummy sentinels eliminate head/tail special cases** in singly and doubly linked lists.
-2. **Doubly linked lists give $O(1)$ unlink by node pointer** because `node->prev` is directly available.
-3. **Check null safety before every `node->next->next`** and sever halves before zipping.
-
----
+1. **Dummy sentinels erase edge cases** at `head` and `tail` in both singly and doubly linked lists.
+2. **Prove before coding:** Floyd's `L ≡ C - k (mod C)` and `a + c + b == b + c + a` make $O(1)$-space solutions airtight.
+3. **Never lose your next link:** save `next` before rewiring, sever halves before zipping, and guard `fast->next`.
 
 ## Problems in This Pattern
 

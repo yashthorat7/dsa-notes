@@ -2,11 +2,14 @@
 
 > **Pattern 1 · 10 Problems · 8 Easy · 2 Medium**
 
-Arrays are contiguous blocks of memory sitting side by side, and nearly every interview algorithm builds on how fast you scan, rearrange, and reason about them. This chapter pairs array fundamentals with three lightweight math tools: digit extraction, Roman numeral comparison, and bitwise XOR tricks. For the full STL and complexity reference, see [Chapter 0](chapter-0.md).
+Arrays store elements side by side in contiguous memory, powering most interview scans and in-place rearranges.
+This chapter covers array basics plus digit math, Roman numerals, bit tricks, and core number theory (see [Chapter 0](chapter-0.md) for STL & complexity).
 
 ## Core Intuition
 
-Think of an array as a row of numbered lockers in a hallway. Because every locker has the exact same width and sits right next to the previous one, you do not have to walk past lockers `0, 1, 2` to open locker `3`. You jump straight to `base + 3 * size` in $O(1)$ time. That physical layout explains both the **strength** of arrays (instant random access, strong CPU cache locality) and their **weakness** (inserting or deleting in the middle shifts every later element by one, costing $O(n)$).
+Think of an array as numbered lockers sitting side by side: you jump straight to locker `i` at `base + i * sizeof(T)` in $O(1)$.
+- **Strength:** Instant random access and strong CPU cache locality.
+- **Weakness:** Inserting or deleting in the middle shifts trailing elements ($O(n)$).
 
 <figure class="diagram-figure diagram-wide">
 <svg width="680" viewBox="0 0 680 195" class="diagram-svg" role="img" aria-label="Contiguous array memory layout showing O(1) index address calculation base plus i times 4">
@@ -68,12 +71,16 @@ Think of an array as a row of numbered lockers in a hallway. Because every locke
 
 ### 1. Single-Pass Traversal: Running Sums & Streaks
 
+> **Tier:** `Core`
+
 The two core linear-scan state machines update a single accumulator as `i` walks left to right:
 
 - **Running Sum (`1480`):** `sum(0..i)` equals `sum(0..i-1) + nums[i]`. Instead of re-adding from index `0` every time ($O(n^2)$), reuse the previous cell: `nums[i] += nums[i - 1]` (or write into a new vector if the caller needs the original intact). Chapter 4 builds full Prefix Sum patterns on top of this idea.
 - **Consecutive Streak (`485`):** Keep two integers: `curr` (run ending at `i`) and `best` (longest run seen). When `nums[i] == 1`, increment `curr` and update `best = max(best, curr)`. When `nums[i] == 0`, reset `curr = 0`. Never update `best` only inside the `else` branch, or an array ending in `1`s loses its final streak.
 
 ### 2. In-Place Array Manipulation: Compaction & Rotation
+
+> **Tier:** `Core`
 
 #### Read/Write Compaction (`26. Remove Duplicates from Sorted Array`)
 
@@ -224,9 +231,11 @@ The cleanest $O(1)$-space method is **three reversals**. After `k %= n`, split t
 <figcaption>Each element is swapped at most twice, giving O(n) time and O(1) extra space.</figcaption>
 </figure>
 
-### 3. Digit Math, Overflow Guards & Roman Numerals
+### 3. Digit Math, Overflow Guards & Carry Simulation
 
-#### Peeling & Building Digits (`7. Reverse Integer`, `9. Palindrome Number`)
+> **Tier:** `Core`
+
+#### Peeling & Building Digits
 
 Peel the rightmost base-10 digit with `d = x % 10` and drop it with `x /= 10`. Push it onto the reversed value with `rev = rev * 10 + d`. Because C++ `%` preserves the dividend's sign (`-123 % 10 == -3`), the same loop works for negative numbers.
 
@@ -235,11 +244,23 @@ Because signed `int` overflow is undefined behavior in C++, you cannot compute `
 - Positive limit: `rev > INT_MAX / 10` (or `rev == INT_MAX / 10 && d > 7`).
 - Negative limit: `rev < INT_MIN / 10` (or `rev == INT_MIN / 10 && d < -8`).
 
-For **Palindrome Number (`9`)**, reverse **only the second half** until `x <= rev`. Reject negative numbers and non-zero numbers ending in `0` up front (like `10`). At loop exit:
+For **digit palindrome checking**, reverse **only the second half** until `x <= rev`. Reject negative numbers and non-zero numbers ending in `0` up front (like `10`). At loop exit:
 - Even digit count (e.g., `1221` $\rightarrow$ `x = 12, rev = 12`): check `x == rev`.
 - Odd digit count (e.g., `12321` $\rightarrow$ `x = 12, rev = 123`): drop the middle digit with `x == rev / 10`.
 
-#### Roman Numerals: The Subtractive Rule (`13. Roman to Integer`)
+#### Carry Propagation (Arbitrary-Precision Digit Addition)
+
+When numbers exceed 64 bits (strings or linked lists), add right-to-left keeping a running `carry`:
+
+| Step | `a[i]` | `b[j]` | `carry` in | `sum` | Output digit (`% 10`) | `carry` out (`/ 10`) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `9` | `1` | `0` | `10` | `0` | `1` |
+| 2 | `9` | `0` | `1` | `10` | `0` | `1` |
+| 3 | `—` | `—` | `1` | `1` | **`1`** | `0` |
+
+Loop condition **`while (i >= 0 || j >= 0 || carry)`** guarantees a leftover final carry (like `99 + 1 -> 100`) is never dropped.
+
+#### Positional Subtractive Numerals (Roman Encoding)
 
 Roman numerals add left to right (`I=1, V=5, X=10, L=50, C=100, D=500, M=1000`), except whenever a **smaller** symbol sits directly before a **larger** symbol (`IV`, `IX`, `XL`, `XC`, `CD`, `CM`), it **subtracts** instead of adding:
 
@@ -250,6 +271,8 @@ Roman numerals add left to right (`I=1, V=5, X=10, L=50, C=100, D=500, M=1000`),
 | `MCM` | `1000 >= 100`, then `100 < 1000`, then `+1000` | `+1000 - 100 + 1000 = 1900` |
 
 ### 4. XOR Identities & Brian Kernighan's Bit Trick
+
+> **Tier:** `Core`
 
 XOR ($\oplus$) obeys three algebraic laws:
 
@@ -322,13 +345,48 @@ Subtracting `1` borrows from the rightmost `1`-bit, flipping that `1` to `0` and
 <figcaption>Borrowing in n - 1 flips the lowest 1-bit and all trailing zeros; bitwise AND wipes out that 1-bit.</figcaption>
 </figure>
 
----
+**Bitmask Basics (`unsigned` / `uint32_t`):**
+
+| Operation | Expression | Example (`n = 0b10100`, `k = 2`) | Result |
+| :--- | :--- | :--- | :--- |
+| **Test bit `k`** | `(n >> k) & 1u` | `(0b10100 >> 2) & 1` | `1` (set) |
+| **Set bit `k`** | `n \| (1u << k)` | `0b10100 \| 0b00010` (`k=1`) | `0b10110` |
+| **Clear bit `k`** | `n & ~(1u << k)` | `0b10100 & ~0b00100` (`k=2`) | `0b10000` |
+| **Toggle bit `k`** | `n ^ (1u << k)` | `0b10100 ^ 0b00001` (`k=0`) | `0b10101` |
+| **Power of two** | `n > 0 && (n & (n - 1)) == 0` | `n = 16 (0b10000)` | `true` |
+| **Lowest set bit** | `n & -n` | `0b10100 & (-0b10100)` | `0b00100` (`4`) |
+
+*(Note: `n & -n` is the core indexing trick behind Fenwick Trees / BIT in Chapter 14.)*
+
+### 5. Number Theory Toolkit: GCD, Sieve, Binary Exp & Modular Math
+
+> **Tier:** `Intermediate`
+
+| Operation | Formula (for $M = 10^9 + 7$) | Trap Avoided |
+| :--- | :--- | :--- |
+| **Addition** | `(a + b) % M` | Overflow if `a + b` exceeds `int` (use `long long`) |
+| **Subtraction** | `((a - b) % M + M) % M` | C++ `%` can return **negative** values |
+| **Multiplication** | `(1LL * a * b) % M` | 32-bit product overflows before `% M` |
+| **Division (prime $M$)** | `(1LL * a * powMod(b, M - 2, M)) % M` | Cannot divide under `%` directly (Fermat's Little Theorem) |
+
+- **Euclidean GCD & LCM:** $\gcd(a, b) = \gcd(b, a \bmod b)$, LCM $= (a / \gcd(a, b)) \cdot b$ (divide first).
+- **Sieve of Eratosthenes:** Cross out multiples starting at `p * p` in $O(n \log \log n)$.
+- **Binary Exponentiation:** Square base each bit shift to compute $a^b \bmod M$ in $O(\log b)$.
 
 ## Templates (C++)
 
 ### Reverse-Based Array Rotation
 
 *Time: $O(n)$ · Space: $O(1)$*
+
+Reverses the full array and each split half to shift elements right by `k` positions in place:
+
+| Step | Range Reversed | Array State (`k = 3`) |
+| :---: | :--- | :--- |
+| Start | — | `[1, 2, 3, 4, 5, 6, 7]` |
+| 1 | `[0, 7)` | `[7, 6, 5, 4, 3, 2, 1]` |
+| 2 | `[0, 3)` | `[5, 6, 7, 4, 3, 2, 1]` |
+| 3 | `[3, 7)` | **`[5, 6, 7, 1, 2, 3, 4]`** |
 
 ```cpp
 void rotate(vector<int>& nums, int k) {
@@ -341,9 +399,22 @@ void rotate(vector<int>& nums, int k) {
 }
 ```
 
+**Code Walkthrough:**
+- **Empty & modulo guard:** Prevents division-by-zero on `n == 0` and wraps `k >= n` into `[0, n)`.
+- **Three flips:** Every element moves at most twice, keeping writes minimal and cache-friendly.
+- **Complexity & pitfall:** $O(n)$ time, $O(1)$ space; for left rotation by `k`, flip `[0, k)`, `[k, n)`, then all (or use `k = (n - k % n) % n`).
+
 ### Safe 32-Bit Integer Reversal
 
 *Time: $O(\log_{10} |x|)$ · Space: $O(1)$*
+
+Peels base-10 digits from the right while guarding signed overflow *before* multiplying by `10`:
+
+| Step | `x` in | `d = x % 10` | `x` out | `rev` out |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | `-123` | `-3` | `-12` | `-3` |
+| 2 | `-12` | `-2` | `-1` | `-32` |
+| 3 | `-1` | `-1` | `0` | **`-321`** |
 
 ```cpp
 int reverseInt(int x) {
@@ -359,9 +430,23 @@ int reverseInt(int x) {
 }
 ```
 
+**Code Walkthrough:**
+- **Pre-multiply check:** `INT_MAX = 2147483647` (ends in `7`) and `INT_MIN = -2147483648` (ends in `-8`), so checking against `INT_MAX/10` and `INT_MIN/10` avoids UB.
+- **Sign handling:** In C++, `-123 % 10 == -3`, so negative values reverse without casting to unsigned.
+- **Complexity & pitfall:** $O(\log_{10} |x|)$ time, $O(1)$ space; never check overflow *after* `rev * 10 + d`.
+
 ### Half-Number Palindrome Check
 
 *Time: $O(\log_{10} x)$ · Space: $O(1)$*
+
+Reverses only the right half of digits until `x <= revHalf`, eliminating overflow completely:
+
+| Step | `x` | `revHalf` | Continue (`x > revHalf`)? |
+| :---: | :---: | :---: | :---: |
+| Start | `12321` | `0` | Yes |
+| 1 | `1232` | `1` | Yes |
+| 2 | `123` | `12` | Yes |
+| 3 | `12` | `123` | **Stop** (`12 == 123 / 10` → `true`) |
 
 ```cpp
 bool isPalindrome(int x) {
@@ -375,9 +460,22 @@ bool isPalindrome(int x) {
 }
 ```
 
+**Code Walkthrough:**
+- **Early reject:** Negatives and non-zero multiples of `10` (like `10`) can never be palindromes; failing to reject `10` falsely matches `x = 0, revHalf = 1 / 10`.
+- **Even vs odd exit:** `x == revHalf` handles even length (`1221`); `x == revHalf / 10` discards the center digit (`12321`).
+- **Complexity & pitfall:** $O(\log_{10} x)$ time, $O(1)$ space; zero overflow risk because `revHalf` stops at half length.
+
 ### Set Bit Count (Brian Kernighan)
 
 *Time: $O(\text{number of 1-bits})$ · Space: $O(1)$*
+
+Repeatedly clears the rightmost `1`-bit via `n &= (n - 1)`, looping once per set bit:
+
+| Step | `n` (dec) | `n` (bin) | `n - 1` (bin) | `count` |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | `52` | `110100` | `110011` | `1` (`n → 110000`) |
+| 2 | `48` | `110000` | `101111` | `2` (`n → 100000`) |
+| 3 | `32` | `100000` | `011111` | **`3`** (`n → 0`) |
 
 ```cpp
 int countBits(uint32_t n) {                 // unsigned avoids signed UB
@@ -389,6 +487,80 @@ int countBits(uint32_t n) {                 // unsigned avoids signed UB
     return count;
 }
 ```
+
+**Code Walkthrough:**
+- **Borrow invariant:** Subtracting `1` flips only the lowest `1` and all trailing `0`s; ANDing wipes that `1` clean.
+- **Unsigned parameter:** Avoids signed underflow UB when `n == INT_MIN`.
+- **Complexity & pitfall:** Runs in $O(\text{popcount}(n))$, strictly faster than 32-iteration shifts on sparse masks.
+
+### Euclidean GCD & Safe LCM (`Intermediate`)
+
+*Time: $O(\log \min(a, b))$ · Space: $O(1)$*
+
+Repeatedly replace `(a, b)` with `(b, a % b)` until `b == 0`; divide *before* multiplying for overflow-safe LCM:
+
+```cpp
+long long myGcd(long long a, long long b) {
+    while (b != 0) {
+        long long t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+
+long long myLcm(long long a, long long b) {
+    return (a == 0 || b == 0) ? 0 : (a / myGcd(a, b)) * b;
+}
+```
+
+- **Trace `myGcd(48, 18)`:** `(48, 18)` $\rightarrow$ `(18, 12)` $\rightarrow$ `(12, 6)` $\rightarrow$ `(6, 0)` $\Rightarrow$ **`6`**.
+- **Takeaway:** In C++17, `<numeric>` also provides `std::gcd` and `std::lcm`.
+
+### Sieve of Eratosthenes (`Intermediate`)
+
+*Time: $O(n \log \log n)$ · Space: $O(n)$*
+
+Marks multiples of each prime `p` starting at `p * p` because smaller multiples were already crossed out by smaller prime factors:
+
+```cpp
+vector<bool> sievePrimes(int n) {
+    vector<bool> isPrime(n + 1, true);
+    if (n >= 0) isPrime[0] = false;
+    if (n >= 1) isPrime[1] = false;
+    for (int p = 2; 1LL * p * p <= n; ++p) {
+        if (!isPrime[p]) continue;
+        for (int mult = p * p; mult <= n; mult += p)
+            isPrime[mult] = false;
+    }
+    return isPrime;
+}
+```
+
+- **Trace (`n = 12`):** `p=2` crosses `4, 6, 8, 10, 12`; `p=3` crosses `9` (already `6, 12`) $\Rightarrow$ primes `{2, 3, 5, 7, 11}`.
+- **Takeaway:** Cast `1LL * p * p <= n` so large `n` never overflows 32-bit `p * p`.
+
+### Binary Exponentiation (`powMod`, `Intermediate`)
+
+*Time: $O(\log \text{exp})$ · Space: $O(1)$*
+
+Squares `base` every bit shift and multiplies into `res` only when the current bit of `exp` is `1`:
+
+```cpp
+long long powMod(long long base, long long exp, long long mod) {
+    long long res = 1;
+    base %= mod;
+    while (exp > 0) {
+        if (exp & 1) res = (res * base) % mod;
+        base = (base * base) % mod;
+        exp >>= 1;
+    }
+    return res;
+}
+```
+
+- **Trace `powMod(3, 13, 1000)` (`13 = 1101₂`):** `res` multiplies $3^1 \cdot 3^4 \cdot 3^8 = 3^{13} \bmod 1000 = 323$.
+- **Takeaway:** For prime `mod`, `powMod(a, mod - 2, mod)` gives the modular multiplicative inverse $a^{-1}$.
 
 ---
 

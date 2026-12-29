@@ -1,65 +1,69 @@
-# Chapter 20: Hard Capstone
+# Chapter 20: Pattern Synthesis Capstone
 
-> **Pattern 20 · 5 Problems · 5 Hard**
+> **Pattern 20 · 5 Problems · 5 Hard · Synthesis Capstone**
 
-Hard interview problems rarely introduce unfamiliar data structures. Instead, they fuse **two core patterns from earlier chapters** (two pointers, sliding window, monotonic stack, monotonic deque, or post-order tree DP) around **one decisive invariant**.
+Hard interview problems rarely invent brand-new data structures. Instead, they fuse **two core patterns from earlier chapters** around **one decisive invariant** that drops brute-force $O(n^2)$ or $O(n)$-space solutions to optimal linear time.
 
-When tackling a Hard problem, start with the clean $O(n^2)$ or $O(n)$-space version, ask *"Which side is already decided, or which candidates are permanently dominated?"*, and tighten the invariant one step at a time.
+## Hard-Problem Synthesis Playbook
 
-## Core Intuition
+1. **Frame the naive solution first** ($O(n^2)$ scan or extra prefix arrays) to lock down the exact condition.
+2. **Spot the wasted work:** repeated neighbor scans, redundant prefix/suffix arrays, or full map rescans.
+3. **Choose the single invariant or sentinel** that resolves each element in amortized $O(1)$.
+4. **Test extreme cases:** empty/single-node inputs, all-negative trees, ascending bars, duplicates, and mixed ASCII case.
 
-Every capstone problem traces directly back to earlier building blocks:
+## Pattern-Combination Matrix
 
-| Problem | Earlier Foundation | The One Insight That Enables $O(n)$ |
-|---|---|---|
-| **LC 42. Trapping Rain Water** | Two Pointers + Prefix/Suffix (Ch 4, 5) | Whichever endpoint has the smaller wall already bottlenecks water, resolving it in $O(1)$ space |
-| **LC 239. Sliding Window Maximum** | Sliding Window + Monotonic Order (Ch 8, 12) | A monotonic decreasing deque of **indices** drops expired heads and dominated tails in amortized $O(1)$ |
-| **LC 84. Largest Rectangle in Histogram** | Monotonic Stack (Ch 12) | Popping bar `i` on the first shorter bar right exposes both boundaries at once (`width = R - L - 1`) |
-| **LC 76. Minimum Window Substring** | Variable Sliding Window (Ch 8) | Track `formed == required` (distinct chars satisfied) to validate the window in $O(1)$ |
-| **LC 124. Binary Tree Max Path Sum** | Bottom-Up Tree DFS (Ch 14) | Separate global arch update (`L + node + R`) from single-branch return value (`node + max(L, R)`) |
+| Synthesis Pattern | Combines | Key Invariant |
+| :--- | :--- | :--- |
+| **Two-Pointer Envelope** | Two Pointers + Prefix/Suffix Max | Smaller wall guarantees bottleneck |
+| **Monotonic Deque Window** | Sliding Window + Monotonic Order | Front expires, back drops dominated |
+| **Boundary-Expansion Stack** | Monotonic Stack + `0` Sentinel | Pop reveals `L = st.top(), R = i` |
+| **Need/Have Contracting Window** | Variable Window + Frequency Map | Track `formed == required` in $O(1)$ |
+| **Arch-vs-Branch Tree DP** | Post-Order DFS + Tree DP | Bend for `best`, straight stem upward |
 
----
+## Concept Guides & Implementations
 
-## When to Use This Pattern
+### 1. Two-Pointer Envelope (`O(1)` Space)
 
-| Signal in Problem | Combined Techniques | Bottleneck Eliminated | When NOT to Use |
-|---|---|---|---|
-| Water / elevation bounded by min of left & right maxima | Two Pointers (`l`, `r`) + running `leftMax` / `rightMax` | Eliminates $O(n)$ prefix/suffix arrays | 2D terrain heightmaps (use Dijkstra / min-heap from borders) |
-| Sliding window extremum over fixed size `k` | Sliding Window + Monotonic Deque of indices | Removes $O(n \log k)$ heap overhead | Dynamic random deletions inside window (use `multiset`) |
-| Max area / span bounded by first smaller bar left & right | Monotonic Increasing Stack + `0` sentinel | Avoids $O(n^2)$ expansion per bar | Unordered area queries without contiguous width constraints |
-| Shortest substring covering target multiset `t` | Variable Sliding Window + `formed`/`required` counters | Avoids $O(\Sigma \cdot n)$ frequency map rescans | Subsequence matching instead of contiguous substring |
-| Any-to-any max sum simple path in binary tree | Post-order DFS separating arch vs return gain | Prevents illegal forked paths when propagating up | Unweighted path count (simple edge-count DFS suffices) |
+> **Level: Advanced** · *Combines: Two Pointers (Ch 5) + Prefix/Suffix Maxima (Ch 4)*
 
----
-
-## Deep Concepts
-
-### 1. Trapping Rain Water: From Prefix Arrays to O(1) Two Pointers (LC 42)
-
-Water trapped above bar `i` depends on the shorter of the tallest walls on its left and right:
-$$\text{water}[i] = \min(\text{leftMax}[i],\; \text{rightMax}[i]) - h[i]$$
-
-**Step 1 ($O(n)$ time, $O(n)$ space):** Precompute prefix `leftMax[]` and suffix `rightMax[]`, then sum the formula per bar.
-
-**Step 2 ($O(n)$ time, $O(1)$ space):** Place `l = 0`, `r = n - 1` with running maxima `leftMax` and `rightMax`. Because we always advance whichever endpoint is strictly smaller (`h[l] < h[r]`), the *other* side holds a wall at least as tall as every bar stepped past so far (`leftMax <= trueRightMax[l]`). Therefore `min(leftMax, trueRightMax[l])` equals `leftMax`:
-- If `h[l] < h[r]`: update `leftMax = max(leftMax, h[l])`, add `leftMax - h[l]`, advance `l++`.
-- Otherwise: update `rightMax = max(rightMax, h[r])`, add `rightMax - h[r]`, retreat `r--`.
-
-Step through the two-pointer water accumulation trace:
+Trapped water above bar `i` equals `min(leftMax[i], rightMax[i]) - h[i]`. Instead of storing two $O(n)$ arrays, advance whichever endpoint is strictly smaller (`h[l] < h[r]`): the opposite side already guarantees a wall at least as tall as `leftMax`, so `leftMax` is the exact bottleneck.
 
 <div class="viz-widget" data-viz="trapping-rain-water"></div>
 
-### 2. Sliding Window Maximum: Monotonic Decreasing Deque (LC 239)
+| Step | `l, r` | `h[l], h[r]` | `leftMax, rightMax` | Added Water | Total |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `0, 11` | `0, 1` | `0, 0` | `0` (`l++`) | `0` |
+| 2 | `1, 11` | `1, 1` | `1, 1` | `0` (`r--`) | `0` |
+| 3 | `1, 10` | `1, 2` | `1, 1` | `0` (`l++`) | `0` |
+| 4 | `2, 10` | `0, 2` | `1, 1` | **`+1`** (`l++`) | `1` |
 
-Given window size `k`, if element `a` precedes `b` inside the same window and `a <= b`, `a` can **never** be the maximum of this or any later window (`b` is both larger and expires later). Evict dominated elements immediately.
+```cpp
+// Time: O(n) | Space: O(1)
+int trapRainWater(const vector<int>& h) {
+    int l = 0, r = (int)h.size() - 1;
+    int leftMax = 0, rightMax = 0, water = 0;
+    while (l < r) {
+        if (h[l] < h[r]) {
+            leftMax = max(leftMax, h[l]);
+            water += leftMax - h[l++];            // left wall bottlenecks
+        } else {
+            rightMax = max(rightMax, h[r]);
+            water += rightMax - h[r--];           // right wall bottlenecks
+        }
+    }
+    return water;
+}
+```
 
-Maintain `deque<int> dq` storing **indices** in strictly decreasing value order (`nums[dq[0]] > nums[dq[1]] > ...`):
-1. **Expire front:** if `!dq.empty() && dq.front() <= i - k`, `dq.pop_front()`.
-2. **Maintain decreasing invariant:** while `!dq.empty() && nums[dq.back()] <= nums[i]`, `dq.pop_back()`.
-3. **Push index:** `dq.push_back(i)`.
-4. **Emit max:** once `i >= k - 1`, record `nums[dq.front()]`.
+- **Code walkthrough:** Equal heights take the `else` branch safely because both sides share the same ceiling bound.
+- **Practice:** [42. Trapping Rain Water](../solutions/lc-0042.md)
 
-Each index enters and leaves `dq` at most once, giving **$O(n)$** total time and $O(k)$ space.
+### 2. Monotonic Deque Sliding Window
+
+> **Level: Advanced** · *Combines: Sliding Window (Ch 8) + Monotonic Order (Ch 12)*
+
+Any earlier element `a <= b` inside the same window is **permanently dominated** because `b` is both larger and expires later. Store **indices** in a decreasing `deque`: pop expired heads (`<= i - k`) from the front, pop dominated tails (`<= nums[i]`) from the back.
 
 <figure class="diagram-figure">
 <svg width="700" viewBox="0 0 700 202" class="diagram-svg" role="img" aria-label="Monotonic decreasing deque rules: expire front out of window, pop dominated back">
@@ -93,23 +97,42 @@ Each index enters and leaves `dq` at most once, giving **$O(n)$** total time and
   <text x="350" y="156" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">nums[front] ≥ ... ≥ nums[back] → max = nums[dq.front()]</text>
   <text x="350" y="182" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Each index enters and leaves at most once → O(n) time</text>
 </svg>
-<figcaption>Monotonic decreasing deque for Sliding Window Maximum (LC 239): front tracks the window max, back evicts elements permanently dominated by nums[i].</figcaption>
+<figcaption>Storing indices lets pop_front expire out-of-window elements in O(1).</figcaption>
 </figure>
-
-Step through front expiration and back eviction in the monotonic deque:
 
 <div class="viz-widget" data-viz="monotonic-deque"></div>
 
-### 3. Largest Rectangle in Histogram: Monotonic Increasing Stack (LC 84)
+| `i` | `nums[i]` (`k=3: [1,3,-1,-3,5]`) | Expired / Popped | `dq` (indices) | Emit Max |
+| :---: | :---: | :--- | :--- | :---: |
+| 0 | `1` | — | `[0]` | — |
+| 1 | `3` | pop back `0` (`1<=3`) | `[1]` | — |
+| 2 | `-1` | — | `[1, 2]` | **`3`** |
+| 3 | `-3` | — | `[1, 2, 3]` | **`3`** |
+| 4 | `5` | expire `1`; pop `3, 2` | `[4]` | **`5`** |
 
-Every maximal rectangle has height equal to some bar `heights[mid]`, spanning left and right until hitting the first **strictly shorter** bar on either side (`L` and `R`), giving width **`R - L - 1`**.
+```cpp
+// Time: O(n) | Space: O(k)
+vector<int> maxSlidingWindow(const vector<int>& nums, int k) {
+    deque<int> dq;                                // decreasing values by index
+    vector<int> res;
+    for (int i = 0; i < (int)nums.size(); ++i) {
+        if (!dq.empty() && dq.front() <= i - k) dq.pop_front();
+        while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();
+        dq.push_back(i);
+        if (i >= k - 1) res.push_back(nums[dq.front()]);
+    }
+    return res;
+}
+```
 
-Maintain a **monotonic increasing stack** of bar indices. Whenever incoming height `cur = heights[i]` is smaller than `heights[st.top()]`:
-- Pop `mid = st.top()`. Its right boundary is `i`.
-- Because the stack is increasing, the **new** `st.top()` beneath it is its left boundary `L` (or `-1` if the stack is empty, giving `width = i`).
-- Score `heights[mid] * width`.
+- **Code walkthrough:** Every index enters once and leaves at most once (front or back), bounding total deque work to $2n = O(n)$.
+- **Practice:** [239. Sliding Window Maximum](../solutions/lc-0239.md)
 
-Appending a virtual **`0`-height sentinel at `i == n`** flushes all remaining ascending bars without duplicate post-loop code.
+### 3. Histogram Boundary-Expansion Stack
+
+> **Level: Advanced** · *Combines: Monotonic Stack (Ch 12) + Sentinel Flushing*
+
+Maintain a **monotonic increasing stack** of bar indices. When shorter bar `i` pops bar `mid`, its right wall is `R = i` and its left wall is the **new** `st.top()` (or `-1` if empty), giving exact width **`st.empty() ? i : i - st.top() - 1`**. A virtual `0` bar at `i == n` flushes every surviving bar cleanly.
 
 <figure class="diagram-figure">
 <svg width="680" viewBox="0 0 680 232" class="diagram-svg" role="img" aria-label="Histogram bars 2, 1, 5, 6, 2, 3 showing largest rectangle of height 5 and width 2 equals area 10">
@@ -139,30 +162,80 @@ Appending a virtual **`0`-height sentinel at `i == n`** flushes all remaining as
   <text x="526" y="190" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">5</text>
   <text x="340" y="218" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">pop bar 2 at i=4: width = R - L - 1 = 4 - 1 - 1 = 2</text>
 </svg>
-<figcaption>Largest Rectangle in Histogram (LC 84): popping bar 2 on encountering shorter bar 4 immediately exposes both boundaries L = st.top() and R = i.</figcaption>
+<figcaption>Popping on the first shorter bar right exposes both L and R in one O(1) step.</figcaption>
 </figure>
 
-### 4. Minimum Window Substring: `need` / `have` Window (LC 76)
+| `i` | `cur` | Popped `(h, L, w, area)` | Stack |
+| :---: | :---: | :--- | :--- |
+| 0 | `2` | — | `[0]` |
+| 1 | `1` | `(2, -1, 1, 2)` | `[1]` |
+| 2–3 | `5, 6` | — | `[1, 2, 3]` |
+| 4 | `2` | `(6, 2, 1, 6)`, `(5, 1, 2, 10)` | `[1, 4]` |
+| 5 | `3` | — | `[1, 4, 5]` |
+| 6 | `0` | `(3,4,1,3)`, `(2,1,4,8)`, `(1,-1,6,6)` | `[6]` |
 
-To validate whether `s[l..r]` covers every character in `t` in **$O(1)$ per step**:
-- `required`: count of distinct characters in `t`.
-- `formed`: count of distinct characters currently satisfying `have[c] >= need[c]`.
+```cpp
+// Time: O(n) | Space: O(n)
+int largestRectangleArea(const vector<int>& h) {
+    int n = h.size(), best = 0;
+    stack<int> st;                                // strictly increasing bars
+    for (int i = 0; i <= n; ++i) {
+        int cur = (i == n) ? 0 : h[i];            // sentinel flushes stack
+        while (!st.empty() && h[st.top()] > cur) {
+            int height = h[st.top()]; st.pop();
+            int width = st.empty() ? i : i - st.top() - 1;
+            best = max(best, height * width);
+        }
+        st.push(i);
+    }
+    return best;
+}
+```
 
-1. **Expand `r`:** increment `have[c]`. Increment `formed` only on the exact crossing `have[c] == need[c]`.
-2. **Shrink `l` while `formed == required`:** record minimum window length, decrement `have[out]`, and decrement `formed` only if `need[out] > 0 && have[out] < need[out]`.
+- **Code walkthrough:** Looping `i <= n` with virtual height `0` removes duplicate cleanup code after the loop.
+- **Practice:** [84. Largest Rectangle in Histogram](../solutions/lc-0084.md)
 
-Total runtime is **$O(|s| + |t|)$** because `l` and `r` only move forward.
+### 4. Need/Have Contracting Window
 
-### 5. Binary Tree Maximum Path Sum: Arch vs Single Return (LC 124)
+> **Level: Advanced** · *Combines: Variable Sliding Window (Ch 8) + Frequency Accounting (Ch 3)*
 
-A simple path can bend once through `node` to connect left and right subtrees, or pass straight upward to `node`'s parent, never forking:
-- Clamp negative child gains to `0`: `L = max(0, maxGain(node->left, best))`, `R = max(0, maxGain(node->right, best))`.
-- Update global `best = max(best, node->val + L + R)` (arch path).
-- Return `node->val + max(L, R)` upward (single unbranched stem).
-- Initialize `best = INT_MIN` so all-negative trees (such as `[-3]`) still return `-3`.
+Track `required` = unique characters needed from `t`, and `formed` = how many currently satisfy `have[c] >= need[c]`. Increment `formed` only on the **exact crossing** `have[c] == need[c]`, and shrink `l` while `formed == required`.
+
+| Event | Condition | Effect on `formed` |
+| :--- | :--- | :--- |
+| Expand `r` | `++have[c] == need[c]` | `++formed` (exact crossing) |
+| Shrink `l` | `need[out] > 0 && --have[out] < need[out]` | `--formed` (dropped below req) |
+
+```cpp
+// Time: O(|s| + |t|) | Space: O(1) (fixed 128 ASCII table)
+string minCoveringWindow(const string& s, const string& t) {
+    int need[128] = {}, have[128] = {}, required = 0;
+    for (unsigned char c : t) if (need[c]++ == 0) ++required;
+    int formed = 0, l = 0, bestLen = INT_MAX, bestStart = 0;
+    for (int r = 0; r < (int)s.size(); ++r) {
+        unsigned char c = s[r];
+        if (++have[c] == need[c]) ++formed;
+        while (formed == required) {
+            if (r - l + 1 < bestLen) { bestLen = r - l + 1; bestStart = l; }
+            unsigned char out = s[l++];
+            if (need[out] > 0 && --have[out] < need[out]) --formed;
+        }
+    }
+    return bestLen == INT_MAX ? "" : s.substr(bestStart, bestLen);
+}
+```
+
+- **Code walkthrough:** Sizing tables to `128` with `unsigned char` handles both uppercase and lowercase ASCII safely without negative indexing.
+- **Practice:** [76. Minimum Window Substring](../solutions/lc-0076.md)
+
+### 5. Arch-vs-Branch Tree DP
+
+> **Level: Advanced** · *Combines: Post-Order Tree DFS (Ch 14) + Tree DP (Ch 19)*
+
+A simple path can **bend once** through `node` to update the global answer (`node->val + L + R`), but must return a **single unbranched stem** upward (`node->val + max(L, R)`) to avoid creating an illegal Y-fork at its parent.
 
 <figure class="diagram-figure">
-<svg width="700" viewBox="0 0 700 226" class="diagram-svg" role="img" aria-label="Binary Tree Maximum Path Sum separating arch path updating global best from single gain returned upward">
+<svg width="700" viewBox="0 0 700 226" class="diagram-svg" role="img" aria-label="Separating arch path updating global best from single gain returned upward">
   <defs>
     <marker id="ch20-tp-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
@@ -192,158 +265,60 @@ A simple path can bend once through `node` to connect left and right subtrees, o
   <text x="586" y="152" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">7</text>
   <text x="521" y="188" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">return 20 + max(15, 7) = 35</text>
 </svg>
-<figcaption>LC 124 post-order invariant: a path can bend once through a node to update best, but must return one straight branch upward without forking.</figcaption>
+<figcaption>Clamping negative child gains to 0 discards harmful subtrees while best starts at INT_MIN.</figcaption>
 </figure>
 
----
-
-## Templates (C++)
-
-### Trapping Rain Water: O(1) Space Two Pointers (LC 42)
-
-```cpp
-// Time: O(n) | Space: O(1)
-int trap(const vector<int>& h) {
-    int l = 0, r = (int)h.size() - 1;
-    int leftMax = 0, rightMax = 0, water = 0;
-    while (l < r) {
-        if (h[l] < h[r]) {
-            leftMax = max(leftMax, h[l]);
-            water += leftMax - h[l++];    // left wall is guaranteed bottleneck
-        } else {
-            rightMax = max(rightMax, h[r]);
-            water += rightMax - h[r--];   // right wall is guaranteed bottleneck
-        }
-    }
-    return water;
-}
-```
-
-### Sliding Window Maximum: Monotonic Deque (LC 239)
-
-```cpp
-// Time: O(n) | Space: O(k)
-vector<int> maxSlidingWindow(const vector<int>& nums, int k) {
-    deque<int> dq; // indices with strictly decreasing nums[idx]
-    vector<int> res;
-    for (int i = 0; i < (int)nums.size(); ++i) {
-        if (!dq.empty() && dq.front() <= i - k) dq.pop_front(); // expired
-        while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();
-        dq.push_back(i);
-        if (i >= k - 1) res.push_back(nums[dq.front()]);
-    }
-    return res;
-}
-```
-
-### Largest Rectangle in Histogram: Monotonic Stack (LC 84)
-
-```cpp
-// Time: O(n) | Space: O(n)
-int largestRectangleArea(const vector<int>& h) {
-    int n = h.size(), best = 0;
-    stack<int> st; // indices of strictly increasing bar heights
-    for (int i = 0; i <= n; ++i) {
-        int cur = (i == n) ? 0 : h[i]; // sentinel 0 flushes all remaining bars
-        while (!st.empty() && h[st.top()] > cur) {
-            int height = h[st.top()]; st.pop();
-            int width = st.empty() ? i : i - st.top() - 1; // R - L - 1
-            best = max(best, height * width);
-        }
-        st.push(i);
-    }
-    return best;
-}
-```
-
-### Minimum Window Substring: `need` / `have` Window (LC 76)
-
-```cpp
-// Time: O(|s| + |t|) | Space: O(1) (fixed 128 ASCII table)
-string minWindow(const string& s, const string& t) {
-    int need[128] = {}, have[128] = {};
-    int required = 0;
-    for (unsigned char c : t)
-        if (need[c]++ == 0) ++required; // count unique required chars
-
-    int formed = 0, l = 0, bestLen = INT_MAX, bestStart = 0;
-    for (int r = 0; r < (int)s.size(); ++r) {
-        unsigned char c = s[r];
-        if (++have[c] == need[c]) ++formed; // exact crossing
-        while (formed == required) {
-            if (r - l + 1 < bestLen) {
-                bestLen = r - l + 1;
-                bestStart = l;
-            }
-            unsigned char out = s[l++];
-            if (need[out] > 0 && --have[out] < need[out]) --formed;
-        }
-    }
-    return bestLen == INT_MAX ? "" : s.substr(bestStart, bestLen);
-}
-```
-
-### Binary Tree Maximum Path Sum: Tree DP (LC 124)
+| Node | `L, R` (clamped) | Arch `val + L + R` | `best` | Returned Stem |
+| :---: | :---: | :---: | :---: | :---: |
+| `15` | `0, 0` | `15` | `15` | `15` |
+| `7` | `0, 0` | `7` | `15` | `7` |
+| `20` | `15, 7` | **`42`** | **`42`** | `35` |
+| `-10` | `9, 35` | `34` | `42` | `25` |
 
 ```cpp
 // Time: O(n) | Space: O(h)
 int maxGain(TreeNode* node, int& best) {
     if (!node) return 0;
-    int L = max(0, maxGain(node->left, best));  // discard negative subtree gains
+    int L = max(0, maxGain(node->left, best));    // discard negative subtrees
     int R = max(0, maxGain(node->right, best));
-    best = max(best, node->val + L + R);        // bend here → global answer
-    return node->val + max(L, R);               // single branch upward → no fork
+    best = max(best, node->val + L + R);          // arch -> global answer
+    return node->val + max(L, R);                 // stem -> parent
 }
 
 int maxPathSum(TreeNode* root) {
-    int best = INT_MIN; // NOT 0: handles all-negative trees
+    int best = INT_MIN;                           // NOT 0 (all-negative tree!)
     maxGain(root, best);
     return best;
 }
 ```
 
----
+- **Code walkthrough:** Initializing `best = INT_MIN` ensures single-node tree `[-3]` returns `-3` instead of `0`.
+- **Practice:** [124. Binary Tree Maximum Path Sum](../solutions/lc-0124.md)
 
-## Worked Walkthrough
+### Natural Hard Follow-Ups
 
-Trace **LC 84 (Largest Rectangle in Histogram)** on `h = [2, 1, 5, 6, 2, 3]` (`n = 6`, sentinel `cur = 0` at `i = 6`):
-
-| `i` | `cur` | Popped Bars `(height, L, width, area)` | Stack After Push |
-|---|---|---|---|
-| 0 | 2 | nil | `[0]` |
-| 1 | 1 | `(h=2, L=-1, w=1, area=2)` | `[1]` |
-| 2 | 5 | nil | `[1, 2]` |
-| 3 | 6 | nil | `[1, 2, 3]` |
-| 4 | 2 | `(h=6, L=2, w=1, 6)`, `(h=5, L=1, w=2, 10)` | `[1, 4]` |
-| 5 | 3 | nil | `[1, 4, 5]` |
-| 6 | 0 | `(h=3, L=4, w=1, 3)`, `(h=2, L=1, w=4, 8)`, `(h=1, L=-1, w=6, 6)` | `[6]` |
-
-Maximum area = **`10`** (height `5`, width `2`, spanning indices `2..3`).
-
----
+| Pattern | Next-Level Cousin | Key Upgrade |
+| :--- | :--- | :--- |
+| Two-Pointer Envelope | LC 407 (*2D Rain Water*) | Border-seeded min-heap flood |
+| Boundary Stack | LC 85 (*Maximal Rectangle*) | Rolling column histogram |
+| Monotonic Deque | LC 862 (*Sum ≥ K, Negatives*) | Prefix sums + increasing deque |
+| Arch-vs-Branch | [543. Diameter](../solutions/lc-0543.md) | Same split with edge heights |
 
 ## Edge Cases & Pitfalls
 
 | Pitfall / Edge Case | Why It Breaks | Clean Fix |
-|---|---|---|
-| Not flushing the stack at end of LC 84 | Ascending bars through the end never pop | Loop `i <= n` with sentinel `cur = (i == n) ? 0 : h[i]` |
-| Returning `node->val + L + R` in LC 124 | Creates an illegal Y-fork path at the parent | Update `best` with `L + R`; return `node->val + max(L, R)` |
-| Initializing `best = 0` in LC 124 | Returns `0` instead of `-3` for tree `[-3]` | Always initialize `best = INT_MIN` |
-| Storing values instead of indices in LC 239 deque | Cannot check window expiration `idx <= i - k` | Push indices and compare `nums[dq.back()] <= nums[i]` |
-| Incrementing `formed` on every match in LC 76 | Duplicate characters inflate `formed` past `required` | Increment only on exact equality `have[c] == need[c]` |
-| Sizing LC 76 table to 26 lowercase letters | Test cases mix uppercase and lowercase ASCII letters | Use `int need[128]` with `unsigned char` indexing |
-| Off-by-one width when stack becomes empty in LC 84 | `L = -1` implies `i - (-1) - 1 == i` | Use `st.empty() ? i : i - st.top() - 1` |
-
----
+| :--- | :--- | :--- |
+| Missing sentinel flush in Histogram | Ascending tail bars never pop | Loop `i <= n` with virtual `0` |
+| Returning `node->val + L + R` in Tree DP | Creates illegal Y-fork path | Return `node->val + max(L, R)` |
+| Initializing `best = 0` in all-negative tree | Wrongly returns `0` for `[-3]` | Start with `best = INT_MIN` |
+| Storing values instead of indices in deque | Cannot check expiration `<= i - k` | Store indices in `deque` |
+| Inflating `formed` on duplicate hits | Exceeds `required` prematurely | Increment only on `have == need` |
 
 ## Key Takeaways
 
-1. **Hard problems fuse familiar mechanics with one invariant:** prove which wall bottlenecks (LC 42), which element is dominated (LC 239), or why paths cannot fork upward (LC 124).
-2. **Sentinels remove cleanup code:** virtual `0` height at `i == n` in LC 84 and `L = -1` on empty stack unify every bar pop.
-3. **Store indices when lifespan or width matters:** both LC 239's deque and LC 84's stack require indices rather than values.
-4. **Test extreme inputs directly:** all-negative trees (LC 124), mixed case with duplicates (LC 76), and monotonically increasing bars (LC 84).
-
----
+1. **Synthesize, don't memorize:** every hard problem fuses familiar building blocks around one clean invariant.
+2. **Sentinels simplify cleanup:** virtual `0` bar and `L = -1` eliminate trailing loops.
+3. **Store indices when span or expiry matters.**
 
 ## Problems in This Pattern
 

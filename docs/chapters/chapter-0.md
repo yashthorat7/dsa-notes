@@ -2,11 +2,17 @@
 
 > **Foundation · C++ STL & Complexity Toolkit**
 
+> **Topic Tier Legend:** Sections across this guide are tagged so you can prioritize study time:
+> - **`Core`** — Essential fundamentals expected in almost every coding interview.
+> - **`Intermediate`** — Frequent Medium patterns, classic CS algorithms, and strong follow-up depth.
+> - **`Advanced`** — Deeper CS/Senior/Hard techniques to learn after mastering Core & Intermediate.
+
 Before jumping into the 20 problem patterns, you need two fundamentals that every single solution relies on: reading input constraints to pick the right time complexity, and knowing which C++ Standard Template Library (STL) container or `<algorithm>` helper gives you that complexity without subtle bugs.
 
 ## Core Intuition
 
-Every interview problem hands you a clue in its **Constraints** section. Competitive and interview judges run roughly **$10^8$ simple operations per second** in C++. If $n = 10^5$, an $O(n^2)$ loop performs $10^{10}$ operations and hits Time Limit Exceeded (TLE), whereas an $O(n \log n)$ sort takes $\approx 1.7 \times 10^6$ operations and passes in milliseconds.
+Every interview problem hands you a clue in its **Constraints** section. C++ judges run roughly **$10^8$ simple operations per second**:
+- At $n = 10^5$, an $O(n^2)$ loop takes $10^{10}$ ops (**TLE**), while $O(n \log n)$ takes $\approx 1.7 \times 10^6$ ops (milliseconds).
 
 Meanwhile, the C++ STL gives you standard, reliable implementations of dynamic arrays, hash tables, balanced binary search trees, heaps, doubly linked lists, and sorting/search primitives. Picking the right container turns 40 lines of error-prone boilerplate into 5 clean lines, provided you respect each container's invariants and hidden traps.
 
@@ -50,8 +56,6 @@ Meanwhile, the C++ STL gives you standard, reliable implementations of dynamic a
 <figcaption>Match your dominant operation to the container whose asymptotic bound fits the input constraints.</figcaption>
 </figure>
 
----
-
 ## When to Use This Pattern
 
 | Constraint / Need | Tool to Reach For | Why / When NOT to Use |
@@ -72,11 +76,16 @@ Meanwhile, the C++ STL gives you standard, reliable implementations of dynamic a
 
 ### 1. Time & Space Complexity, Constraints & Amortized Analysis
 
-Asymptotic notation describes how runtime or memory grows as input size $n$ scales:
+> **Tier:** `Core` (Amortized & Master Theorem: `Intermediate`)
 
-- **Big-O ($O$):** Upper bound (worst-case growth ceiling). Most interviews ask for Big-O.
-- **Big-Omega ($\Omega$):** Lower bound (minimum work an algorithm must perform).
-- **Big-Theta ($\Theta$):** Tight bound when upper and lower bounds match (e.g., scanning an unsorted array is $\Theta(n)$).
+Asymptotic notation compares growth rates as input size $n \to \infty$:
+
+| Notation | Bound Type | Formal Meaning | Typical Interview Meaning | Example |
+| :---: | :--- | :--- | :--- | :--- |
+| **$O(g)$** | Upper (tight or loose) | $f(n) \le c \cdot g(n)$ for large $n$ | Worst-case ceiling | Linear scan is $O(n)$ (also technically $O(n^2)$) |
+| **$\Omega(g)$** | Lower | $f(n) \ge c \cdot g(n)$ for large $n$ | Minimum work required | Comparison sort is $\Omega(n \log n)$ |
+| **$\Theta(g)$** | Tight | Both $O(g)$ and $\Omega(g)$ | Exact asymptotic growth | Merge Sort is $\Theta(n \log n)$ |
+| **$o(g)$** | Strict upper | $\lim_{n\to\infty} f(n)/g(n) = 0$ | Strictly slower than $g$ | Binary search is $o(n)$ |
 
 **Best, average, and worst case:** Quick Sort is $O(n \log n)$ average and best, $O(n^2)$ worst (bad pivots). `unordered_map` lookup is $O(1)$ average, $O(n)$ worst (hash collisions).
 
@@ -126,15 +135,42 @@ Asymptotic notation describes how runtime or memory grows as input size $n$ scal
 | $n \le 10^6$ | $O(n)$ | Two pointers, sliding window, hashing, prefix sum |
 | $n \ge 10^9$ | $O(\log n)$ / $O(1)$ | Binary search, binary exponentiation, closed-form math |
 
-**Amortized $O(1)$ intuition:** Calling `v.push_back(x)` occasionally triggers a reallocation that copies all elements into a buffer of $2 \times \text{capacity}$. Across $n$ pushes, total copies sum to $1 + 2 + 4 + \dots + n < 2n$, so each push costs **$O(1)$ amortized**.
+**Amortized Analysis (`Intermediate`):** When an expensive operation happens rarely, averaging total cost over a sequence of $n$ operations gives a much tighter bound than multiplying worst-case cost by $n$. Three standard proof methods:
+- **Aggregate method:** Sum total cost of $n$ operations and divide by $n$. Example: `v.push_back(x)` copies $1 + 2 + 4 + \dots + n < 2n$ elements across $n$ pushes $\Rightarrow O(1)$ amortized per push.
+- **Accounting (banker's) method:** Overcharge cheap operations to build "credit" that pays for rare expensive ones. Example: charge $3$ tokens per `push_back` ($1$ to insert, $2$ saved to pay for copying old + new items on reallocation).
+- **Potential method:** Define a non-negative potential $\Phi(D)$ measuring "stored energy" in data structure $D$; amortized cost $= c_i + \Phi(D_i) - \Phi(D_{i-1})$. For dynamic arrays, $\Phi = 2 \cdot \text{size} - \text{cap}$ spikes right before doubling and drops to $0$ after.
+
+**Master Theorem Intuition (`Intermediate`):** For divide-and-conquer recurrences of the form $T(n) = aT(n / b) + f(n)$ (with $a \ge 1, b > 1$), compare the **leaf work** $n^{\log_b a}$ against the **root combine work** $f(n)$:
+
+| Case | Condition | Solution | Classic Example |
+| :--- | :--- | :--- | :--- |
+| **1. Leaf-heavy** | $f(n) = O(n^{\log_b a - \varepsilon})$ | $\Theta(n^{\log_b a})$ | Tree DFS $T(n) = 2T(n/2) + O(1) \rightarrow \Theta(n)$ |
+| **2. Balanced** | $f(n) = \Theta(n^{\log_b a} \log^k n)$ | $\Theta(n^{\log_b a} \log^{k+1} n)$ | Merge Sort $T(n) = 2T(n/2) + O(n) \rightarrow \Theta(n \log n)$ |
+| **3. Root-heavy** | $f(n) = \Omega(n^{\log_b a + \varepsilon})$ (regular) | $\Theta(f(n))$ | Quickselect avg $T(n) = T(n/2) + O(n) \rightarrow \Theta(n)$ |
+
+*(Quick check for Binary Search: $a = 1, b = 2, f(n) = O(1) = n^{\log_2 1} \Rightarrow$ Case 2 with $k = 0 \Rightarrow \Theta(\log n)$. The Master Theorem does not apply when subproblems have unequal sizes, e.g., Quick Sort worst-case $T(n) = T(n-1) + O(n) = O(n^2)$.)*
 
 ### 2. `vector`, `string`, `pair` & Structured Bindings
 
+> **Tier:** `Core`
+
 - **`vector`:** `size()` is the active element count; `capacity()` is allocated storage. Call `v.reserve(n)` when you know the final size up front to eliminate reallocations. Prefer `v.emplace_back(a, b)` to construct elements in-place. Initialize a $R \times C$ grid cleanly with `vector<vector<int>> grid(R, vector<int>(C, 0));`.
+
+**Pass-by-Value vs Reference vs Const-Reference (`Core`):**
+
+| Signature | Copies? | Can Mutate Caller? | When to Use |
+| :--- | :---: | :---: | :--- |
+| `void f(vector<int> a)` | **Yes ($O(n)$)** | No | Almost never (accidental $O(n)$ copy per call/recursion frame!) |
+| `void f(vector<int>& a)` | No ($O(1)$) | Yes | In-place mutation (sorting, DFS state vector) |
+| `void f(const vector<int>& a)` | No ($O(1)$) | No | Read-only access to `vector`, `string`, `map` (**default choice**) |
+
+*(Primitive types like `int`, `long long`, `char`, and pointers are cheap to pass by value.)*
 - **`string`:** `s.substr(pos, len)` copies `len` characters in $O(\text{len})$ time. `s.find(pat)` returns `string::npos` if absent. Append with `s.push_back(ch)` or `s += ch` ($O(1)$ amortized), never `s = s + ch` inside a loop ($O(n^2)$ total copies). Always cast to `unsigned char` before calling `<cctype>` helpers like `isalnum` or `tolower` (signed negative `char` values are undefined behavior).
 - **`pair` & C++17 Structured Bindings:** `pair<int, int>` compares lexicographically (`first`, then `second`). Unpack cleanly with `auto [u, w] = pq.top();` or `for (const auto& [key, val] : mp)`.
 
 ### 3. `unordered_map` vs `map` and `unordered_set` vs `set` / `multiset`
+
+> **Tier:** `Core`
 
 | Container | Underlying Structure | Lookup / Insert | Ordered? | Key Gotcha |
 | :--- | :--- | :--- | :--- | :--- |
@@ -147,6 +183,8 @@ Asymptotic notation describes how runtime or memory grows as input size $n$ scal
 
 ### 4. `stack`, `queue`, `deque`, `priority_queue`, and `list::splice`
 
+> **Tier:** `Core` (`list::splice`: `Intermediate`)
+
 - **`stack<T>` (LIFO):** `push`, `pop` (returns `void`), `top`, `empty`, `size` in $O(1)$.
 - **`queue<T>` (FIFO):** `push`, `pop` (returns `void`), `front`, `back`, `empty` in $O(1)$.
 - **`deque<T>`:** Double-ended queue with $O(1)$ `push_front`, `push_back`, `pop_front`, `pop_back`, plus $O(1)$ random access `dq[i]`. Ideal for monotonic sliding window problems.
@@ -158,18 +196,35 @@ Asymptotic notation describes how runtime or memory grows as input size $n$ scal
 
 ### 5. `<algorithm>` Essentials
 
+> **Tier:** `Core`
+
+- **`sort` vs `stable_sort`:**
+
+| Function | Typical Algorithm | Worst Time | Extra Space | Preserves Tie Order? | When to Use |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `std::sort` | Introsort (Quick + Heap + Insert) | $O(n \log n)$ | $O(\log n)$ | No | Default fastest in-place sort |
+| `std::stable_sort` | Merge Sort hybrid | $O(n \log n)$ | $O(n)$ ($O(n\log^2 n)$ if no mem) | **Yes** | Equal keys must keep original relative order |
+
 - **`sort` with custom lambda:** Must satisfy **strict weak ordering** (`cmp(x, x)` must be `false`). Always write `<` or `>`, never `<=` or `>=`, or `std::sort` can segfault on equal elements.
-- **`stable_sort`:** Preserves original relative order of equal keys in $O(n \log n)$ (allocates extra merge buffer).
 - **`lower_bound` / `upper_bound`:** On a sorted range `[begin, end)`, `lower_bound` returns an iterator to the first element `>= val`; `upper_bound` returns the first element `> val`. On `set`/`map`, call the **member** function `s.lower_bound(val)` ($O(\log n)$), never `std::lower_bound(s.begin(), s.end(), val)` ($O(n)$ on bidirectional iterators).
 - **`nth_element`:** Partitions around the $k$-th position in **$O(n)$ average** time (Quickselect under the hood).
 - **`next_permutation`:** Transforms range into the next lexicographically greater permutation in $O(n)$, returning `false` when wrapping back to sorted order.
 - **`reverse`, `iota`, `accumulate`:** `iota(p.begin(), p.end(), 0)` fills `0, 1, 2, ...` (great for DSU). For `accumulate`, pass **`0LL`** as the initial value whenever the sum can exceed 32-bit `int`, because `accumulate(v.begin(), v.end(), 0)` forces `int` arithmetic and silently overflows.
+- **Fast I/O (online judges / competitive setups):** Add `ios::sync_with_stdio(false); cin.tie(nullptr);` at the start of `main()` and prefer `'\n'` over `endl` (which flushes the buffer every line).
 
 ---
 
 ## Templates (C++)
 
 ### Vector, String & Map Hygiene
+
+Builds a zero-initialized 2D grid and counts normalized alphanumeric letter frequencies in one linear pass.
+
+| Step | Input `c` | `uc` (unsigned) | `isalnum`? | Action |
+| :---: | :---: | :---: | :---: | :--- |
+| 1 | `'A'` | `65` | Yes | `low = 'a'`, push `0`, `freq['a'] = 1` |
+| 2 | `' '` | `32` | No | Skip |
+| 3 | `'z'` | `122` | Yes | `low = 'z'`, push `25`, `freq['z'] = 1` |
 
 ```cpp
 // Time: O(n) | Space: O(n)
@@ -191,7 +246,21 @@ vector<vector<int>> buildGridAndCount(int rows, int cols, const string& s) {
 }
 ```
 
-### Priority Queue (Min-Heap & Custom Struct) & `list::splice`
+**Code Walkthrough:**
+- **Const-ref parameter (`const string& s`):** Avoids copying the entire input string into the function frame.
+- **`vals.reserve(s.size())`:** Pre-allocates once so repeated `push_back` triggers zero reallocations.
+- **Unsigned cast:** Casting `char` to `unsigned char` prevents UB on negative extended-ASCII bytes in `<cctype>`.
+- **Complexity & pitfall:** $O(rows \cdot cols + |s|)$ time/space; watch out for `s.size() - 1` underflow if `s` is empty.
+
+### Priority Queue (Min-Heap & Custom Struct)
+
+Use `greater<T>` or a custom comparator returning `true` when `a` has **lower** priority than `b`:
+
+| Operation | Input | Heap State (Top First) | Note |
+| :---: | :--- | :--- | :--- |
+| `push` | `{id:1, cost:5}` | `[(1, 5)]` | Root initialized |
+| `push` | `{id:2, cost:2}` | `[(2, 2), (1, 5)]` | `5 > 2` so `(1, 5)` sinks |
+| `push` | `{id:0, cost:2}` | `[(0, 2), (1, 5), (2, 2)]` | Tie broken by smaller `id` |
 
 ```cpp
 struct Task {
@@ -199,21 +268,37 @@ struct Task {
     int cost;
 };
 
-void heapAndListPatterns(const vector<Task>& tasks) {
-    // Min-heap of ints
+void priorityQueuePattern(const vector<Task>& tasks) {
     priority_queue<int, vector<int>, greater<int>> minH;
     minH.push(10);
     minH.push(3); // minH.top() == 3
 
-    // Custom min-heap by cost: return true when 'a' should sink below 'b'
     auto cmp = [](const Task& a, const Task& b) {
         if (a.cost != b.cost) return a.cost > b.cost;
         return a.id > b.id;
     };
     priority_queue<Task, vector<Task>, decltype(cmp)> pq(cmp);
     for (const auto& t : tasks) pq.push(t);
+}
+```
 
-    // O(1) move-to-front with std::list::splice
+**Code Walkthrough:**
+- **Comparator polarity:** `std::priority_queue` puts the element that loses all `cmp(a, b)` checks at `top()`, so `>` produces a **min-heap** (opposite of `std::sort`).
+- **Tie-breaker:** Checking `a.cost != b.cost` first keeps strict weak ordering intact when costs match.
+- **Complexity & pitfall:** $O(\log n)$ push/pop, $O(1)$ top; accidentally using `<` silently flips it into a max-heap.
+
+### `std::list::splice` (O(1) Move-to-Front)
+
+Pairs a doubly linked list with an iterator map to promote any node to the front in constant time (basis of LRU Cache, Ch 17):
+
+| Step | Action | `dll` Order (Front → Back) | Heap Alloc? |
+| :---: | :--- | :--- | :---: |
+| 1 | `emplace_front(1, 100)` | `[1]` | Yes (node 1) |
+| 2 | `emplace_front(2, 200)` | `[2, 1]` | Yes (node 2) |
+| 3 | `splice(begin(), dll, pos[1])` | **`[1, 2]`** | **No** (pointer relink) |
+
+```cpp
+void listSplicePattern() {
     list<pair<int, int>> dll;
     unordered_map<int, list<pair<int, int>>::iterator> pos;
     dll.emplace_front(1, 100);
@@ -224,7 +309,21 @@ void heapAndListPatterns(const vector<Task>& tasks) {
 }
 ```
 
+**Code Walkthrough:**
+- **Iterator stability:** Unlike `vector`, `std::list` iterators stored in `pos` remain valid across inserts and `splice`.
+- **`splice` mechanics:** Unlinks `pos[1]` and rewires it before `dll.begin()` in $O(1)$ with zero allocation or copying.
+- **Complexity & pitfall:** $O(1)$ move/unlink; never index a `list` sequentially (`std::advance` is $O(n)$).
+
 ### `<algorithm>` Power Toolkit
+
+Combines custom sorting, binary search bounds, average-$O(n)$ selection, and overflow-safe accumulation:
+
+| Call | Input `nums` / `intervals` | Result | Time |
+| :--- | :--- | :--- | :---: |
+| `lower_bound(..., 5)` | `[1, 2, 5, 5, 8]` | index `2` (first `>= 5`) | $O(\log n)$ |
+| `upper_bound(..., 5)` | `[1, 2, 5, 5, 8]` | index `4` (first `> 5`) | $O(\log n)$ |
+| `nth_element(..., mid)` | `[9, 1, 5, 3, 7]` | `nums[2] == 5` (partitioned) | $O(n)$ avg |
+| `accumulate(..., 0LL)` | `[1e9, 1e9, 1e9]` | `3000000000LL` (no overflow) | $O(n)$ |
 
 ```cpp
 void algorithmToolkit(vector<pair<int, int>>& intervals, vector<int>& nums) {
@@ -258,6 +357,11 @@ void algorithmToolkit(vector<pair<int, int>>& intervals, vector<int>& nums) {
     (void)countOfFive;
 }
 ```
+
+**Code Walkthrough:**
+- **Strict weak ordering:** Returning `<` (never `<=`) satisfies `cmp(x, x) == false`, preventing crashes on duplicate keys.
+- **Range count:** `it2 - it1` works in $O(1)$ on random-access iterators (`vector`), giving exact frequency in $O(\log n)$.
+- **`0LL` seed:** Forces 64-bit accumulation so sums over $2^{31}-1$ do not silently wrap in 32-bit `int`.
 
 ---
 

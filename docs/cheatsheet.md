@@ -38,8 +38,6 @@
 <figcaption>Target complexity curves against a ~10^8 operations/sec budget.</figcaption>
 </figure>
 
----
-
 ## C++ STL Quick-Lookup
 
 | Container / Algorithm | Key Operations & Complexity | Interview Gotcha |
@@ -51,7 +49,35 @@
 | `multiset<T>` | Duplicate sorted elements, $O(\log n)$ ops | `st.erase(val)` deletes ALL copies; use `st.erase(st.find(val))` for one |
 | `deque<T>` / `list<T>` | `deque`: $O(1)$ ends; `list`: $O(1)$ `splice` anywhere | `list::splice` preserves iterators for LRU Cache (Ch 17) |
 | `priority_queue` | Max-heap default; `greater<>` min-heap, `push`/`pop` $O(\log n)$ | Comparator `cmp(a, b)` returns `true` when `a` has LOWER priority than `b` |
-| `<algorithm>` | `sort` / `nth_element` ($O(n)$ avg), `lower_bound` ($O(\log n)$) | Custom `sort` cmp must enforce strict weak ordering (`<`, never `<=`); `accumulate(..., 0LL)` |
+| `<algorithm>` | `sort`, `nth_element` $O(n)$, `lower_bound`, `next_permutation` | Custom `sort` cmp must use strict `<`, never `<=`; `accumulate(..., 0LL)` |
+| **Lexicographical Order** | `string` / `vector` `<` compares element-by-element at first mismatch, else shorter wins ([Ch 2](chapters/chapter-2.md)) | In ASCII, uppercase `'A'..'Z'` (65–90) sorts **before** lowercase `'a'..'z'` (97–122) |
+
+---
+
+## Sorting Quick-Reference ([Chapter 6](chapters/chapter-6.md))
+
+| Algorithm | Best | Average | Worst | Space | Stable | In-Place |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: |
+| **Insertion Sort** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Yes | Yes |
+| **Selection / Bubble** | $O(n^2)$ / $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | No / Yes | Yes |
+| **Merge Sort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(n)$ | Yes | No |
+| **Quick Sort** (rand/3-way) | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | $O(\log n)$ | No | Yes |
+| **Heap Sort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(1)$ | No | Yes |
+| **Counting / Radix (LSD)** | $O(n + k)$ / $O(d(n+b))$ | $O(n + k)$ / $O(d(n+b))$ | $O(n + k)$ / $O(d(n+b))$ | $O(n + k)$ | Yes | No |
+| **Timsort / Introsort** | $O(n)$ / $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(n)$ / $O(\log n)$ | Yes / No | No / Yes |
+
+---
+
+## Shortest-Path Picker ([Chapter 18](chapters/chapter-18.md))
+
+| Graph / Edge Weights | Algorithm | Negative Weights? | Time |
+| :--- | :--- | :---: | :--- |
+| Unweighted (all weights = `1`) | **BFS** | N/A | $O(V + E)$ |
+| Weights strictly `0` or `1` | **0-1 BFS (`deque`)** | No | $O(V + E)$ |
+| **DAG** (acyclic directed) | **Topo Sort + Relax** | Yes | $O(V + E)$ |
+| Non-negative weights ($\ge 0$) | **Dijkstra** (min-heap) | No | $O((V + E) \log V)$ |
+| Negative weights / $\le K$ stops | **Bellman-Ford** | Yes (detects cycles) | $O(V \cdot E)$ / $O(K \cdot E)$ |
+| All-pairs ($V \le 500$) | **Floyd-Warshall** | Yes (detects cycles) | $O(V^3)$ |
 
 ---
 
@@ -85,7 +111,9 @@
 
 ## Core C++ Templates
 
-### Prefix Sum + Hash Map (`subarraySum`) & Kadane (`maxSubArray`)
+### Prefix Sum + Hash Map
+
+Count subarrays summing to `k` by tracking prior `sum - k` frequencies (seed `{0: 1}`).
 
 ```cpp
 int subarraySum(const vector<int>& nums, int k) {
@@ -98,7 +126,13 @@ int subarraySum(const vector<int>& nums, int k) {
     }
     return count;
 }
+```
 
+### Kadane's Maximum Subarray
+
+Extend the running sum or restart at `nums[i]` whenever the prior prefix hurts.
+
+```cpp
 int maxSubArray(const vector<int>& nums) {
     int cur = nums[0], best = nums[0];
     for (int i = 1; i < (int)nums.size(); ++i) {
@@ -109,7 +143,9 @@ int maxSubArray(const vector<int>& nums) {
 }
 ```
 
-### Variable Sliding Window & Binary Search on Predicate
+### Variable Sliding Window (Shortest Valid)
+
+Expand `r`, then shrink `l` inside `while (sum >= target)` while recording the minimum length.
 
 ```cpp
 int minSubArrayLen(int target, const vector<int>& nums) {
@@ -123,7 +159,13 @@ int minSubArrayLen(int target, const vector<int>& nums) {
     }
     return best == INT_MAX ? 0 : best;
 }
+```
 
+### Binary Search on Predicate (First True)
+
+Use floor midpoint paired with `hi = mid` and `lo = mid + 1` on `F..F T..T` predicates.
+
+```cpp
 int firstTrueBinarySearch(int lo, int hi, const function<bool(int)>& ok) {
     while (lo < hi) {
         int mid = lo + (hi - lo) / 2;
@@ -134,7 +176,9 @@ int firstTrueBinarySearch(int lo, int hi, const function<bool(int)>& ok) {
 }
 ```
 
-### Linked List Reverse & Monotonic Stack Next Greater
+### Linked List Reverse (Iterative)
+
+Save `head->next` before flipping the link to `prev`, then advance both pointers.
 
 ```cpp
 ListNode* reverseList(ListNode* head) {
@@ -147,7 +191,13 @@ ListNode* reverseList(ListNode* head) {
     }
     return prev;
 }
+```
 
+### Monotonic Stack Next Greater
+
+Store indices in decreasing value order; pop when a strictly larger element arrives.
+
+```cpp
 vector<int> nextGreater(const vector<int>& nums) {
     int n = nums.size();
     vector<int> res(n, -1);
@@ -163,7 +213,9 @@ vector<int> nextGreater(const vector<int>& nums) {
 }
 ```
 
-### Backtracking Subsets & Tree Level BFS
+### Backtracking Subsets
+
+Record every node, recurse on `i + 1` (prevent duplicate orders), and undo with `pop_back()`.
 
 ```cpp
 void backtrackSubsets(int idx, const vector<int>& nums, vector<int>& cur, vector<vector<int>>& out) {
@@ -174,7 +226,13 @@ void backtrackSubsets(int idx, const vector<int>& nums, vector<int>& cur, vector
         cur.pop_back();
     }
 }
+```
 
+### Tree Level-Order BFS
+
+Snapshot `sz = q.size()` before the inner loop to isolate one tree depth per iteration.
+
+```cpp
 vector<vector<int>> levelOrder(TreeNode* root) {
     if (!root) return {};
     vector<vector<int>> levels;
@@ -194,7 +252,9 @@ vector<vector<int>> levelOrder(TreeNode* root) {
 }
 ```
 
-### DSU, Topological Sort, Dijkstra & 1D Knapsack DP
+### Disjoint Set Union (Path Compression + Size)
+
+Flattens lookup chains on `find` and attaches smaller trees under larger for amortized $O(\alpha(n))$.
 
 ```cpp
 int dsuFind(vector<int>& p, int x) {
@@ -208,7 +268,13 @@ bool dsuUnite(vector<int>& p, vector<int>& sz, int a, int b) {
     p[b] = a; sz[a] += sz[b];
     return true;
 }
+```
 
+### Dijkstra (Min-Heap + Lazy Skip)
+
+Discard stale heap pairs with `if (d > dist[u]) continue;` — non-negative weights only.
+
+```cpp
 vector<int> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) {
     vector<int> dist(n, INT_MAX);
     priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
@@ -221,7 +287,13 @@ vector<int> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) 
     }
     return dist;
 }
+```
 
+### 1D 0/1 Knapsack Reachability
+
+Loop `s` **backward** (`target` down to `x`) so each item is used at most once.
+
+```cpp
 bool canPartitionZeroOne(const vector<int>& nums, int target) {
     vector<char> dp(target + 1, 0);
     dp[0] = 1;
@@ -299,7 +371,7 @@ bool canPartitionZeroOne(const vector<int>& nums, int target) {
 | 60 | [160. Intersection of Two Linked Lists](solutions/lc-0160.md) | [Ch 10](chapters/chapter-10.md) | Easy | Switch `a` to `headB` and `b` to `headA` at null to equalize lengths. |
 | 61 | [234. Palindrome Linked List](solutions/lc-0234.md) | [Ch 10](chapters/chapter-10.md) | Easy | Find middle, reverse second half, compare halves pairwise. |
 | 62 | [19. Remove Nth Node From End of List](solutions/lc-0019.md) | [Ch 10](chapters/chapter-10.md) | Medium | Advance `fast` by `n` steps from dummy, then move both until `fast->next == nullptr`. |
-| 63 | [2. Add Two Numbers](solutions/lc-0002.md) | [Ch 10](chapters/chapter-10.md) | Medium | Dummy head + `carry`, iterate while `l1 || l2 || carry`. |
+| 63 | [2. Add Two Numbers](solutions/lc-0002.md) | [Ch 10](chapters/chapter-10.md) | Medium | Dummy head + `carry`, iterate while <code>l1 &#124;&#124; l2 &#124;&#124; carry</code>. |
 | 64 | [142. Linked List Cycle II](solutions/lc-0142.md) | [Ch 10](chapters/chapter-10.md) | Medium | On meeting, reset `slow = head` and step both by 1 to cycle entry. |
 | 65 | [143. Reorder List](solutions/lc-0143.md) | [Ch 10](chapters/chapter-10.md) | Medium | Split at middle, reverse second half, interleave alternating nodes. |
 | 66 | [20. Valid Parentheses](solutions/lc-0020.md) | [Ch 11](chapters/chapter-11.md) | Easy | Push expected closing brackets or verify `st.top()` matches on close. |

@@ -2,54 +2,44 @@
 
 > **Pattern 17 · 5 Problems · 5 Medium**
 
-Most problems give you a static input and ask for one value. **Design** problems invert that setup: you build a stateful data structure whose public methods must all satisfy strict time bounds, typically **$O(1)$ per operation** or **$O(L)$ per word**.
+Design problems invert the usual static-input prompt: you build a stateful data structure whose public methods must all satisfy strict time bounds — typically **$O(1)$ per operation** or **$O(L)$ per string**.
 
-This chapter combines tools from linked lists (Chapter 10), hash maps (Chapter 3), dynamic arrays (Chapter 1), trees (Chapter 14), and backtracking (Chapter 13), showing how **pairing two simple structures with cross-references** achieves guarantees neither can reach alone.
+This chapter pairs earlier tools (linked lists, hash maps, dynamic arrays, trees, and backtracking) using direct handles so **two complementary structures** achieve guarantees neither can reach alone.
 
 ## Core Intuition
 
-Picture a library:
-- A **bookshelf** maintains physical arrival order (easy to inspect oldest or newest at either end), but searching by title takes linear time.
-- A **card catalog** locates any title in $O(1)$, but cannot tell you which book was opened least recently.
+Identify the two conflicting operations, pick **Structure A** to make Operation 1 fast, **Structure B** to make Operation 2 fast, and store direct pointers/indices/iterators linking them so both stay synchronized in **$O(1)$**.
 
-Put direct **iterators/pointers** inside the card catalog pointing onto the shelf, and lookup, promotion, and eviction all run in **$O(1)$**. Every $O(1)$ data structure design problem relies on this composition idea:
+## Data-Structure Composition Matrix
 
-> *Identify the two conflicting operations. Pick Structure A to make Operation 1 fast, Structure B to make Operation 2 fast, and store handles connecting them so both stay synchronized.*
+| Operation Goal | Structure A | Structure B | Handle Stored | Ops |
+| :--- | :--- | :--- | :--- | :--- |
+| Deep-clone cyclic/random links | Original list | Interleaved clones | `orig->next == copy` | $O(n)$ / $O(1)$ |
+| Cache with recency eviction | `unordered_map` | Doubly Linked List | `key -> list::iterator` | $O(1)$ |
+| Set with uniform `getRandom` | `vector<int>` | `unordered_map` | `val -> vector index` | $O(1)$ |
+| Cache with frequency eviction | `keyMap` + `minFreq` | `freq -> DLL` map | `key -> {val, freq, it}` | $O(1)$ |
+| Prefix & dictionary queries | 26-ary Trie node | `isEnd` flag | `child[c - 'a']` ptr | $O(L)$ |
 
-For dictionaries of strings, a **Trie (Prefix Tree)** applies structural sharing: instead of hashing whole words independently, shared prefixes share tree paths so lookup depends only on **query length $L$**, never on dictionary size $N$.
+### Trie vs. Hash Map Trade-Offs
 
----
+| Metric | Hash Map (`unordered_set`) | Standard Trie (`child[26]`) |
+| :--- | :--- | :--- |
+| **Exact word lookup** | $O(L)$ avg ($O(N \cdot L)$ worst) | **$O(L)$ worst-case** |
+| **Prefix check (`startsWith`)** | $O(N \cdot L)$ scan | **$O(L)$** |
+| **Wildcard / autocomplete** | Inefficient | **Natural DFS walk** |
+| **Memory usage** | Compact (strings once) | High (`26` ptrs per node) |
+| **Hash collisions** | Possible | **Zero** |
 
-## When to Use This Pattern
+## Concept Guides & Implementations
 
-| Requirement / Cue | Composed Design | Why Each Piece Is Needed | When NOT to Use |
-|---|---|---|---|
-| Deep-copy linked list with arbitrary `random` pointers | HashMap `old` $\rightarrow$ `new`, or **$O(1)$ interleave** | Preserves arbitrary forward/backward pointer topology | Standard singly linked list (1-pass copy suffices) |
-| Key-value cache with `get`/`put` and **LRU eviction** in $O(1)$ | HashMap + **Doubly Linked List** | Map finds nodes in $O(1)$; DLL relinks/evicts in $O(1)$ | No eviction or FIFO order (queue + map suffices) |
-| `insert`, `remove`, uniform **`getRandom`** in $O(1)$ | `vector` + **index HashMap** | Vector supports $O(1)$ random index; map enables swap-with-last removal | Duplicates allowed (map value $\rightarrow$ set of indices) |
-| Dictionary supporting `insert`, `search`, **`startsWith`** | **Trie** (26-child nodes + `isEnd`) | Prefix sharing gives $O(L)$ independent of word count $N$ | Exact lookups only (`unordered_set` is simpler) |
-| Dictionary supporting **wildcard `.`** queries | **Trie** + DFS backtracking | Exact letters take 1 edge; `.` branches only over active children | General regex (`*`, `+`) $\rightarrow$ NFA/DP matching |
+### 1. Three-Pass Interleave Cloning
 
----
+> **Level: Core**
 
-## Deep Concepts
-
-### 1. Pointer-Preserving Cloning (LC 138: Copy List with Random Pointer)
-
-Every node holds `next` plus a `random` pointer targeting any node (forward, backward, self, or `nullptr`). A single-pass copy cannot set `random` when the target clone does not yet exist.
-
-**Approach A: Hash Map ($O(n)$ extra space):**
-- Pass 1: allocate each clone and record `mp[orig] = copy`.
-- Pass 2: wire `mp[cur]->next = mp[cur->next]` and `mp[cur]->random = mp[cur->random]`.
-
-**Approach B: Interleave / Weave ($O(1)$ extra space):**
-Instead of storing `orig` $\rightarrow$ `copy` in a hash map, place each clone immediately *after* its original node so `orig->next` **is** its clone:
-1. **Weave:** Insert `copy` right between `cur` and `cur->next`: `A` $\rightarrow$ `A'` $\rightarrow$ `B` $\rightarrow$ `B'`.
-2. **Wire `random`:** Whenever `cur->random != nullptr`, `cur->random->next` is guaranteed to be the clone of `cur->random`. Assign `cur->next->random = cur->random->next`.
-3. **Unweave:** Restore original `next` links while detaching clones into the result list.
+When nodes carry arbitrary `random` pointers (forward, backward, self, or `nullptr`), a single-pass copy cannot link targets that do not yet exist. Placing each clone directly after its original replaces an $O(n)$ hash map with a single `.next` lookup.
 
 <figure class="diagram-figure">
-<svg width="680" viewBox="0 0 680 264" class="diagram-svg" role="img" aria-label="Three-pass interleave technique for Copy List with Random Pointer">
+<svg width="680" viewBox="0 0 680 264" class="diagram-svg" role="img" aria-label="Three-pass interleave technique for cloning a list with random pointers">
   <defs>
     <marker id="ch17-wv-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
@@ -103,14 +93,50 @@ Instead of storing `orig` $\rightarrow$ `copy` in a hash map, place each clone i
   <text x="317" y="247" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">B'</text>
   <text x="372" y="229" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Original intact · O(n) time, O(1) space</text>
 </svg>
-<figcaption>LC 138 interleave trick: placing each clone directly after its original replaces the hash map with a single .next dereference.</figcaption>
+<figcaption>Placing each clone right after its original eliminates the need for an orig → copy hash map.</figcaption>
 </figure>
 
-### 2. Hash Map + Doubly Linked List (LC 146: LRU Cache)
+| Pass | Action | Chain State |
+| :---: | :--- | :--- |
+| 1 | Insert clone right after each original | `A -> A' -> B -> B' -> null` |
+| 2 | Wire `cur->next->random = cur->random->next` | `A'->random = B'` |
+| 3 | Restore `cur->next` and extract clones | `orig: A -> B`, `copy: A' -> B'` |
 
-An **LRU (Least Recently Used) Cache** holds up to `capacity` key-value pairs. Every `get(key)` and `put(key, value)` counts as *using* that key, promoting it to **most recently used (MRU)**. Inserting a new key at full capacity evicts the **least recently used (LRU)** key, all in **$O(1)$**.
+```cpp
+// Time: O(n) | Space: O(1) extra (excluding cloned nodes)
+Node* copyRandomList(Node* head) {
+    if (!head) return nullptr;
+    for (Node* cur = head; cur; ) {               // Pass 1: weave clones
+        Node* copy = new Node(cur->val);
+        copy->next = cur->next;
+        cur->next = copy;
+        cur = copy->next;
+    }
+    for (Node* cur = head; cur; cur = cur->next->next) { // Pass 2: wire random
+        if (cur->random) cur->next->random = cur->random->next;
+    }
+    Node dummy(0), *tail = &dummy;
+    for (Node* cur = head; cur; ) {               // Pass 3: split lists
+        Node* copy = cur->next;
+        cur->next = copy->next;
+        tail->next = copy;
+        tail = copy;
+        cur = cur->next;
+    }
+    return dummy.next;
+}
+```
 
-A **doubly** linked list is required because unlinking an interior node found by the hash map needs `prev` as well as `next` (`node->prev->next = node->next`). In C++, `std::list` gives a doubly linked list where `dq.splice(dq.begin(), dq, it)` relinks any node to the front in **$O(1)$ without reallocating or invalidating iterators**.
+- **Code walkthrough:** Guard `if (cur->random)` in Pass 2 before dereferencing `cur->random->next`. Pass 3 restores every original `next` link before returning `dummy.next`.
+- **Practice:** [138. Copy List with Random Pointer](../solutions/lc-0138.md)
+
+### 2. Least Recently Used (LRU) Cache
+
+> **Level: Core**
+
+An **LRU Cache** supports `get(key)` and `put(key, value)` in **$O(1)$**, promoting accessed items to **MRU (front)** and evicting **LRU (back)** when full. Pairing `unordered_map<key, list::iterator>` with `std::list<pair<int,int>>` keeps every operation $O(1)$.
+
+> **Iterator Invalidation Guarantee:** Unlike `vector` or `deque`, `std::list::splice` only rewires internal `prev`/`next` node pointers — **no node is copied, freed, or reallocated**, so **every iterator stored inside `unordered_map` remains valid forever** until that node is explicitly erased on eviction.
 
 <figure class="diagram-figure">
 <svg width="680" viewBox="0 0 680 218" class="diagram-svg" role="img" aria-label="LRU Cache architecture combining HashMap with Doubly Linked List">
@@ -149,26 +175,61 @@ A **doubly** linked list is required because unlinking an interior node found by
   <text x="211" y="200" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">MRU (front)</text>
   <text x="491" y="200" text-anchor="middle" fill="var(--text-secondary)" font-family="'Reddit Sans', sans-serif" font-size="15">LRU (evict back)</text>
 </svg>
-<figcaption>LRU Cache: the hash map jumps straight to any list node in O(1), while the doubly linked list promotes hits to the front and evicts from the back in O(1).</figcaption>
+<figcaption>Each list node stores {key, val} so eviction can erase dq.back().first from the hash map in O(1).</figcaption>
 </figure>
-
-Step through `get`/`put` promotions and tail evictions interactively:
 
 <div class="viz-widget" data-viz="lru-cache"></div>
 
-**Why store `{key, val}` in each list node?** On eviction, we pop `dq.back()`. We need `dq.back().first` (the key) to delete the evicted entry from the hash map in $O(1)$.
+| Op (`cap=2`) | List (`MRU -> LRU`) | Output | Note |
+| :--- | :--- | :---: | :--- |
+| `put(1,1)` | `[(1,1)]` | — | Push front |
+| `put(2,2)` | `[(2,2),(1,1)]` | — | `2` newest |
+| `get(1)` | `[(1,1),(2,2)]` | `1` | `splice` key `1` to front |
+| `put(3,3)` | `[(3,3),(1,1)]` | — | Evict `(2,2)`, erase `2` from map |
+| `put(1,99)` | `[(1,99),(3,3)]` | — | Update in place, **no eviction** |
 
-### 3. Dynamic Array + Index Map (LC 380: Insert Delete GetRandom O(1))
+```cpp
+// get / put: O(1) | Space: O(capacity)
+class LRUCache {
+    int cap;
+    list<pair<int, int>> dq;                      // {key, val}: front = MRU
+    unordered_map<int, list<pair<int, int>>::iterator> mp;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        auto it = mp.find(key);
+        if (it == mp.end()) return -1;
+        dq.splice(dq.begin(), dq, it->second);    // O(1), preserves iterators
+        return it->second->second;
+    }
+    void put(int key, int value) {
+        auto it = mp.find(key);
+        if (it != mp.end()) {                     // update existing -> no evict
+            it->second->second = value;
+            dq.splice(dq.begin(), dq, it->second);
+            return;
+        }
+        if ((int)dq.size() == cap) {
+            mp.erase(dq.back().first);            // erase BEFORE pop_back!
+            dq.pop_back();
+        }
+        dq.emplace_front(key, value);
+        mp[key] = dq.begin();
+    }
+};
+```
 
-A hash set cannot select a uniformly random element in $O(1)$, while a `vector` shifts elements in $O(n)$ when deleting from the middle. Because set order does not matter, delete `val` at `idx = mp[val]` by **swapping with the tail**:
-1. Copy `last = arr.back()` into `arr[idx]`.
-2. Update `mp[last] = idx`.
-3. Call `arr.pop_back()` and `mp.erase(val)`.
+- **Code walkthrough:** Always check `mp.find(key)` first inside `put` so overwriting an existing key at full capacity promotes it without wrongly evicting the tail. Always call `mp.erase(dq.back().first)` *before* `dq.pop_back()`.
+- **Practice:** [146. LRU Cache](../solutions/lc-0146.md)
 
-Updating `arr[idx]` and `mp[last]` **before** erasing `val` handles `val == last` cleanly with zero special cases.
+### 3. Swap-with-Last Dynamic Set
+
+> **Level: Core**
+
+Pairing a contiguous `vector<int>` (for $O(1)$ uniform `getRandom()`) with an `unordered_map<int, int>` storing each value's index enables $O(1)$ deletion by overwriting the victim slot with `arr.back()` and popping the tail.
 
 <figure class="diagram-figure">
-<svg width="700" viewBox="0 0 700 208" class="diagram-svg" role="img" aria-label="RandomizedSet swap-with-last O(1) deletion diagram">
+<svg width="700" viewBox="0 0 700 208" class="diagram-svg" role="img" aria-label="Swap-with-last O(1) vector deletion diagram">
   <defs>
     <marker id="ch17-rs-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--accent-color)"/>
@@ -207,19 +268,51 @@ Updating `arr[idx]` and `mp[last]` **before** erasing `val` handles `val == last
   <text x="486" y="132" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">1</text>
   <text x="550" y="132" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">2</text>
   <text x="526" y="162" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">mp: 10→0, 40→1, 30→2</text>
-  <text x="350" y="194" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Write arr[idx] and mp[last] before erasing val (handles val == last automatically)</text>
+  <text x="350" y="194" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Update arr[idx] &amp; mp[last] before erasing val</text>
 </svg>
-<figcaption>Swap-with-last turns O(n) vector deletion into O(1) while keeping all remaining elements packed contiguously for uniform getRandom().</figcaption>
+<figcaption>Updating mp[last] before erasing val handles removing the last (or only) element automatically.</figcaption>
 </figure>
 
-### 4. Trie / Prefix Tree (LC 208: Implement Trie)
+| Step | Action (`remove(20)`) | `arr` | `mp` |
+| :---: | :--- | :--- | :--- |
+| 0 | Start | `[10, 20, 30, 40]` | `10:0, 20:1, 30:2, 40:3` |
+| 1 | `arr[1] = 40; mp[40] = 1;` | `[10, 40, 30, 40]` | `10:0, 20:1, 30:2, 40:1` |
+| 2 | `arr.pop_back(); mp.erase(20);` | `[10, 40, 30]` | `10:0, 40:1, 30:2` |
 
-A **Trie** stores strings in a prefix tree where edges correspond to characters and every node marks `isEnd` if the root-to-node prefix is a complete inserted word:
-- **`insert(word)`:** Walk from `root`, allocating missing child nodes, then mark the final node `isEnd = true`.
-- **`startsWith(prefix)`:** Walk the prefix; return `true` if the path stays non-null.
-- **`search(word)`:** Same walk, **plus** require `node->isEnd == true`. After inserting `"dog"`, `startsWith("do")` is `true` while `search("do")` is `false`.
+```cpp
+// insert / remove / getRandom: O(1) avg | Space: O(n)
+class RandomizedSet {
+    vector<int> arr;
+    unordered_map<int, int> mp;
+public:
+    bool insert(int val) {
+        if (mp.count(val)) return false;
+        mp[val] = (int)arr.size();
+        arr.push_back(val);
+        return true;
+    }
+    bool remove(int val) {
+        auto it = mp.find(val);
+        if (it == mp.end()) return false;
+        int idx = it->second, last = arr.back();
+        arr[idx] = last;
+        mp[last] = idx;                           // update BEFORE erase
+        arr.pop_back();
+        mp.erase(it);                             // safe even if val == last
+        return true;
+    }
+    int getRandom() { return arr[rand() % arr.size()]; }
+};
+```
 
-All three operations run in $O(L)$ where $L$ is the query string length, independent of how many words are stored. For lowercase English letters, `Node* child[26] = {}` avoids hashing overhead; for larger alphabets, use `unordered_map<char, Node*>`.
+- **Code walkthrough:** Calling `mp[last] = idx` before `mp.erase(it)` prevents accidentally re-inserting `val` when `val == last`. (Note: `mp.erase(it)` uses the iterator found earlier — if you erased by value after `mp[last] = idx`, it works identically.)
+- **Practice:** [380. Insert Delete GetRandom O(1)](../solutions/lc-0380.md)
+
+### 4. Prefix Tree (Trie) & Wildcard Backtracking
+
+> **Level: Core** (Wildcard DFS: `Intermediate`)
+
+A **Trie** shares common prefixes along root-to-node paths so `insert`, `search`, and `startsWith` all run in **$O(L)$** regardless of dictionary size $N$. Wildcard `.` simply branches DFS over all non-null children.
 
 <figure class="diagram-figure">
 <svg width="680" viewBox="0 0 680 246" class="diagram-svg" role="img" aria-label="Trie prefix tree containing cat, car, do, and dog">
@@ -253,137 +346,26 @@ All three operations run in $O(L)$ where $L$ is the query string length, indepen
   <text x="20" y="38" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Accent * = isEnd (word)</text>
   <text x="20" y="60" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Prefix "ca" stored once</text>
 </svg>
-<figcaption>Trie after inserting "cat", "car", "do", and "dog": words share prefix nodes, and isEnd separates valid words from mere prefixes.</figcaption>
+<figcaption>isEnd separates complete words ("do") from bare prefixes ("ca").</figcaption>
 </figure>
-
-Step through character-by-character Trie insertion and prefix lookup:
 
 <div class="viz-widget" data-viz="trie-insert"></div>
 
-### 5. Wildcard DFS Backtracking on a Trie (LC 211: Add and Search Words)
-
-When queries include wildcard `.` matching any single character (such as `".ad"`), a simple loop cannot branch. Run DFS from `(idx, node)`:
-- Base case `idx == word.size()`: return `node->isEnd`.
-- Exact character `c != '.'`: follow `node->child[c - 'a']` directly.
-- Wildcard `c == '.'`: iterate all 26 children; if `node->child[k]` is non-null and `dfs(idx + 1, node->child[k])` returns `true`, short-circuit `true`.
-
-Known characters prune non-matching branches immediately, while an all-dot query explores at most all existing trie nodes up to depth $L$.
-
----
-
-## Templates (C++)
-
-### Copy List with Random Pointer: O(1) Space Weave (LC 138)
-
-```cpp
-// Time: O(n) | Space: O(1) extra (excluding cloned nodes)
-Node* copyRandomList(Node* head) {
-    if (!head) return nullptr;
-    // Pass 1: weave each clone right after its original
-    for (Node* cur = head; cur; ) {
-        Node* copy = new Node(cur->val);
-        copy->next = cur->next;
-        cur->next = copy;
-        cur = copy->next;
-    }
-    // Pass 2: wire random pointers via adjacent clone node
-    for (Node* cur = head; cur; cur = cur->next->next) {
-        if (cur->random)
-            cur->next->random = cur->random->next;
-    }
-    // Pass 3: separate original and cloned lists
-    Node dummy(0);
-    Node* tail = &dummy;
-    for (Node* cur = head; cur; ) {
-        Node* copy = cur->next;
-        cur->next = copy->next;     // restore original link
-        tail->next = copy;          // append clone to copy list
-        tail = copy;
-        cur = cur->next;
-    }
-    return dummy.next;
-}
-```
-
-### LRU Cache: `std::list` + `unordered_map` (LC 146)
-
-```cpp
-// get / put: O(1) | Space: O(capacity)
-class LRUCache {
-    int cap;
-    list<pair<int, int>> dq; // {key, val}: front = MRU, back = LRU
-    unordered_map<int, list<pair<int, int>>::iterator> mp;
-public:
-    LRUCache(int capacity) : cap(capacity) {}
-
-    int get(int key) {
-        auto it = mp.find(key);
-        if (it == mp.end()) return -1;
-        dq.splice(dq.begin(), dq, it->second); // move to front in O(1)
-        return it->second->second;
-    }
-
-    void put(int key, int value) {
-        auto it = mp.find(key);
-        if (it != mp.end()) {                  // update existing key → NO eviction
-            it->second->second = value;
-            dq.splice(dq.begin(), dq, it->second);
-            return;
-        }
-        if ((int)dq.size() == cap) {           // erase from map BEFORE pop_back
-            mp.erase(dq.back().first);
-            dq.pop_back();
-        }
-        dq.emplace_front(key, value);
-        mp[key] = dq.begin();
-    }
-};
-```
-
-### Insert Delete GetRandom O(1) (LC 380)
-
-```cpp
-// insert / remove / getRandom: O(1) average | Space: O(n)
-class RandomizedSet {
-    vector<int> arr;
-    unordered_map<int, int> mp; // val → index in arr
-public:
-    bool insert(int val) {
-        if (mp.count(val)) return false;
-        mp[val] = (int)arr.size();
-        arr.push_back(val);
-        return true;
-    }
-
-    bool remove(int val) {
-        auto it = mp.find(val);
-        if (it == mp.end()) return false;
-        int idx = it->second;
-        int last = arr.back();
-        arr[idx] = last;   // overwrite target with last element
-        mp[last] = idx;    // update moved element's index BEFORE erasing val
-        arr.pop_back();
-        mp.erase(it);      // safe even when val == last
-        return true;
-    }
-
-    int getRandom() {
-        return arr[rand() % arr.size()];
-    }
-};
-```
-
-### Standard Trie + Wildcard Search (LC 208 & LC 211)
+| Query (after inserting `"cat", "car", "do", "dog"`) | Path | Result |
+| :--- | :--- | :---: |
+| `startsWith("ca")` | `root -> c -> a` (non-null) | `true` |
+| `search("ca")` | `a->isEnd == false` | `false` |
+| `search("do")` | `o->isEnd == true` | `true` |
+| `searchWildcard(".ar")` | try all children -> `c -> a -> r*` | `true` |
 
 ```cpp
 // insert / search / startsWith: O(L) | Space: O(total chars * 26)
 class Trie {
     struct Node {
-        Node* child[26] = {}; // MUST zero-initialize
+        Node* child[26] = {};                     // MUST zero-initialize
         bool isEnd = false;
     };
     Node* root = new Node();
-
     Node* findNode(const string& s) const {
         Node* cur = root;
         for (char c : s) {
@@ -393,7 +375,6 @@ class Trie {
         }
         return cur;
     }
-
     bool dfsWild(const string& w, int idx, Node* node) const {
         if (!node) return false;
         if (idx == (int)w.size()) return node->isEnd;
@@ -412,58 +393,82 @@ public:
         }
         cur->isEnd = true;
     }
-    bool search(const string& word) const {
-        Node* n = findNode(word);
-        return n && n->isEnd; // complete word, not just prefix
+    bool search(const string& word) const { Node* n = findNode(word); return n && n->isEnd; }
+    bool startsWith(const string& prefix) const { return findNode(prefix) != nullptr; }
+    bool searchWildcard(const string& word) const { return dfsWild(word, 0, root); }
+};
+```
+
+- **Code walkthrough:** Zero-initializing `child[26] = {}` is mandatory in C++; without it, unallocated slots hold garbage pointers and crash immediately.
+- **Practice:** [208. Implement Trie](../solutions/lc-0208.md), [211. Design Add and Search Words](../solutions/lc-0211.md)
+
+### 5. Least Frequently Used (LFU) Cache
+
+> **Level: Intermediate**
+
+**LFU** evicts the key with the **lowest access frequency**, breaking ties by **LRU**. Layer `freq -> list<int>` buckets and a single `minFreq` integer on top of LRU for **$O(1)$** `get` and `put`:
+
+- **On hit (`touch`):** move key from `freqList[f]` to front of `freqList[f + 1]`. If `f == minFreq` and bucket `f` becomes empty, increment `minFreq`.
+- **On eviction:** pop `freqList[minFreq].back()` and delete it from `keyMap`. On fresh insert, reset `minFreq = 1`.
+- **Practice:** LC 460 (*LFU Cache*)
+
+### 6. Bitwise Trie (Maximum XOR Pair)
+
+> **Level: Advanced**
+
+Store non-negative integers bit-by-bit from **MSB (`30`) down to LSB (`0`)** in a binary Trie (`Node* child[2] = {}`). To maximize `num ^ y`, greedily follow the **opposite bit** `want = bit ^ 1` whenever that branch exists — setting bit `b` in the answer in **$O(31) = O(1)$** per query.
+
+| Bit `b` | `num` bit (`5 = 101`) | `want = bit ^ 1` | Branch Exists? | Answer Bit |
+| :---: | :---: | :---: | :---: | :---: |
+| `2` | `1` | `0` | Yes (from `2 = 010`) | `1` (`+4`) |
+| `1` | `0` | `1` | Yes | `1` (`+2`) |
+| `0` | `1` | `0` | Yes | `1` (`+1`) → **`7`** |
+
+```cpp
+// insert / maxXorWith: O(31) = O(1) | Total: O(n) | Space: O(n * 31)
+class BitTrie {
+    struct Node { Node* child[2] = {}; };
+    Node* root = new Node();
+public:
+    void insert(int num) {
+        Node* cur = root;
+        for (int b = 30; b >= 0; --b) {
+            int bit = (num >> b) & 1;
+            if (!cur->child[bit]) cur->child[bit] = new Node();
+            cur = cur->child[bit];
+        }
     }
-    bool startsWith(const string& prefix) const {
-        return findNode(prefix) != nullptr;
-    }
-    bool searchWildcard(const string& word) const { // LC 211
-        return dfsWild(word, 0, root);
+    int maxXorWith(int num) const {
+        Node* cur = root;
+        int best = 0;
+        for (int b = 30; b >= 0; --b) {
+            int bit = (num >> b) & 1, want = bit ^ 1;
+            if (cur->child[want]) { best |= (1 << b); cur = cur->child[want]; }
+            else cur = cur->child[bit];
+        }
+        return best;
     }
 };
 ```
 
----
-
-## Worked Walkthrough
-
-Trace **LRUCache (`capacity = 2`)** step by step:
-
-| Operation | Hash Map keys | Doubly Linked List (`MRU` $\rightarrow$ `LRU`) | Output | Why |
-|---|---|---|---|---|
-| `put(1, 1)` | `{1}` | `[(1,1)]` | nil | Insert at front (MRU) |
-| `put(2, 2)` | `{1, 2}` | `[(2,2), (1,1)]` | nil | `2` is now newest |
-| `get(1)` | `{1, 2}` | `[(1,1), (2,2)]` | `1` | Hit: `splice` key `1` to MRU |
-| `put(3, 3)` | `{1, 3}` | `[(3,3), (1,1)]` | nil | Full: evict back `(2,2)`, insert `3` |
-| `get(2)` | `{1, 3}` | `[(3,3), (1,1)]` | `-1` | Key `2` was evicted |
-| `put(1, 99)` | `{1, 3}` | `[(1,99), (3,3)]` | nil | Update existing: move `1` to MRU, **no eviction** |
-
----
+- **Code walkthrough:** Because a higher bit $2^b$ always outweighs all lower bits combined ($2^b > 2^b - 1$), greedy MSB-to-LSB selection is provably optimal.
+- **Practice:** LC 421 (*Maximum XOR of Two Numbers in an Array*)
 
 ## Edge Cases & Pitfalls
 
-| Pitfall / Variation | Why It Breaks | Clean Fix |
-|---|---|---|
-| Updating existing key in `LRUCache::put` without promoting (or evicting) | Leaves recency stale or wrongly evicts when capacity is full | Handle existing key first: overwrite value, `splice` to front, `return` |
-| Calling `dq.pop_back()` before `mp.erase(dq.back().first)` | Reads freed memory / wrong key | Read `dq.back().first` and erase from `mp` **before** `pop_back()` |
-| Failing on `val == arr.back()` in `RandomizedSet::remove` | Erasing `val` before updating `mp[last]` breaks single-element removal | Write `arr[idx] = last; mp[last] = idx;` **then** `mp.erase(val)` |
-| Returning `true` for a prefix in `Trie::search` | `"app"` falsely matches when only `"apple"` was inserted | `startsWith` checks `n != nullptr`; `search` checks `n && n->isEnd` |
-| Uninitialized `Node* child[26]` in C++ | Garbage pointers cause immediate segfaults | Always write `Node* child[26] = {};` |
-| `cur->random == nullptr` in LC 138 weave | Dereferencing `cur->random->next` crashes | Guard with `if (cur->random)` in Pass 2 |
-| Variation: **LFU Cache** (Least Frequently Used) | Needs frequency buckets alongside recency | Map `freq` $\rightarrow$ DLL + track `minFreq` |
-
----
+| Pitfall / Edge Case | Why It Breaks | Clean Fix |
+| :--- | :--- | :--- |
+| Updating existing LRU key without promoting | Leaves stale recency or wrongly evicts | Check `mp.find` first: overwrite, `splice`, `return` |
+| `dq.pop_back()` before `mp.erase(...)` | Reads freed memory / wrong key | Erase `dq.back().first` from `mp` first |
+| Erasing `val` before `mp[last] = idx` | Breaks removing last/only element | Overwrite & update `mp[last]`, then erase |
+| Returning `true` for prefix in `Trie::search` | `"app"` falsely matches `"apple"` | Require `n && n->isEnd` |
+| Uninitialized `Node* child[26]` | Garbage pointers segfault | Always write `Node* child[26] = {};` |
 
 ## Key Takeaways
 
-1. **Compose complementary containers:** pair two structures with direct handles (`HashMap + DLL`, `HashMap + vector`) whenever one structure alone cannot hit $O(1)$ for every operation.
-2. **Eliminate edge cases structurally:** dummy head/tail sentinels simplify DLL links, and interleaving replaces an entire hash map in LC 138.
-3. **Respect cleanup ordering:** in `LRU`, erase from the map *before* `pop_back()`; in `RandomizedSet`, update `mp[last]` *before* erasing `val`.
-4. **Tries trade node memory for $O(L)$ prefix speed:** shared prefixes keep query time independent of dictionary size $N$.
-
----
+1. **Compose complementary structures with handles** (`HashMap + DLL`, `HashMap + vector`) whenever one container cannot hit $O(1)$ alone.
+2. **Respect cleanup ordering:** erase before `pop_back` in LRU; update `mp[last]` before erase in `RandomizedSet`.
+3. **Share prefixes for $O(L)$ queries:** Tries eliminate hash collisions and enable wildcard / bitwise greedy search.
 
 ## Problems in This Pattern
 

@@ -1,8 +1,10 @@
-# Chapter 11: Stack
+# Chapter 11: Stack & Queue
 
 > **Pattern 11 · 5 Problems · 2 Easy · 3 Medium**
 
-A **stack** restricts insertion and removal to one end (**Last-In, First-Out / LIFO**), while its linear siblings (**Queue**, **Circular Queue**, and **Deque**) handle **First-In, First-Out (FIFO)** and **double-ended** access in $O(1)$ time. That LIFO discipline matches function call stacks, bracket nesting, expression evaluation, and paused outer state.
+A **stack** enforces **Last-In, First-Out (LIFO)** access at one end, matching call stacks, brackets, and expression parsing.
+
+Its linear siblings (**Queue**, **Circular Queue**, and **Deque**) handle **FIFO** and **double-ended** access in $O(1)$ time.
 
 ## Core Intuition
 
@@ -14,6 +16,8 @@ Linear sequence adapters differ only in which ends support $O(1)$ operations:
 | **Queue** | FIFO (back in, front out) | `push`, `pop`, `front` | Linked list / segmented `deque` |
 | **Circular Queue** | Fixed-capacity FIFO ring | `enQueue`, `deQueue`, `Front`, `Rear` | Fixed array + `(idx + 1) % cap` |
 | **Deque** | Double-ended | `push_front`, `push_back`, `pop_front`, `pop_back` | Ring buffer / `std::deque` |
+
+Think of a **stack** as a pile of plates (only the top moves), a **queue** as a coffee-shop line (first in, first served), a **ring buffer** as a revolving sushi belt, and a **deque** as a train car with doors at both ends.
 
 Whenever a problem asks you to **"resolve the most recent unfinished item first, then resume the outer context,"** a stack processes every character once in $O(n)$ instead of repeatedly rescanning nested layers in $O(n^2)$.
 
@@ -35,12 +39,22 @@ Whenever a problem asks you to **"resolve the most recent unfinished item first,
 
 ## Deep Concepts
 
-### 1. Stack, Queue, Circular Queue (Ring Buffer) & Deque Fundamentals
+### 1. Stack, Queue, Circular Ring Buffer & Deque Fundamentals
 
-- **Array-Backed Stack:** Pushing and popping at the back of a `std::vector` gives $O(1)$ amortized `push`, $O(1)$ `pop`, and $O(1)$ `top`.
-- **Why Naive Array Queues Fail:** Removing from index `0` of a plain array shifts $n - 1$ elements left ($O(n)$), and advancing a `head` pointer without wrapping wastes all slots before `head`.
-- **Circular Queue (Ring Buffer):** Allocate a fixed array `buf(cap)` and wrap indices modulo capacity: `tail = (tail + 1) % cap` on enqueue, `head = (head + 1) % cap` on dequeue. Tracking an explicit `count` (or `size`) cleanly separates **empty (`count == 0`)** from **full (`count == cap`)** without wasting a sentinel slot.
-- **Deque (Double-Ended Queue):** Supports $O(1)$ push and pop at **both** front and back (`push_front`, `push_back`, `pop_front`, `pop_back`), combining stack and queue behavior and powering **Sliding Window Maximum** (Chapter 20).
+> **Level: Core**
+
+Four linear structures trade flexibility for predictable $O(1)$ end access:
+
+| Structure | Backing | Growth / Cap | Random Access? | Negative Wrap |
+| :--- | :--- | :--- | :---: | :--- |
+| **Stack** | `vector` / `deque` | Dynamic | No (top only) | N/A |
+| **Queue** | `deque` / linked list | Dynamic | No (front/back) | N/A |
+| **Circular Queue** | Fixed array `buf(cap)` | Fixed `cap` | Via offset | `(i - 1 + cap) % cap` |
+| **Deque** | Chunked array / ring | Dynamic | $O(1)$ (`dq[i]`) | `(i - 1 + cap) % cap` |
+
+- **Why naive array queues fail:** Removing from index `0` shifts $n - 1$ elements left ($O(n)$), and advancing `head` without wrap wastes leading slots.
+- **Explicit `count`:** Tracking `count` separates **empty (`0`)** from **full (`cap`)** without wasting a sentinel slot.
+- **Negative modulo trap:** In C++, `-1 % 5 == -1`. Always step backward around a ring with **`(idx - 1 + cap) % cap`**.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="780" viewBox="0 0 780 264" class="diagram-svg" role="img" aria-label="Comparison of Stack LIFO, Queue FIFO, Circular Queue ring buffer, and Deque double-ended access">
@@ -115,13 +129,27 @@ Whenever a problem asks you to **"resolve the most recent unfinished item first,
 <figcaption>All four linear adapters deliver O(1) operations by restricting access to the top, opposite ends, a modular ring, or both ends.</figcaption>
 </figure>
 
-Try every operation interactively across **Stack · Queue · Circular Queue · Deque** right here:
+**Stack (LIFO)** — last plate placed on top is the first plate you pick up:
 
 <div class="viz-widget" data-viz="stack-queue" data-mode="stack"></div>
 
-### 2. LIFO Matching & Nesting Order (`Valid Parentheses`, `LC 20`)
+**Queue (FIFO)** — first person into the line is the first person served:
 
-A bracket string is valid iff counts balance **and** nesting order matches (`([)]` balances counts but breaks nesting). Push the **expected closing bracket** (`')'` for `'('`, `'}'` for `'{'`, `']'` for `'['`). On any closing bracket, fail if `st.empty() || st.top() != c`; at the end, return `st.empty()`.
+<div class="viz-widget" data-viz="stack-queue" data-mode="queue"></div>
+
+**Circular Queue (Ring Buffer)** — when the tail hits the end of the array, wrap right back to index `0` like a conveyor belt:
+
+<div class="viz-widget" data-viz="stack-queue" data-mode="circular"></div>
+
+**Deque (Double-Ended Queue)** — doors open at both front and back in $O(1)$:
+
+<div class="viz-widget" data-viz="stack-queue" data-mode="deque"></div>
+
+### 2. LIFO Matching & Nesting Order
+
+> **Level: Core**
+
+A bracket string is valid iff counts balance **and** nesting order matches (`([)]` balances counts but breaks nesting). Push the **expected closing bracket** (`')'`, `'}'`, `']'`); on a closer, verify `st.top() == c` and pop.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="780" viewBox="0 0 780 225" class="diagram-svg" role="img" aria-label="LIFO stack trace matching valid parentheses ({[]}) step by step">
@@ -190,7 +218,9 @@ A bracket string is valid iff counts balance **and** nesting order matches (`([)
 <figcaption>Each opening bracket pushes onto the stack; each closing bracket must match and pop the top. Ending empty confirms validity.</figcaption>
 </figure>
 
-### 3. Queue Using Two Stacks & Amortized O(1) (`LC 232`)
+### 3. Queue Using Two Stacks & Amortized O(1)
+
+> **Level: Core**
 
 Reversing twice turns LIFO into FIFO. Push new items onto `in`. Only when `out` is empty, pour all items from `in` into `out`. Because every element is pushed onto `in` once, moved to `out` at most once, and popped from `out` at most once, total work over $m$ operations is $\le 4m$, giving **amortized $O(1)$** per operation.
 
@@ -239,7 +269,9 @@ Reversing twice turns LIFO into FIFO. Push new items onto `in`. Only when `out` 
 <figcaption>Lazy transfer (pour only when out is empty) preserves FIFO order and gives amortized O(1) time.</figcaption>
 </figure>
 
-### 4. Min Stack (`LC 155`), RPN (`LC 150`) & Decode String (`LC 394`)
+### 4. Auxiliary Stack State, Postfix Evaluation & Nested Decoding
+
+> **Level: Core**
 
 - **Min Stack:** Store `{val, minSoFar}` pairs on one stack (or a secondary `minSt` pushing when `val <= minSt.top()`). Popping automatically restores the previous minimum in $O(1)$.
 - **RPN Evaluation:** Pop the **right** operand `b` first, then the **left** operand `a`, and push `a op b` (crucial for `-` and `/`).
@@ -281,11 +313,74 @@ Reversing twice turns LIFO into FIFO. Push new items onto `in`. Only when `out` 
 <figcaption>Explicitly stacking (prevStr, repeatCount) mirrors the call stack in one left-to-right pass.</figcaption>
 </figure>
 
----
+### 5. Expression Evaluation: Infix, Postfix & Prefix Intuition
+
+> **Level: Intermediate**
+
+Arithmetic expressions come in three notations that differ in where each operator sits relative to its operands:
+
+| Notation | Example | Evaluation Order | Needs Parentheses? | How to Evaluate |
+| :--- | :--- | :--- | :---: | :--- |
+| **Infix** | `(3 + 4) * 5` | Operator **between** operands; uses precedence | Yes | Shunting-Yard (operator stack) or two stacks |
+| **Postfix (RPN)** | `3 4 + 5 *` | Operator **after** operands | No | Single operand stack, left $\rightarrow$ right |
+| **Prefix (Polish)** | `* + 3 4 5` | Operator **before** operands | No | Single operand stack, right $\rightarrow$ left (pop `a`, then `b`) |
+
+- **Why Postfix/Prefix are effortless:** Precedence is baked into token order. Postfix scans L $\rightarrow$ R (pop `b`, then `a`); Prefix scans R $\rightarrow$ L (pop `a`, then `b`).
+- **Precedence & Associativity Rules (Shunting-Yard):**
+
+| Operator | Precedence | Associativity | Pop Top While... |
+| :---: | :---: | :---: | :--- |
+| `+`, `-` | `1` | Left | `prec(top) >= prec(op)` |
+| `*`, `/` | `2` | Left | `prec(top) >= prec(op)` |
+| `^` | `3` | **Right** | `prec(top) > prec(op)` (strict!) |
+| `(` / `)` | Barrier | — | Push `(`, flush until `(` on `)` |
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 198" class="diagram-svg" role="img" aria-label="Shunting-yard conversion of 3 + 4 * 2 into postfix 3 4 2 * + using operator precedence stack">
+  <defs>
+    <marker id="ch11-shunt-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text x="390" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Shunting-Yard: "3 + 4 * 2" → Postfix "3 4 2 * +"</text>
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
+    <rect x="20" y="44" width="142" height="106" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+    <text x="91" y="68" font-weight="600" fill="var(--accent-color)">read 3, +</text>
+    <text x="91" y="96" fill="var(--text-secondary)">op: [ + ]</text>
+    <text x="91" y="126" fill="var(--text-primary)">out: 3</text>
+    <line x1="166" y1="97" x2="188" y2="97" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-shunt-arr)"/>
+    <rect x="192" y="44" width="166" height="106" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
+    <text x="275" y="68" font-weight="600" fill="var(--accent-color)">read 4, *</text>
+    <text x="275" y="96" fill="var(--text-secondary)">op: [ +, * ]</text>
+    <text x="275" y="126" fill="var(--text-primary)">out: 3 4</text>
+    <line x1="362" y1="97" x2="384" y2="97" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-shunt-arr)"/>
+    <rect x="388" y="44" width="162" height="106" rx="6" fill="var(--accent-color)" fill-opacity="0.14" stroke="var(--accent-color)" stroke-width="1.4"/>
+    <text x="469" y="68" font-weight="600" fill="var(--text-primary)">read 2</text>
+    <text x="469" y="96" fill="var(--text-secondary)">op: [ +, * ]</text>
+    <text x="469" y="126" fill="var(--text-primary)">out: 3 4 2</text>
+    <line x1="554" y1="97" x2="576" y2="97" stroke="var(--accent-color)" stroke-width="1.5" marker-end="url(#ch11-shunt-arr)"/>
+    <rect x="580" y="44" width="180" height="106" rx="6" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.6"/>
+    <text x="670" y="68" font-weight="600" fill="var(--text-primary)">flush stack</text>
+    <text x="670" y="96" fill="var(--text-secondary)">pop * then +</text>
+    <text x="670" y="126" font-weight="600" fill="var(--accent-color)">3 4 2 * +</text>
+  </g>
+  <text x="390" y="178" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-tertiary)">Because prec(*) &gt; prec(+), '*' waits on top of '+' instead of popping it early.</text>
+</svg>
+<figcaption>An operator stack delays lower-precedence operators until higher-precedence operations emit, eliminating parentheses in O(n).</figcaption>
+</figure>
 
 ## Templates (C++)
 
-### Circular Queue (Ring Buffer) & Deque Usage
+### Circular Queue (Ring Buffer)
+
+Fixed-capacity FIFO buffer using modular wraparound `(idx + 1) % cap` and an explicit `count` so empty (`0`) and full (`cap`) never collide.
+
+| Op | `buf` (`cap = 3`) | `head` | `tail` | `count` | Return |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `enQueue(1, 2, 3)` | `[1, 2, 3]` | `0` | `0` (wrapped) | `3` | `true` |
+| `deQueue()` | `[1, 2, 3]` | `1` | `0` | `2` | `true` |
+| `enQueue(4)` | **`[4, 2, 3]`** | `1` | `1` | `3` | `true` |
+| `rear()` | `buf[(1-1+3)%3]` | `1` | `1` | `3` | **`4`** |
 
 ```cpp
 // Fixed-capacity Ring Buffer: all ops O(1) | Space: O(cap)
@@ -312,8 +407,25 @@ public:
     bool isEmpty() const { return count == 0; }
     bool isFull()  const { return count == cap; }
 };
+```
 
-// STL Stack, Queue & Deque basics
+**Code Walkthrough:**
+- **Explicit `count`:** Avoids reserving an empty sentinel slot; `count == 0` is empty and `count == cap` is full.
+- **Negative wrap guard:** `(tail - 1 + cap) % cap` returns `cap - 1` when `tail == 0` instead of `-1`.
+- **Complexity & pitfall:** All operations $O(1)$ time, $O(cap)$ space; forgetting `count == cap` silently overwrites live data.
+
+### STL Linear Adapters (`stack`, `queue`, `deque`)
+
+Quick usage pattern for C++ standard adapters — every end operation runs in **$O(1)$** (amortized for `vector`-backed `stack`).
+
+| Call | Container State | Front / Top | Back |
+| :--- | :--- | :---: | :---: |
+| `st.push(1); st.pop();` | `[]` | — | — |
+| `dq.push_front(1);` | `[1]` | `1` | `1` |
+| `dq.push_back(2);` | `[1, 2]` | `1` | `2` |
+| `dq.pop_front(); dq.pop_back();` | `[]` | — | — |
+
+```cpp
 void linearAdaptersDemo() {
     stack<int> st;   st.push(1); st.pop();
     queue<int> q;    q.push(1);  q.pop();
@@ -322,10 +434,23 @@ void linearAdaptersDemo() {
 }
 ```
 
-### Bracket Matching (`LC 20`) & Decode String (`LC 394`)
+**Code Walkthrough:**
+- **Pop returns `void`:** Always read `st.top()` / `q.front()` *before* calling `pop()`.
+- **Chunked `std::deque`:** Grows at both ends without copying existing elements, unlike `vector::insert(begin(), x)` ($O(n)$).
+
+### Expected-Closer Bracket Matching
+
+Push the **expected closing bracket** on every opener so each closer verifies one exact equality against `st.top()`.
+
+| `c` | Action | Stack (bottom → top) |
+| :---: | :--- | :--- |
+| `'('` | Push `')'` | `[')']` |
+| `'{'` | Push `'}'` | `[')', '}']` |
+| `'}'` | Matches top → pop | `[')']` |
+| `')'` | Matches top → pop | **`[]` → `true`** |
 
 ```cpp
-// LC 20: Time: O(n) | Space: O(n)
+// Time: O(n) | Space: O(n)
 bool isValid(const string& s) {
     stack<char> st;
     for (char c : s) {
@@ -339,8 +464,29 @@ bool isValid(const string& s) {
     }
     return st.empty();
 }
+```
 
-// LC 394: Time: O(output length) | Space: O(output length)
+**Code Walkthrough:**
+- **Empty guard before `top()`:** Rejects leading closers like `")("` safely without UB.
+- **Final `st.empty()`:** Rejects unclosed openers like `"((("`.
+- **Complexity:** $O(n)$ time, $O(n)$ space.
+
+**Practice:**
+- [20. Valid Parentheses](../solutions/lc-0020.md)
+
+### Nested String Decoding
+
+Save `{prevStr, repeatCount}` on `'['` and expand `prev + repeat(cur, k)` on `']'`, mirroring recursive call frames iteratively.
+
+| Char(s) | `num` | `cur` | Stack (top rightmost) |
+| :---: | :---: | :--- | :--- |
+| `"3["` | `0` | `""` | `[("", 3)]` |
+| `"a2["` | `0` | `""` | `[("", 3), ("a", 2)]` |
+| `"c]"` | `0` | `"acc"` | `[("", 3)]` |
+| `"]"` | `0` | **`"accaccacc"`** | `[]` |
+
+```cpp
+// Time: O(output length) | Space: O(output length)
 string decodeString(const string& s) {
     stack<pair<string, int>> st;
     string cur;
@@ -366,10 +512,27 @@ string decodeString(const string& s) {
 }
 ```
 
-### Queue Using Two Stacks (`LC 232`) & Min Stack (`LC 155`)
+**Code Walkthrough:**
+- **Multi-digit parser:** `num = num * 10 + (c - '0')` handles counts like `"12[a]"`, not just single digits.
+- **`expanded.reserve(...)`:** Prevents repeated reallocations while duplicating `cur` `k` times.
+- **Complexity & pitfall:** $O(\text{output length})$ time/space; forgetting `num = 0` on `'['` corrupts nested multipliers.
+
+**Practice:**
+- [394. Decode String](../solutions/lc-0394.md)
+
+### Queue Using Two Stacks
+
+Push into `in`; lazily pour `in` $\rightarrow$ `out` **only when `out` is empty** so every element moves at most once.
+
+| Op | `in` (top right) | `out` (top right) | Output |
+| :--- | :--- | :--- | :---: |
+| `push(1, 2)` | `[1, 2]` | `[]` | — |
+| `pop()` (`shift`) | `[]` | `[2]` | **`1`** |
+| `push(3)` | `[3]` | `[2]` | — |
+| `pop()` (no shift) | `[3]` | `[]` | **`2`** |
 
 ```cpp
-// LC 232: push: O(1) | pop/peek: amortized O(1) | Space: O(n)
+// push: O(1) | pop/peek: amortized O(1) | Space: O(n)
 class MyQueue {
     stack<int> in, out;
     void shift() {
@@ -385,8 +548,28 @@ public:
     int peek() { shift(); return out.top(); }
     bool empty() { return in.empty() && out.empty(); }
 };
+```
 
-// LC 155: all ops O(1) | Space: O(n)
+**Code Walkthrough:**
+- **`if (!out.empty()) return;`:** Critical invariant — pouring into a non-empty `out` destroys FIFO order and breaks amortized $O(1)$.
+- **Amortized proof:** Every element sees at most 1 push to `in`, 1 pop/push transfer, and 1 pop from `out` ($\le 4m$ ops over $m$ calls).
+
+**Practice:**
+- [232. Implement Queue using Stacks](../solutions/lc-0232.md)
+
+### Running-Minimum Stack
+
+Store `{val, minSoFar}` pairs directly on the stack so every `pop()` restores the previous minimum in **$O(1)$**.
+
+| Op | Stack `{val, min}` (top right) | `getMin()` |
+| :--- | :--- | :---: |
+| `push(5)` | `[(5,5)]` | `5` |
+| `push(3)` | `[(5,5), (3,3)]` | `3` |
+| `push(7)` | `[(5,5), (3,3), (7,3)]` | `3` |
+| `pop()` | `[(5,5), (3,3)]` | `3` |
+
+```cpp
+// all ops O(1) | Space: O(n)
 class MinStack {
     stack<pair<int, int>> st;
 public:
@@ -399,6 +582,103 @@ public:
     int getMin() { return st.top().second; }
 };
 ```
+
+**Code Walkthrough:**
+- **Snapshot invariant:** Each frame remembers the minimum across everything at or below it, eliminating duplicate-min bugs on `pop()`.
+- **Complexity & trade-off:** $O(1)$ worst-case per op, $O(n)$ space (using a second `minSt` saves memory on increasing sequences if pushing `<=`).
+
+**Practice:**
+- [155. Min Stack](../solutions/lc-0155.md)
+
+### Postfix (RPN) Evaluation
+
+Push numbers onto a `long long` stack; on each operator pop **right operand `b` first**, then **left operand `a`**, and push `a op b`.
+
+| Token | Action | Stack (bottom → top) |
+| :---: | :--- | :--- |
+| `"4"`, `"13"`, `"5"` | Push operands | `[4, 13, 5]` |
+| `"/"` | Pop `b=5`, `a=13` → push `13/5=2` | `[4, 2]` |
+| `"+"` | Pop `b=2`, `a=4` → push `4+2=6` | **`[6]`** |
+
+```cpp
+// Time: O(n) | Space: O(n)
+int evalRPN(const vector<string>& tokens) {
+    stack<long long> st;
+    for (const string& tok : tokens) {
+        if (tok == "+" || tok == "-" || tok == "*" || tok == "/") {
+            long long b = st.top(); st.pop();      // right operand FIRST
+            long long a = st.top(); st.pop();      // left operand SECOND
+            if (tok == "+")      st.push(a + b);
+            else if (tok == "-") st.push(a - b);
+            else if (tok == "*") st.push(a * b);
+            else                 st.push(a / b);   // truncates toward 0 in C++
+        } else {
+            st.push(stoll(tok));
+        }
+    }
+    return static_cast<int>(st.top());
+}
+```
+
+**Code Walkthrough:**
+- **Operand order:** For `-` and `/`, popping `b` first ensures `a - b` and `a / b` match input order.
+- **`long long` stack:** Prevents overflow on intermediate multiplications before a final division.
+- **Complexity:** $O(n)$ time, $O(n)$ space.
+
+**Practice:**
+- [150. Evaluate Reverse Polish Notation](../solutions/lc-0150.md)
+
+### Infix-to-Postfix Conversion (Shunting-Yard)
+
+Convert parenthesized infix expressions to parenthesis-free postfix using an operator precedence stack (`>` for right-associative `^`, `>=` for `+ - * /`).
+
+| Token | Action | `ops` Stack | `out` |
+| :---: | :--- | :--- | :--- |
+| `3` | Emit operand | `[]` | `"3"` |
+| `+` | Push `+` | `['+']` | `"3"` |
+| `4` | Emit operand | `['+']` | `"34"` |
+| `*` | `prec('*') > prec('+')` → push | `['+', '*']` | `"34"` |
+| `2` | Emit operand | `['+', '*']` | `"342"` |
+| EOF | Flush stack | `[]` | **`"342*+"`** |
+
+```cpp
+// Single-digit infix -> postfix | Time: O(n) | Space: O(n)
+int prec(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    if (op == '^')              return 3;
+    return 0;
+}
+
+string infixToPostfix(const string& s) {
+    stack<char> ops;
+    string out;
+    for (char c : s) {
+        if (isspace(static_cast<unsigned char>(c))) continue;
+        if (isalnum(static_cast<unsigned char>(c))) {
+            out += c;
+        } else if (c == '(') {
+            ops.push(c);
+        } else if (c == ')') {
+            while (!ops.empty() && ops.top() != '(') { out += ops.top(); ops.pop(); }
+            if (!ops.empty()) ops.pop();           // discard '('
+        } else {
+            while (!ops.empty() && ops.top() != '(' &&
+                   (prec(ops.top()) > prec(c) || (prec(ops.top()) == prec(c) && c != '^'))) {
+                out += ops.top(); ops.pop();
+            }
+            ops.push(c);
+        }
+    }
+    while (!ops.empty()) { out += ops.top(); ops.pop(); }
+    return out;
+}
+```
+
+**Code Walkthrough:**
+- **Associativity check:** `c != '^'` pops equal-precedence left-associative ops (`+ - * /`), while keeping right-associative `^` stacked (`2^3^2` → `232^^`).
+- **Parenthesis barrier:** Stopping at `'('` prevents inner expressions from flushing outer operators prematurely.
+- **Complexity:** $O(n)$ time, $O(n)$ space; feed output directly into `evalRPN` to evaluate arbitrary infix strings.
 
 ---
 
@@ -429,6 +709,8 @@ Result: `6`.
 | Pouring `in` $\rightarrow$ `out` when `out` is non-empty | Breaks FIFO order and degrades `pop()` to $O(n)$ | Add `if (!out.empty()) return;` in `shift()` |
 | Negative wrap in Circular Queue `rear()` | `(tail - 1) % cap` is `-1` when `tail == 0` | Use `(tail - 1 + cap) % cap` |
 | Pushing only `<` in separate `minSt` | Popping duplicate min erases it prematurely | Use `val <= minSt.top()` |
+| Popping right-associative `^` on equal precedence in Shunting-Yard | `2^3^2` evaluates as `(2^3)^2` instead of `2^(3^2)` | Use `>` for `^`, `>=` for left-associative `+ - * /` |
+| Intermediate `int` overflow in RPN | Products before final division may exceed 32-bit `int` | Store operands in `stack<long long>` |
 
 ---
 
@@ -438,6 +720,7 @@ Result: `6`.
 2. **Circular Queue avoids shifting:** modular indexing `(idx + 1) % cap` + `count` gives true $O(1)$ ring-buffer FIFO.
 3. **Pop right before left:** in binary operator evaluation, the stack top is the right operand `b`.
 4. **Lazy transfer makes FIFO from LIFO:** pouring `in` $\rightarrow$ `out` only when `out` is empty yields amortized $O(1)$.
+5. **Shunting-yard eliminates precedence bugs:** delay lower-precedence operators on a stack to turn infix into parenthesis-free postfix in $O(n)$.
 
 ---
 

@@ -26,13 +26,18 @@ Characters are small integers under the hood. In ASCII, `'a'` is `97`, `'z'` is 
 
 ## Deep Concepts
 
-### 1. Character Codes, Mutability & Safe `<cctype>`
+### 1. Character Codes, Mutability & Small String Optimization (SSO)
 
-In C++ you can swap and overwrite `s[i]` directly, just like a `vector<char>`. Watch out for three C++ traps:
+> **Tier:** `Core`
 
-1. **String concatenation trap:** `s += c` and `s.push_back(c)` append in $O(1)$ amortized time. `s = s + c` copies the whole string every step ($O(n^2)$ total).
-2. **`unsigned char` cast for `<cctype>`:** On platforms where `char` is signed, passing a negative byte to `isalnum(c)` or `tolower(c)` is undefined behavior. Always write `isalnum(static_cast<unsigned char>(c))` and `tolower(static_cast<unsigned char>(c))`.
-3. **Size underflow:** `s.size()` returns unsigned `size_t`. On an empty string, `s.size() - 1` wraps to $2^{64} - 1$. Cast to `int` or guard `s.empty()`.
+In C++, `std::string` is a **mutable**, contiguous byte buffer (unlike immutable strings in Java/Python/JS). Two internal details matter for interviews:
+
+| Concept | Behavior | Why It Matters |
+| :--- | :--- | :--- |
+| **Mutability & Concatenation** | `s.push_back(c)` / `s += c` is $O(1)$ amortized; `s = s + c` reallocates & copies | `s = s + c` inside a loop turns $O(n)$ into **$O(n^2)$** |
+| **SSO (Small String Opt.)** | Strings up to ~15–22 bytes live inline inside the `std::string` object | Zero heap allocation for short keys/tokens |
+| **Safe `<cctype>`** | Cast to `unsigned char` before `isalnum` / `tolower` | Negative signed `char` bytes are UB |
+| **Size underflow** | `s.size()` returns unsigned `size_t` | Guard `s.empty()` before `s.size() - 1` |
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 168" class="diagram-svg" role="img" aria-label="ASCII mapping from lowercase letters a through z at codes 97 through 122 to direct array indices 0 through 25">
@@ -89,9 +94,13 @@ In C++ you can swap and overwrite `s[i]` directly, just like a `vector<char>`. W
 
 ### 2. Opposite-End Pointers: Reversal & Filtered Palindromes
 
+> **Tier:** `Core`
+
 To reverse a string in place (`344. Reverse String`), start `l = 0` and `r = n - 1`, calling `swap(s[l++], s[r--])` while `l < r` in $O(n)$ time and $O(1)$ space.
 
 For **Valid Palindrome (`125`)**, keep the same opposite-end pointers and **skip non-alphanumeric characters on the fly** using inner `while` loops. Always re-check `l < r` inside each inner loop so a string of pure punctuation (like `".,!"`) never walks out of bounds.
+
+*(Follow-up tip: To find the **longest palindromic substring** in $O(n^2)$ time / $O(1)$ space, **expand around every center** — both odd `(i, i)` and even `(i, i + 1)` centers. **Manacher's algorithm** (`Advanced`) improves this to $O(n)$ by mirroring radii across the rightmost palindrome boundary.)*
 
 <figure class="diagram-figure diagram-wide">
 <svg width="700" viewBox="0 0 700 205" class="diagram-svg" role="img" aria-label="Filtered palindrome pointers skipping punctuation on string A, b: a!">
@@ -132,6 +141,8 @@ For **Valid Palindrome (`125`)**, keep the same opposite-end pointers and **skip
 
 ### 3. Fixed Frequency Array vs. Hash Map
 
+> **Tier:** `Core`
+
 When two strings are **anagrams** (`242. Valid Anagram`), they contain the exact same multiset of characters. Sorting both costs $O(n \log n)$ and works for any alphabet. For lowercase English `'a'..'z'`, a single `int freq[26] = {};` balance sheet runs in **$O(n)$ time and $O(1)$ space**:
 
 - First verify `s.size() == t.size()`.
@@ -139,6 +150,15 @@ When two strings are **anagrams** (`242. Valid Anagram`), they contain the exact
 - Check that every slot ended at `0`.
 
 If Unicode characters are allowed, swap `int freq[26]` for `unordered_map<char, int>` (or `char32_t`).
+
+**Anagram Signature Strategies:**
+
+| Strategy | Time per String ($L$) | Space | Notes |
+| :--- | :---: | :---: | :--- |
+| **Sorted string** | $O(L \log L)$ | $O(L)$ | Works for any alphabet; simplest code |
+| **Delimited count key (`#1#0#...`)** | **$O(L)$** | $O(1)$ (26 counts) | Best for lowercase `'a'..'z'`; delimiter stops `1+1` vs `11` collision |
+| **Frequency balance array** | **$O(L)$** | $O(1)$ | Best for pairwise check (`+s[i]`, `-t[i]`, verify all `0`) |
+| **Prime product hash** | $O(L)$ | $O(1)$ | **Risky:** overflows 64-bit `int` quickly on long strings |
 
 <figure class="diagram-figure diagram-wide">
 <svg width="700" viewBox="0 0 700 220" class="diagram-svg" role="img" aria-label="Anagram frequency balance table for listen and silent returning all zeros">
@@ -205,7 +225,9 @@ If Unicode characters are allowed, swap `int freq[26]` for `unordered_map<char, 
 
 The same `freq[26]` table solves **First Unique Character (`387`)** in two passes: pass 1 counts every letter; pass 2 walks **`s`** from `0` to `n - 1` and returns the first index `i` where `freq[s[i] - 'a'] == 1`.
 
-### 4. Longest Common Prefix: Three Ways to Compare (`14`)
+### 4. Longest Common Prefix: Three Ways to Compare
+
+> **Tier:** `Core`
 
 Given an array of strings `strs` with total character count $S$:
 
@@ -257,13 +279,84 @@ Given an array of strings `strs` with total character count $S$:
 <figcaption>Vertical scanning checks column 0, column 1, column 2 across all strings and returns immediately upon the first mismatch or string end.</figcaption>
 </figure>
 
----
+### 5. Lexicographical Order: Strings, Arrays & Permutations
+
+> **Tier:** `Core`
+
+**Lexicographical order** ("dictionary order") is the universal default comparison rule for strings, `vector<T>`, `pair`, `tuple`, and permutations across C++ and DSA. Given two sequences $A$ and $B$:
+
+1. Scan from index `i = 0` onward until the **first position where `A[i] != B[i]`**. That pair decides the order (`A < B` iff `A[i] < B[i]`).
+2. If **no mismatch** occurs before one sequence ends (one is a prefix of the other), the **shorter sequence comes first** (`"app" < "apple"`).
+3. If both have the same length and all elements match, they are **equal**.
+
+**ASCII Order Trap (Strings):** Characters compare by numeric ASCII code, **not** case-insensitive alphabet order:
+
+```text
+' ' (32)  <  '0'..'9' (48..57)  <  'A'..'Z' (65..90)  <  'a'..'z' (97..122)
+```
+
+So in standard C++ `<` comparison:
+- `"Zebra" < "apple"` is **`true`** because `'Z' (90) < 'a' (97)`.
+- `"10" < "2"` is **`true`** because `'1' (49) < '2' (50)` (strings compare character-by-character, **not** numerically!).
+- `"cat" < "cater"` is **`true`** because `"cat"` is a strict prefix of `"cater"`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="740" viewBox="0 0 740 192" class="diagram-svg" role="img" aria-label="Lexicographical comparison examples: apple vs apply mismatch at index 4, app vs apple prefix rule, and Zebra vs apple ASCII rule">
+  <text x="370" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Lexicographical Comparison: First Difference or Shorter Prefix Wins</text>
+  <rect x="20" y="42" width="224" height="130" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="132" y="66" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">1. First Mismatch</text>
+  <text x="132" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">a p p l <tspan fill="var(--accent-color)" font-weight="700">e</tspan> (101)</text>
+  <text x="132" y="122" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">a p p l <tspan fill="var(--text-primary)" font-weight="700">y</tspan> (121)</text>
+  <text x="132" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">"apple" &lt; "apply"</text>
+  <rect x="258" y="42" width="224" height="130" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="370" y="66" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">2. Prefix Tie-Break</text>
+  <text x="370" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">a p p <tspan fill="var(--text-tertiary)">(len 3)</tspan></text>
+  <text x="370" y="122" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">a p p l e <tspan fill="var(--text-tertiary)">(len 5)</tspan></text>
+  <text x="370" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">"app" &lt; "apple"</text>
+  <rect x="496" y="42" width="224" height="130" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
+  <text x="608" y="66" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">3. ASCII Code Order</text>
+  <text x="608" y="96" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">'Z' = 90</text>
+  <text x="608" y="122" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">'a' = 97</text>
+  <text x="608" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" fill="var(--accent-color)">"Zebra" &lt; "apple"</text>
+</svg>
+<figcaption>Three rules decide every lexicographical comparison in C++: first mismatch, shorter prefix, and raw ASCII code order.</figcaption>
+</figure>
+
+**Beyond strings:**
+- **Arrays / vectors:** `[1, 2, 9] < [1, 3, 0]` because index `1` differs first (`2 < 3`). Also `[1, 2] < [1, 2, 0]`.
+- **Permutations:** All permutations of `[1, 2, 3]` in lexicographical order are `[1,2,3] < [1,3,2] < [2,1,3] < [2,3,1] < [3,1,2] < [3,2,1]`. See [Chapter 7 — Next Permutation](chapter-7.md#4-next-permutation-pivot-successor-reverse-lc-31) for stepping to the immediate next arrangement in $O(n)$.
+- **Sorting strings/tuples & C++ helper:** `std::sort` on `vector<string>` or `vector<pair<int,int>>` uses lexicographical `<` automatically; see [Chapter 6](chapter-6.md) for custom comparators and stability. For arbitrary ranges, `<algorithm>` provides `std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end())`. *(Watch out: signed `char` bytes $\ge 128$ compare negative unless cast to `unsigned char`, though `std::string::operator<` already compares via `unsigned char`.)*
+
+### 6. Linear-Time Pattern Matching Overview (KMP, Rabin-Karp, Z-Algo)
+
+> **Tier:** `Advanced`
+
+Searching for pattern `P` (length $m$) inside text `T` (length $n$) naively costs $O(n \cdot m)$ because every mismatch resets both pointers. Three classic algorithms avoid redundant re-comparisons and achieve **$O(n + m)$**:
+
+| Algorithm | Core Idea | Time | Space | Best Use Case |
+| :--- | :--- | :---: | :---: | :--- |
+| **Naive** | Slide `P` by 1, compare left-to-right | $O(n \cdot m)$ | $O(1)$ | Tiny strings / short patterns |
+| **KMP** | Precompute **LPS** (longest proper prefix = suffix) so text pointer `i` **never moves back** | **$O(n + m)$** worst | $O(m)$ | Guaranteed worst-case single pattern match |
+| **Rabin-Karp** | Polynomial rolling hash on sliding window of size $m$ (verify exact match on hash hit) | $O(n + m)$ avg ($O(nm)$ worst) | $O(1)$ | Multiple patterns of same length, duplicate substrings |
+| **Z-Algorithm** | Build `Z[i]` = LCP of `S` and `S[i..]` on `P + "#" + T` using a `[l, r]` Z-box | **$O(n + m)$** worst | $O(n + m)$ | Pattern match + prefix/border queries cleanly |
+
+- **KMP LPS intuition:** At index `i` of `P`, `lps[i]` is the length of the longest proper prefix of `P[0..i]` that is also a suffix. On a mismatch `T[i] != P[j]`, instead of restarting `j = 0`, jump to `j = lps[j - 1]` because those `lps[j - 1]` characters are already known to match!
+- **Rabin-Karp rolling hash:** Maintain $H = \sum c_k \cdot B^{m-1-k} \bmod M$. Sliding right drops the outgoing char (`H - T[i-m] * powB`), multiplies by base `B` (`131` or `256`), and adds `T[i]`, all mod prime `M` ($10^9 + 7$). **Collision note:** Distinct strings can share the same hash mod `M` (**spurious hit**), so always verify exact equality `text.compare(i, m, pat) == 0` (or use **double hashing** with two independent `(B, M)` pairs to make collisions astronomically rare).
+- **Z-Algorithm intuition:** Keep the rightmost matched prefix interval `[l, r]` where `S[l..r] == S[0..r-l]`. When `i <= r`, initialize `Z[i] = min(r - i + 1, Z[i - l])` to reuse earlier comparisons, then extend naively past `r`. Any index in `P + "#" + T` with `Z[i] == m` is an exact match.
 
 ## Templates (C++)
 
 ### Filtered Palindrome Check
 
 *Time: $O(n)$ · Space: $O(1)$*
+
+Scans inward from both ends, skipping non-alphanumeric characters on the fly with zero extra copies:
+
+| Step | `l` (`s[l]`) | `r` (`s[r]`) | Action |
+| :---: | :---: | :---: | :--- |
+| 1 | `0 ('A')` | `7 ('!')` | Inner loop skips `'!'` → `r = 6` |
+| 2 | `0 ('A')` | `6 ('a')` | Compare `'a' == 'a'` → `l = 1, r = 5` |
+| 3 | `3 ('b')` | `3 ('b')` | Skips `','`, `' '`, `':'` → `l >= r`, return **`true`** |
 
 ```cpp
 bool isPalindrome(const string& s) {
@@ -282,9 +375,22 @@ bool isPalindrome(const string& s) {
 }
 ```
 
+**Code Walkthrough:**
+- **Inner `l < r` guard:** Stops `"!!!"` from stepping past string bounds.
+- **`unsigned char` cast:** Prevents UB in `<cctype>` for negative byte values.
+- **Complexity & pitfall:** $O(n)$ time, $O(1)$ space; passing `s` by `const string&` avoids copying.
+
 ### Fixed-Alphabet Anagram Check
 
 *Time: $O(n)$ · Space: $O(1)$ (26-element array)*
+
+Balances increments from `s` against decrements from `t` in a single pass:
+
+| `i` | `s[i]` (`+1`) | `t[i]` (`-1`) | Non-Zero Slots Remaining |
+| :---: | :---: | :---: | :--- |
+| 0 | `'a'` | `'c'` | `a:+1, c:-1` |
+| 1 | `'b'` | `'b'` | `a:+1, c:-1` |
+| 2 | `'c'` | `'a'` | **all `0` → `true`** |
 
 ```cpp
 bool isAnagram(const string& s, const string& t) {
@@ -301,9 +407,22 @@ bool isAnagram(const string& s, const string& t) {
 }
 ```
 
+**Code Walkthrough:**
+- **Fast reject:** Differing lengths can never be anagrams, preventing out-of-bounds access on `t[i]`.
+- **Single balance ledger:** Uses half the memory and one fewer pass than building two separate frequency tables.
+- **Complexity & pitfall:** $O(n)$ time, $O(1)$ space; switch to `unordered_map<char, int>` if Unicode/uppercase is allowed.
+
 ### Vertical Scanning Longest Common Prefix
 
 *Time: $O(S)$ · Space: $O(1)$*
+
+Compares column `col` across every word and slices immediately at the first mismatch or shorter word end:
+
+| `col` | `ch` (`strs[0][col]`) | `strs[1][col]` | `strs[2][col]` | Action |
+| :---: | :---: | :---: | :---: | :--- |
+| `0` | `'f'` | `'f'` | `'f'` | Continue |
+| `1` | `'l'` | `'l'` | `'l'` | Continue |
+| `2` | `'o'` | `'o'` | **`'i'`** | Return `"fl"` |
 
 ```cpp
 string longestCommonPrefix(vector<string>& strs) {
@@ -319,6 +438,111 @@ string longestCommonPrefix(vector<string>& strs) {
     return strs[0];                           // entire first string matched
 }
 ```
+
+**Code Walkthrough:**
+- **Short-circuit order:** Checking `col == strs[row].size()` *before* `strs[row][col]` stops out-of-bounds reads on shorter words.
+- **Early exit:** Stops at the length of the shortest common prefix rather than sorting all words.
+- **Complexity & pitfall:** $O(S)$ total chars checked worst-case, $O(1)$ extra space; returning `strs[0]` handles identical strings.
+
+### KMP Pattern Search (`Advanced`)
+
+*Time: $O(n + m)$ · Space: $O(m)$*
+
+Precomputes `lps[i]` (longest proper prefix of `pat[0..i]` that equals its suffix) so the text pointer `i` never moves backward:
+
+```cpp
+vector<int> kmpSearch(const string& text, const string& pat) {
+    int n = static_cast<int>(text.size()), m = static_cast<int>(pat.size());
+    if (m == 0 || m > n) return {};
+
+    vector<int> lps(m, 0);
+    for (int i = 1, len = 0; i < m; ) {
+        if (pat[i] == pat[len]) lps[i++] = ++len;
+        else if (len > 0) len = lps[len - 1];
+        else lps[i++] = 0;
+    }
+
+    vector<int> hits;
+    for (int i = 0, j = 0; i < n; ) {
+        if (text[i] == pat[j]) {
+            ++i; ++j;
+            if (j == m) {
+                hits.push_back(i - m);
+                j = lps[j - 1];               // allow overlapping matches
+            }
+        } else if (j > 0) {
+            j = lps[j - 1];
+        } else {
+            ++i;
+        }
+    }
+    return hits;
+}
+```
+
+- **Trace (`pat = "ababa"`):** `lps = [0, 0, 1, 2, 3]`; searching `"ababaababa"` returns **`[0, 2, 5, 7]`**.
+- **Code Walkthrough:** `len` falls back through `lps[len - 1]` whenever characters diverge, so `i` advances monotonically in both loops ($O(n + m)$ worst-case). On full match (`j == m`), jumping to `lps[j - 1]` catches overlapping occurrences.
+
+### Rabin-Karp Rolling Hash (`Advanced`)
+
+*Time: $O(n + m)$ avg · $O(nm)$ worst · Space: $O(1)$*
+
+Maintains a polynomial rolling hash over a sliding window of length `m`, verifying exact characters only when hashes match:
+
+```cpp
+vector<int> rabinKarpSearch(const string& text, const string& pat) {
+    int n = static_cast<int>(text.size()), m = static_cast<int>(pat.size());
+    if (m == 0 || m > n) return {};
+    const long long B = 131, M = 1'000'000'007;
+
+    long long powB = 1, pHash = 0, tHash = 0;
+    for (int i = 0; i < m; ++i) {
+        if (i > 0) powB = (powB * B) % M;
+        pHash = (pHash * B + static_cast<unsigned char>(pat[i])) % M;
+        tHash = (tHash * B + static_cast<unsigned char>(text[i])) % M;
+    }
+
+    vector<int> hits;
+    for (int i = 0; i <= n - m; ++i) {
+        if (tHash == pHash && text.compare(i, m, pat) == 0)
+            hits.push_back(i);
+        if (i + m < n) {
+            long long out = (static_cast<unsigned char>(text[i]) * powB) % M;
+            tHash = (tHash - out + M) % M;
+            tHash = (tHash * B + static_cast<unsigned char>(text[i + m])) % M;
+        }
+    }
+    return hits;
+}
+```
+
+- **Trace (`powB`):** For `m = 3`, `powB = B²`, so sliding right subtracts `text[i] * B²`, shifts left (`* B`), and adds `text[i + 3]`.
+- **Code Walkthrough:** Adding `+ M` before `% M` stops negative remainders after subtraction. Always verify `text.compare(i, m, pat) == 0` on hash equality to defeat **spurious collisions** (or pair two moduli for double hashing).
+
+### Z-Algorithm (`Advanced`)
+
+*Time: $O(n + m)$ · Space: $O(n + m)$*
+
+Computes `z[i]` = length of the longest substring starting at `i` that matches a prefix of `s`, reusing the rightmost matched Z-box `[l, r]`:
+
+```cpp
+vector<int> zFunction(const string& s) {
+    int n = static_cast<int>(s.size());
+    vector<int> z(n, 0);
+    for (int i = 1, l = 0, r = 0; i < n; ++i) {
+        if (i <= r) z[i] = min(r - i + 1, z[i - l]);
+        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) ++z[i];
+        if (i + z[i] - 1 > r) {
+            l = i;
+            r = i + z[i] - 1;
+        }
+    }
+    return z;
+}
+```
+
+- **Trace (`"aba#ababa"`):** `z = [0, 0, 1, 0, 3, 0, 3, 0, 1]` — every `z[i] == 3` past `'#'` marks a match (`i - 4` = `0, 2`).
+- **Code Walkthrough:** When `i` sits inside the active Z-box `[l, r]`, `z[i - l]` seeds known matching chars capped by remaining box width `r - i + 1`. Each character comparison inside the `while` either fails or pushes `r` strictly right, proving $O(n)$ total time.
 
 ---
 

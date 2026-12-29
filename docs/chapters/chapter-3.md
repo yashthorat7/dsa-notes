@@ -6,7 +6,7 @@ Direct array indexing works when keys are integers `0..n-1` or lowercase letters
 
 ## Core Intuition
 
-Searching an unsorted list of 10,000 names takes $O(n)$ per query. A **hash table** instead routes each name through a deterministic hash function straight to a numbered bucket. Looking up `"Alice"` hashes the key, jumps to its bucket, and returns membership in **$O(1)$ average time**.
+Searching an unsorted list of 10,000 names takes $O(n)$ per query — like flipping through a phonebook one page at a time. A **hash table** hands every name a deterministic seat number, so looking up `"Alice"` jumps straight to her bucket in **$O(1)$ average time**.
 
 **Why brute force falls short:** Testing every pair `(i, j)` costs $O(n^2)$ ($\sim 10^{10}$ ops at $n = 10^5$, causing TLE). Trading $O(n)$ memory for a hash map buys instant lookup over everything seen so far.
 
@@ -28,6 +28,8 @@ Searching an unsorted list of 10,000 names takes $O(n)$ per query. A **hash tabl
 
 ### 1. Under the Hood: Hash Functions, Collisions, Load Factor & Rehashing
 
+> **Tier:** `Core` (Open Addressing & Custom Hash: `Intermediate`)
+
 A hash table is a fixed-size array of **buckets** paired with a **hash function** that maps arbitrary keys to array indices:
 
 1. **Hash Function Properties:** A good hash function is **deterministic** (same key always maps to the same hash), **fast** ($O(1)$ or $O(L)$ for a string of length $L$), **uniform** (spreads keys evenly across all buckets to avoid hot spots), and exhibits the **avalanche effect** (a tiny input change flips many output bits).
@@ -39,20 +41,34 @@ A hash table is a fixed-size array of **buckets** paired with a **hash function*
    - **Open Addressing (Linear Probing, Quadratic Probing, Double Hashing):** All entries live directly inside the bucket array. On collision at index `i`, **Linear Probing** checks `(i + 1) % m`, `(i + 2) % m`, and so on until an empty slot is found. It has great CPU cache locality, but causes **primary clustering** (long runs of occupied slots grow faster). **Quadratic Probing** steps by `i + 1², i + 2², ...` to reduce primary clustering, and **Double Hashing** uses a second hash `i + k * hash2(key)` for independent probe sequences.
    - **Deletions in Open Addressing (Tombstones):** You cannot simply mark a deleted slot as "empty", because that would cut off probe chains for keys stored further down. Instead, mark it with a special **DELETED (tombstone)** flag: searches step past tombstones, while future inserts can reuse them.
 
-| Property | Separate Chaining | Open Addressing (Linear Probing) |
-| :--- | :--- | :--- |
-| **Storage** | Bucket array + linked list nodes | Single flat array (no pointers) |
-| **Cache locality** | Lower (pointer chasing) | High (contiguous probe scan) |
-| **Load factor ($\alpha$)** | Works even at $\alpha > 1$ | Must stay $< 1$ (typically $\le 0.75$) |
-| **Deletion** | Simple node unlink | Requires **tombstone** markers |
-| **Clustering** | None (collisions stay in one bucket) | Primary clustering around dense runs |
-| **Worst-case lookup** | $O(n)$ (or $O(\log n)$ with treeified bins) | $O(n)$ when table is nearly full |
+| Strategy | Probe Formula ($k = 0, 1, 2, \dots$) | Clustering | Cache Locality | Deletion | Max $\alpha$ | Worst Lookup |
+| :--- | :--- | :---: | :---: | :--- | :---: | :---: |
+| **Separate Chaining** | Linked list / vec at bucket `h` | None | Low (pointers) | Unlink node | Can exceed `1.0` | $O(n)$ ($O(\log n)$ treeified) |
+| **Linear Probing** | `(h + k) % m` | **Primary** (long runs) | **High** (flat) | Tombstone | $< 0.75$ | $O(n)$ |
+| **Quadratic Probing** | `(h + k²) % m` | Secondary only | Medium | Tombstone | $< 0.5$ | $O(n)$ |
+| **Double Hashing** | `(h₁ + k · h₂) % m` | **Minimal** | Low–Medium | Tombstone | $< 0.75$ | $O(n)$ |
 
-4. **Worst-case caveat:** Adversarial hash collisions can degrade `unordered_map` to $O(n)$ per lookup. When you need guaranteed $O(\log n)$ worst-case or sorted keys, use `std::map` / `std::set`.
+**Load Factor & Doubling Rehash Cost (`n` inserts into initial `m = 4`, trigger `α > 0.75`):**
 
-Explore how keys hash into buckets and collide interactively. Toggle **Chaining · Probing** to compare Separate Chaining against Linear Probing step by step:
+| Insert # | `m` Before | `α = n / m` | Rehash? | Elements Copied |
+| :---: | :---: | :---: | :---: | :---: |
+| 1–3 | `4` | `0.25 → 0.75` | No | `0` |
+| 4 | `4 → 8` | `1.00 > 0.75` | **Yes** | `3` |
+| 7 | `8 → 16` | `0.88 > 0.75` | **Yes** | `6` |
+| 13 | `16 → 32` | `0.81 > 0.75` | **Yes** | `12` |
+
+Geometric copy sum $3 + 6 + 12 + \dots < 2n \implies$ **$O(1)$ amortized** insert cost.
+
+4. **Worst-case caveat & anti-hash protection:** Adversarial inputs can force `unordered_map` collisions down to $O(n)$ per lookup. When you need guaranteed $O(\log n)$ worst-case or sorted keys, use `std::map` / `std::set`. In contests or custom keys like `pair<int,int>`, pass a custom hash functor combining a randomized seed with `splitmix64` (see template below).
+5. **Distributed & probabilistic extensions (`Advanced`):** Beyond a single machine's hash table, **Consistent Hashing** places servers and keys on a hash ring so adding/removing a server remaps only $O(K/N)$ keys instead of rehashing everything. A **Bloom Filter** uses $k$ hash functions over a compact bit array to answer *"definitely NOT in set"* or *"maybe in set"* in $O(k)$ time and tiny memory (zero false negatives).
+
+Step through **Separate Chaining** — colliding keys simply link onto the same bucket like clothes hung on one hook:
 
 <div class="viz-widget" data-viz="hashing" data-mode="chaining"></div>
+
+Step through **Linear Probing (Open Addressing)** — when your seat is taken, walk down the row to the next empty slot:
+
+<div class="viz-widget" data-viz="hashing" data-mode="probing"></div>
 
 <figure class="diagram-figure diagram-wide">
 <svg width="760" viewBox="0 0 760 225" class="diagram-svg" role="img" aria-label="Hash table mapping keys through hash function mod 5 into buckets with collision chaining">
@@ -109,17 +125,20 @@ Explore how keys hash into buckets and collide interactively. Toggle **Chaining 
 <figcaption>A good hash function spreads keys evenly across buckets so each collision chain stays O(1) long on average.</figcaption>
 </figure>
 
-### 2. Membership & One-Pass Complement Lookup (`217`, `1`)
+### 2. Membership & One-Pass Complement Lookup
 
-- **Contains Duplicate (`217`):** Walk `nums` inserting into `unordered_set<int> seen`. Writing `if (!seen.insert(x).second) return true;` checks and inserts in one hash lookup.
-- **Two Sum (`1`):** Rewrite $a + b = \text{target}$ as: *"at `x`, have I already seen `need = target - x`?"* Store `seen[value] = index` left to right, and **check `need` before inserting `x`** so an element never pairs with itself (e.g., `nums = [3, 2, 4], target = 6`).
+> **Tier:** `Core`
 
-### 3. Canonical Key Design (`49. Group Anagrams`)
+- **Duplicate detection:** Walk `nums` inserting into `unordered_set<int> seen`. Writing `if (!seen.insert(x).second) return true;` checks and inserts in one hash lookup.
+- **Complement pair sum:** Rewrite $a + b = \text{target}$ as: *"at `x`, have I already seen `need = target - x`?"* Store `seen[value] = index` left to right, and **check `need` before inserting `x`** so an element never pairs with itself (e.g., `nums = [3, 2, 4], target = 6`).
+
+### 3. Canonical Key Design for Equivalence Grouping
+
+> **Tier:** `Core`
 
 To group items equivalent up to rearrangement, construct a **canonical key** shared by every member of the group:
 
-- **Sorted string ($O(L \log L)$ per word):** `"eat"`, `"tea"`, and `"ate"` all sort to `"aet"`.
-- **Delimited 26-count key ($O(L)$ per word):** Count letters into `int cnt[26]` and serialize with a separator like `'#'`: `"#1#0#0#0#1..."`. Always include the delimiter so `[1, 1]` and `[11]` do not collide as `"11"`.
+> **Why it clicks:** Sorting `"eat"`, `"tea"`, and `"ate"` gives all three the same passport stamp (`"aet"`). To avoid $O(L \log L)$ sorting on huge words, build a `'#'`-delimited 26-count key in $O(L)$.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 198" class="diagram-svg" role="img" aria-label="Canonical key grouping collapsing eat, tea, and ate under key aet and tan under key ant">
@@ -160,7 +179,9 @@ To group items equivalent up to rearrangement, construct a **canonical key** sha
 <figcaption>Sorting each word (or serializing '#'-delimited counts) projects every anagram onto one unique hash map key.</figcaption>
 </figure>
 
-### 4. Top-K Frequent Elements (`347`): Sort, Heap & Buckets
+### 4. Top-K Frequent Selection: Sort, Heap & Buckets
+
+> **Tier:** `Core`
 
 Once you build `freq[val] = count`, there are three ways to extract the top `k`:
 
@@ -207,7 +228,9 @@ Once you build `freq[val] = count`, there are three ways to extract the top `k`:
 <figcaption>Indexing buckets by frequency 0..n skips sorting altogether and collects the top k elements in O(n) total time.</figcaption>
 </figure>
 
-### 5. Boyer-Moore Majority Vote (`169`)
+### 5. Boyer-Moore Majority Voting
+
+> **Tier:** `Intermediate`
 
 When a value is guaranteed to appear strictly more than $\lfloor n / 2 \rfloor$ times, **Boyer-Moore** finds it in **$O(n)$ time and $O(1)$ space**. Pair off every two **different** elements so they cancel each other out. Because the true majority owns more than half the array, at least one copy survives at the end:
 
@@ -266,9 +289,17 @@ When a value is guaranteed to appear strictly more than $\lfloor n / 2 \rfloor$ 
 
 ## Templates (C++)
 
-### One-Pass Two Sum
+### One-Pass Complement Lookup
 
 *Time: $O(n)$ · Space: $O(n)$*
+
+Stores each value's index as it scans left-to-right, checking `target - nums[i]` *before* inserting:
+
+| `i` | `nums[i]` | `need` | Found in `seen`? | `seen` After Step |
+| :---: | :---: | :---: | :---: | :--- |
+| `0` | `3` | `3` | No | `{3: 0}` |
+| `1` | `2` | `4` | No | `{3: 0, 2: 1}` |
+| `2` | `4` | `2` | **Yes (`1`)** | Return **`{1, 2}`** |
 
 ```cpp
 vector<int> twoSum(vector<int>& nums, int target) {
@@ -284,9 +315,22 @@ vector<int> twoSum(vector<int>& nums, int target) {
 }
 ```
 
+**Code Walkthrough:**
+- **Check-before-insert invariant:** Stops `nums[0] = 3` from matching itself when `target = 6`.
+- **`seen.find(need)`:** Avoids `operator[]` accidentally inserting `{need, 0}` on misses.
+- **Complexity & pitfall:** $O(n)$ avg time/space ($O(n^2)$ worst on adversarial hashes); overwrites duplicate keys with latest index safely since only one pair is needed.
+
 ### Frequency Bucket Top-K
 
 *Time: $O(n)$ · Space: $O(n)$*
+
+Indexes values by their exact occurrence count `[1..n]` and sweeps downward to collect `k` items without sorting:
+
+| Phase | Data Structure | Example (`[1, 1, 1, 2, 2, 3], k = 2`) |
+| :--- | :--- | :--- |
+| 1. Count | `freq` map | `{1: 3, 2: 2, 3: 1}` |
+| 2. Bucket | `buckets[count]` | `b[1]=[3], b[2]=[2], b[3]=[1]` |
+| 3. Sweep | `f = n → 1` | Pick `1`, pick `2` → **`[1, 2]`** |
 
 ```cpp
 vector<int> topKFrequent(vector<int>& nums, int k) {
@@ -310,9 +354,22 @@ vector<int> topKFrequent(vector<int>& nums, int k) {
 }
 ```
 
+**Code Walkthrough:**
+- **Bounded domain:** No frequency can exceed `n`, so `buckets(n + 1)` replaces $O(n \log n)$ comparison sorting with $O(n)$ indexing.
+- **Inner `break`:** Stops mid-bucket when tied frequencies would otherwise push more than `k` items.
+- **Complexity & pitfall:** $O(n)$ time and space; if $k \ll n$ and memory is tight, prefer a min-heap of size $k$ ($O(n \log k)$ time).
+
 ### Boyer-Moore Majority Element
 
 *Time: $O(n)$ · Space: $O(1)$*
+
+Cancels distinct element pairs so any value occurring $> \lfloor n / 2 \rfloor$ times must survive at the end:
+
+| `x` | `votes` Before | Action | `cand` After | `votes` After |
+| :---: | :---: | :--- | :---: | :---: |
+| `2` | `0` | Reset `cand = 2`, `+1` | `2` | `1` |
+| `1` | `1` | Different → `-1` | `2` | `0` |
+| `2` | `0` | Reset `cand = 2`, `+1` | **`2`** | **`1`** |
 
 ```cpp
 int majorityElement(vector<int>& nums) {
@@ -324,6 +381,54 @@ int majorityElement(vector<int>& nums) {
     return cand;
 }
 ```
+
+**Code Walkthrough:**
+- **Cancellation invariant:** Whenever `votes == 0`, the processed prefix pairs off evenly and can be discarded without changing the majority of the remaining suffix.
+- **Complexity & pitfall:** $O(n)$ time, $O(1)$ space; if a strict majority is **not guaranteed**, run a second pass verifying `count(cand) > n / 2`.
+
+### Custom Hash Functor (Anti-Collision `splitmix64`)
+
+*Time: $O(1)$ · Space: $O(1)$*
+
+Salts integer keys with a runtime random seed to block adversarial hash-collision attacks on `unordered_map`:
+
+```cpp
+struct SplitMixHash {
+    static uint64_t splitmix64(uint64_t x) {
+        x += 0x9e3779b97f4a7c15ULL;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+        return x ^ (x >> 31);
+    }
+    size_t operator()(uint64_t x) const {
+        static const uint64_t FIXED_RANDOM =
+            chrono::steady_clock::now().time_since_epoch().count();
+        return splitmix64(x + FIXED_RANDOM);
+    }
+};
+```
+
+- **Usage:** `unordered_map<int, int, SplitMixHash> mp;`
+- **Code Walkthrough:** `FIXED_RANDOM` seeds the hash once per run from `steady_clock`, defeating fixed anti-hash tests; the bit-mixing shifts and odd 64-bit multipliers avalanche every input bit in $O(1)$.
+
+### Hashing `pair<int, int>` Keys (`PairHash`)
+
+*Time: $O(1)$ · Space: $O(1)$*
+
+Packs both 32-bit coordinates into one 64-bit integer and feeds it through `SplitMixHash`:
+
+```cpp
+struct PairHash {
+    size_t operator()(const pair<int, int>& p) const {
+        uint64_t combined = (static_cast<uint64_t>(static_cast<uint32_t>(p.first)) << 32)
+                          | static_cast<uint32_t>(p.second);
+        return SplitMixHash{}(combined);
+    }
+};
+```
+
+- **Usage:** `unordered_map<pair<int, int>, int, PairHash> mp;` — safe for negative coordinates via `uint32_t` cast.
+- **Code Walkthrough:** Casting `p.second` to `uint32_t` before bitwise OR stops sign-extension from clobbering the upper 32 bits (`p.first`), then `SplitMixHash` scrambles the combined 64-bit key in $O(1)$.
 
 ---
 

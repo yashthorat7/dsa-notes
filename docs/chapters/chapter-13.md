@@ -26,7 +26,65 @@ Backtracking uses recursion depth as a variable number of nested loops: each cal
 
 ## Deep Concepts
 
-### 1. Recursion Anatomy, Call Stack & Binary Exponentiation
+### 1. Recursion Anatomy, Call-Stack Trade-offs & Recurrence Trees
+
+> **Level: Core**
+
+**Recursion vs. Iteration:**
+
+| Factor | Recursion | Explicit Stack / Loop |
+| :--- | :--- | :--- |
+| **Memory** | Implicit call-stack frames ($O(\text{depth})$) | Heap stack or $O(1)$ locals |
+| **Overflow Risk** | Stack overflow if depth $> 10^4\text{–}10^5$ | Safe up to RAM limit |
+| **Best Fit** | Trees, backtracking, divide & conquer | Linear scans, deep skewed chains |
+
+Every recursive algorithm defines a **recurrence relation** whose total cost is `(nodes) × (work per node)`:
+
+| Recurrence | Tree Shape | Time | Classic Example |
+| :--- | :--- | :--- | :--- |
+| $T(n) = T(n-1) + O(1)$ | Single chain, depth $n$ | $O(n)$ | Factorial, linked-list DFS |
+| $T(n) = T(n/2) + O(1)$ | Single chain, depth $\log n$ | $O(\log n)$ | Binary search, `myPow(x, n)` |
+| $T(n) = 2T(n/2) + O(n)$ | $\log n$ levels, $O(n)$ work/level | $O(n \log n)$ | Merge sort |
+| $T(n) = 2T(n-1) + O(1)$ | Binary tree, depth $n$ | $O(2^n)$ | Naive `fib(n)`, Subsets |
+| $T(n) = n \cdot T(n-1) + O(1)$ | Shrinking fan-out $n, n-1, \dots$ | $O(n!)$ | Permutations, N-Queens |
+
+(For the formal **Master Theorem** on divide-and-conquer recurrences, see [Chapter 0](chapter-0.md).)
+
+<figure class="diagram-figure diagram-wide">
+<svg width="780" viewBox="0 0 780 184" class="diagram-svg" role="img" aria-label="Comparison of recursion tree shapes: linear O(n), halving O(log n), and branching O(2^n)">
+  <rect x="14" y="14" width="234" height="156" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="131" y="38" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Linear: T(n-1)+1</text>
+  <line x1="131" y1="62" x2="131" y2="128" stroke="var(--border-color-hover)" stroke-width="1.6"/>
+  <circle cx="131" cy="62" r="10" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="131" cy="95" r="10" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <circle cx="131" cy="128" r="10" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <text x="131" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">depth n → O(n)</text>
+  <rect x="273" y="14" width="234" height="156" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="390" y="38" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Halving: T(n/2)+1</text>
+  <line x1="390" y1="62" x2="390" y2="128" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <circle cx="390" cy="62" r="10" fill="var(--accent-color)" fill-opacity="0.22" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="390" cy="95" r="10" fill="var(--bg-primary)" stroke="var(--accent-color)"/>
+  <circle cx="390" cy="128" r="10" fill="var(--bg-primary)" stroke="var(--accent-color)"/>
+  <text x="390" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">depth log n → O(log n)</text>
+  <rect x="532" y="14" width="234" height="156" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
+  <text x="649" y="38" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Branching: 2T(n-1)+1</text>
+  <line x1="649" y1="62" x2="604" y2="95" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="649" y1="62" x2="694" y2="95" stroke="var(--border-color-hover)" stroke-width="1.5"/>
+  <line x1="604" y1="95" x2="582" y2="128" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <line x1="604" y1="95" x2="626" y2="128" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <line x1="694" y1="95" x2="672" y2="128" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <line x1="694" y1="95" x2="716" y2="128" stroke="var(--border-color-hover)" stroke-width="1.4"/>
+  <circle cx="649" cy="62" r="9" fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <circle cx="604" cy="95" r="8" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <circle cx="694" cy="95" r="8" fill="var(--bg-primary)" stroke="var(--border-color-hover)"/>
+  <circle cx="582" cy="128" r="7" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <circle cx="626" cy="128" r="7" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <circle cx="672" cy="128" r="7" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <circle cx="716" cy="128" r="7" fill="var(--bg-primary)" stroke="var(--border-color)"/>
+  <text x="649" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">2^n nodes → O(2^n)</text>
+</svg>
+<figcaption>Branching factor b and depth d dictate recursion cost: single halving chains stay logarithmic, while unmemoized binary trees explode exponentially.</figcaption>
+</figure>
 
 In **Pow(x, n) (`LC 50`)**, halving the exponent reaches `0` in $\lfloor \log_2 |n| \rfloor + 1$ steps:
 
@@ -83,6 +141,8 @@ Iterative binary exponentiation runs in **$O(\log |n|)$ time and $O(1)$ space** 
 
 ### 2. The Core Backtracking Template & Combinatorial Families
 
+> **Level: Core**
+
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 250" class="diagram-svg" role="img" aria-label="Start-index backtracking tree for Subsets([1,2,3]) showing all 8 subsets">
   <line x1="370" y1="54" x2="180" y2="104" stroke="var(--border-color-hover)" stroke-width="1.4"/>
@@ -135,7 +195,21 @@ Step through the choose, recurse, and backtrack decision tree:
 
 <div class="viz-widget" data-viz="backtracking-tree"></div>
 
-### 3. Specialized Branching: Partitions, Parentheses, Phone Keypad & Grid DFS
+### 3. Duplicate Pruning & Lexicographical Order Generation
+
+> **Level: Intermediate**
+
+When the input contains duplicate values (e.g., `[1, 1, 2]`), sort the array first so equal values sit side by side. Two distinct rules prevent duplicate branches depending on the problem family:
+
+- **Same-Depth Skip (Subsets II / Combination Sum II):** `if (i > start && nums[i] == nums[i - 1]) continue;`
+  - Think **horizontally vs. vertically**: allowing `i == start` lets the *same* value be picked at **deeper** levels (`[1, 1]` is valid), while skipping `i > start` blocks choosing a second identical `1` as an *alternative* at the **same** tree level.
+- **Permutations with Duplicates (`LC 47`):** `if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;`
+  - Enforces a canonical order among identical copies: copy `i` can only be placed after copy `i - 1` is already active in the current path. (Using `used[i - 1]` works too, though `!used[i - 1]` prunes much earlier in the tree.)
+- **Lexicographical Order Guarantee:** Sorting input first and looping indices `0..n-1` (or `start..n-1`) **automatically emits outputs in lexicographical order** (see [Chapter 2](chapter-2.md) for lexicographical comparison and [Chapter 7](chapter-7.md) for Next Permutation `LC 31`). Note that **in-place swap permutations** break lexicographical ordering after the first branch unless you sort the suffix; use a `used[]` array whenever sorted output order matters.
+
+### 4. Specialized Branching: Partitions, Parentheses, Phone Keypad & Grid DFS
+
+> **Level: Core**
 
 - **Palindrome Partitioning (`LC 131`):** At index `start`, try `end = start .. n-1`; recurse on `end + 1` only if `s[start..end]` is a palindrome.
 - **Letter Combinations (`LC 17`):** Cartesian product branching across digits in $O(4^n \cdot n)$.
@@ -233,14 +307,29 @@ Step through the choose, recurse, and backtrack decision tree:
 <figcaption>Temporarily stamping '#' stops the active path from revisiting a cell; restoring saved cleans the board for other paths.</figcaption>
 </figure>
 
----
+### 5. Constraint-Satisfaction Backtracking Beyond the Sheet (Overview)
+
+> **Level: Advanced**
+
+Classic interview hard extensions reuse the exact same **choose $\rightarrow$ explore $\rightarrow$ unchoose** loop paired with **$O(1)$ constraint bitmasks or boolean arrays**:
+- **N-Queens (`LC 51`):** Place one queen per row; track occupied columns (`col[c]`), main diagonals (`diag1[r - c + n]`), and anti-diagonals (`diag2[r + c]`) in $O(1)$ instead of scanning the board.
+- **Sudoku Solver (`LC 37`):** Track 9-bit masks for each row, column, and `3x3` box (`box = (r / 3) * 3 + c / 3`). Pruning cells with the fewest legal digits (MRV heuristic) cuts search time dramatically.
 
 ## Templates (C++)
 
-### Combinations / Subsets (`LC 39, 40, 78`) & Permutations (`LC 46`)
+### Combinations with Duplicate Skip
+
+Sort `nums` first so equal values sit adjacent and `nums[i] > remain` prunes dead tails immediately.
+
+| Call (`nums=[1,1,2], tgt=2`) | `start` | `path` | Action |
+| :--- | :---: | :--- | :--- |
+| Enter | `0` | `[]` | Pick `i=0 (1)` → `remain=1` |
+| Child | `1` | `[1]` | Pick `i=1 (1)` → **`[1, 1]`** |
+| Backtrack | `0` | `[]` | `i=1 (1 == nums[0])` → **skip** |
+| Sibling | `0` | `[]` | Pick `i=2 (2)` → **`[2]`** |
 
 ```cpp
-// Combinations with duplicate skip: Time: O(n * 2^n) | Space: O(n)
+// Time: O(n * 2^n) | Space: O(n)
 void backtrack(int start, int remain, vector<int>& nums,
                vector<int>& path, vector<vector<int>>& res) {
     if (remain == 0) { res.push_back(path); return; }
@@ -252,8 +341,29 @@ void backtrack(int start, int remain, vector<int>& nums,
         path.pop_back();
     }
 }
+```
 
-// Permutations: Time: O(n * n!) | Space: O(n)
+**Code Walkthrough:**
+- **`i > start` vs `i > 0`:** Allows picking the second `1` in a deeper call (`[1, 1]`), while blocking duplicate branches at the same tree depth.
+- **Reuse variant:** Pass `i` instead of `i + 1` when elements may repeat arbitrarily.
+
+**Practice:**
+- [78. Subsets](../solutions/lc-0078.md)
+- [39. Combination Sum](../solutions/lc-0039.md)
+- [40. Combination Sum II](../solutions/lc-0040.md)
+
+### Distinct-Element Permutations
+
+Loop all indices `0..n-1` skipping already-chosen positions via `used[]` to visit every ordering in lexicographical sequence.
+
+| Depth | `used` | `path` | Next Choice |
+| :---: | :--- | :--- | :--- |
+| 0 | `[F,F,F]` | `[]` | Try `0, 1, 2` |
+| 1 | `[T,F,F]` | `[1]` | Try `1, 2` |
+| 2 | `[T,T,F]` | `[1, 2]` | Try `2` → **`[1, 2, 3]`** |
+
+```cpp
+// Time: O(n * n!) | Space: O(n)
 void permuteDFS(vector<int>& nums, vector<bool>& used,
                 vector<int>& path, vector<vector<int>>& res) {
     if (path.size() == nums.size()) { res.push_back(path); return; }
@@ -266,10 +376,81 @@ void permuteDFS(vector<int>& nums, vector<bool>& used,
 }
 ```
 
-### Grid Backtracking (`LC 79`) & Binary Exponentiation (`LC 50`)
+**Code Walkthrough:**
+- **Mirror undo:** `pop_back()` and `used[i] = false` restore exact parent state before the next sibling branch.
+- **Order guarantee:** With sorted `nums`, scanning `0..n-1` emits permutations in exact lexicographical order.
+
+**Practice:**
+- [46. Permutations](../solutions/lc-0046.md)
+
+### Unique Permutations (Duplicate Pruning)
+
+Sort `nums` first, then enforce canonical copy order with `!used[i - 1]` so duplicate values never spawn identical subtrees.
+
+| Branch (`[1a, 1b, 2]`) | `i` | `used[i-1]` | Action |
+| :--- | :---: | :---: | :--- |
+| Root | `0 (1a)` | — | Pick `1a` |
+| Under `[1a]` | `1 (1b)` | `true` | Allow → `[1a, 1b, 2]` |
+| Root | `1 (1b)` | **`false`** | **Skip** (duplicate of `1a` subtree) |
 
 ```cpp
-// LC 79: Time: O(R * C * 3^L) | Space: O(L) stack
+// Preserves lexicographical order | Time: O(n * n!) | Space: O(n)
+void permuteUniqueDFS(const vector<int>& nums, vector<bool>& used,
+                      vector<int>& path, vector<vector<int>>& res) {
+    if (path.size() == nums.size()) { res.push_back(path); return; }
+    for (int i = 0; i < (int)nums.size(); ++i) {
+        if (used[i]) continue;
+        if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;
+        used[i] = true; path.push_back(nums[i]);
+        permuteUniqueDFS(nums, used, path, res);
+        path.pop_back(); used[i] = false;
+    }
+}
+```
+
+**Code Walkthrough:**
+- **Why `!used[i - 1]`:** Forces identical copies to enter the path strictly left-to-right, cutting duplicate subtrees at the highest possible depth.
+- **Complexity:** $O(n \cdot n!)$ worst-case when distinct; shrinks by factor $c_1! c_2! \dots$ on duplicates.
+
+### Balanced Parentheses Generation
+
+Build only valid prefixes by gating `'('` on `open < n` and `')'` on `close < open`.
+
+| `cur` (`n = 2`) | `open` | `close` | Allowed Next |
+| :--- | :---: | :---: | :--- |
+| `""` | `0` | `0` | `'('` only |
+| `"("` | `1` | `0` | `'('` or `')'` |
+| `"(("` | `2` | `0` | `')'` only → `"(())"` |
+| `"()"` | `1` | `1` | `'('` only → `"()()"` |
+
+```cpp
+// Time: O(C_n * n) | Space: O(n) stack
+void genParens(int n, int open, int close, string& cur, vector<string>& res) {
+    if ((int)cur.size() == 2 * n) { res.push_back(cur); return; }
+    if (open < n)     { cur.push_back('('); genParens(n, open + 1, close, cur, res); cur.pop_back(); }
+    if (close < open) { cur.push_back(')'); genParens(n, open, close + 1, cur, res); cur.pop_back(); }
+}
+```
+
+**Code Walkthrough:**
+- **Zero wasted leaves:** Every length-$2n$ string reached is valid (count equals the $n$-th Catalan number $C_n$).
+- **Invariant:** `close <= open <= n` holds at every recursive call.
+
+**Practice:**
+- [22. Generate Parentheses](../solutions/lc-0022.md)
+
+### Grid Path Backtracking (In-Place Mark)
+
+Stamp the active cell with `'#'` before recursing into 4 neighbors, then restore `saved` on unwind so sibling paths stay clean.
+
+| Step | `(r, c)` | `b[r][c]` | Action |
+| :---: | :---: | :---: | :--- |
+| 1 | `(0, 0)` | `'A'` | Save `'A'`, mark `'#'`, explore 4 neighbors |
+| 2 | `(0, 1)` | `'B'` | Match `w[1]`, save `'B'`, mark `'#'` |
+| 3 | unwind | `'#'` | Restore `b[r][c] = saved` |
+
+```cpp
+// Time: O(R * C * 3^L) | Space: O(L) stack
 bool dfs(vector<vector<char>>& b, int r, int c, const string& w, int k) {
     if (k == (int)w.size()) return true;
     if (r < 0 || c < 0 || r >= (int)b.size() || c >= (int)b[0].size()
@@ -281,8 +462,28 @@ bool dfs(vector<vector<char>>& b, int r, int c, const string& w, int k) {
     b[r][c] = saved;
     return ok;
 }
+```
 
-// LC 50: Time: O(log |n|) | Space: O(1)
+**Code Walkthrough:**
+- **Why `3^L`:** After step 1, the cell you came from is stamped `'#'`, leaving at most 3 valid moves per step.
+- **Short-circuit `||`:** Still restores `b[r][c] = saved` before returning `true`, leaving the caller's board intact.
+
+**Practice:**
+- [79. Word Search](../solutions/lc-0079.md)
+
+### Binary Exponentiation
+
+Square `x` and shift `exp` right each step to compute $x^n$ in **$O(\log |n|)$** time and **$O(1)$** space.
+
+| Step | `exp` (bin) | `exp & 1` | `ans` | `x` |
+| :---: | :---: | :---: | :---: | :---: |
+| 0 | `10` (`1010`) | `0` | `1` | `2 → 4` |
+| 1 | `5` (`101`) | `1` | `4` | `4 → 16` |
+| 2 | `2` (`10`) | `0` | `4` | `16 → 256` |
+| 3 | `1` (`1`) | `1` | **`1024`** | — |
+
+```cpp
+// Time: O(log |n|) | Space: O(1)
 double myPow(double x, int n) {
     long long exp = n;                                     // guard n == INT_MIN
     if (exp < 0) { x = 1.0 / x; exp = -exp; }
@@ -295,6 +496,13 @@ double myPow(double x, int n) {
     return ans;
 }
 ```
+
+**Code Walkthrough:**
+- **Widening guard:** `int` cannot represent `-INT_MIN` (`+2147483648`); copying to `long long` prevents signed overflow UB.
+- **Iterative vs recursive:** Achieves the exact same halving steps in $O(1)$ space with zero call-stack frames.
+
+**Practice:**
+- [50. Pow(x, n)](../solutions/lc-0050.md)
 
 ---
 
@@ -335,6 +543,7 @@ Output: `[[2, 2, 2], [3, 3], [6]]`.
 1. **Choose $\rightarrow$ Explore $\rightarrow$ Unchoose** structures every backtracking tree cleanly.
 2. **Next start parameter encodes reuse:** `i` (reuse allowed), `i + 1` (once each), `0` + `used[]` (permutations).
 3. **Prune before recursing** (`open < n`, `close < open`, `nums[i] > remain`) to eliminate dead subtrees early.
+4. **Sort once for both dedup & lexicographical order:** use `i > start && nums[i] == nums[i-1]` for combinations and `!used[i-1]` for unique permutations.
 
 ---
 

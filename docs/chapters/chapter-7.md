@@ -1,50 +1,58 @@
-# Chapter 7: Matrix & Arrays
+# Chapter 7: Matrix & Array Representation Transforms
 
 > **Pattern 7 · 5 Problems · 5 Medium**
 
-This chapter covers **index discipline** and **representation transforms**: walking a 2D grid in shrinking layers, rotating a square matrix in place, detecting a duplicate in $O(1)$ space via an implicit linked-list cycle, computing the next lexicographic permutation, and scanning consecutive streaks in $O(n)$ time.
+This chapter teaches **coordinate transforms** and **representation reframing**: replacing messy direction switches, 4-way corner swaps, extra marker arrays, and $O(n^2)$ scans with clean index math, reflections, implicit graphs, and hash-set invariants.
 
 ## Core Intuition
 
-These five problems share one habit: **transform the representation before coding.**
+Every problem here unlocks the moment you **change how you view the data** before writing code:
 
-- **Spiral Matrix:** turn direction switches into four shrinking boundaries (`top`, `bottom`, `left`, `right`).
-- **Rotate Image:** turn 4-way corner swaps into two reflections: transpose, then reverse rows.
-- **Find the Duplicate Number:** treat array values as `next` pointers to reveal a linked list cycle.
-- **Next Permutation:** view the array as a base-10 integer and make the smallest bump from the right.
-- **Longest Consecutive Sequence:** start counting only at the minimum of each streak (`x - 1` absent).
-
----
+- **Shrinking walls** turn spiral traversal into four simple linear sweeps.
+- **Two reflections** (transpose + row reverse) replace fragile 4-corner index rotation.
+- **Pointer interpretation** (`i -> nums[i]`) reveals a linked-list cycle inside a read-only array.
+- **Right-to-left pivot math** produces the next lexicographic arrangement in place.
+- **Streak-head filtering** (`!st.count(x - 1)`) collapses consecutive-run search to $O(n)$.
 
 ## When to Use This Pattern
 
-| Cue in the Problem | Approach | Why / When NOT to Use |
+| Problem Cue | Concept / Transform | When NOT to Use |
 | :--- | :--- | :--- |
-| Walk a 2D grid **layer by layer** | **4 shrinking boundaries** (`top`, `bottom`, `left`, `right`) | Overkill for simple row-by-row or diagonal scans |
-| **Rotate** square matrix 90° CW **in place** | **Transpose + reverse each row** | Rectangular $m \times n$ grids cannot rotate in place |
-| Size $n+1$ array with values in `1..n`, read-only, $O(1)$ space | **Floyd's cycle detection** on `i` $\rightarrow$ `nums[i]` | Fails if values can be `0`, negative, or outside `[1, n]` |
-| Produce **next larger arrangement** in place | **Pivot $\rightarrow$ swap successor $\rightarrow$ reverse suffix** | If asked for *all* permutations ($\rightarrow$ Backtracking, Ch 13) |
-| **Longest consecutive integer run** in $O(n)$ | Hash set + start-of-run guard (`!st.count(x - 1)`) | If $O(1)$ space is required and $O(n \log n)$ is fine, sort |
+| Walk a 2D grid layer by layer | Four shrinking boundary walls (`top, bot, left, right`) | Simple row-major or diagonal scans |
+| Rotate an $n \times n$ matrix 90° in place | Transpose (`j > i`) + reverse rows (CW) or reverse rows first (CCW) | Non-square $m \times n$ matrices cannot rotate in place |
+| Zero entire rows/cols in $O(1)$ extra space | Reuse row `0` and col `0` as boolean flags + 2 guards | When input must remain read-only |
+| Search matrix sorted by both rows and cols | Saddle-point staircase walk from top-right `(0, n - 1)` | Globally sorted matrix ($\rightarrow$ virtual 1D Binary Search, Ch 9) |
+| Size $n+1$ array with values in `[1, n]`, read-only | Implicit cycle detection on `i -> nums[i]` | Values include `0`, negatives, or exceed `n` |
+| Next larger arrangement in place | Rightmost ascent pivot + successor swap + tail reverse | Need *all* permutations ($\rightarrow$ Backtracking, Ch 13) |
+| Longest consecutive integer streak in $O(n)$ | Hash set + start-of-streak guard (`!st.count(x - 1)`) | Strict $O(1)$ space ($\rightarrow$ sort in $O(n \log n)$) |
 
----
+## Concept Guides & Implementations
 
-## Deep Concepts
+### 1. Matrix Coordinate Transforms & Diagonal Keys
 
-### 1. 2D Grid Indexing & Spiral Matrix (`LC 54`)
+> **Tier:** `Core`
 
-An $m \times n$ matrix has `m = matrix.size()` rows (`0..m-1`) and `n = matrix[0].size()` columns (`0..n-1`):
-- Main diagonal: `row == col`
-- Anti-diagonal: `row + col == n - 1`
-- Transpose: `(r, c)` $\leftrightarrow$ `(c, r)`
+An $m \times n$ matrix stores `m = mat.size()` rows (`0..m-1`) and `n = mat[0].size()` columns (`0..n-1`). Memorizing six coordinate mappings eliminates nearly every off-by-one matrix bug:
 
-For **Spiral Matrix (`LC 54`)**, fence the unvisited rectangle with `top = 0`, `bottom = m - 1`, `left = 0`, `right = n - 1`:
-1. **Right** along `top`, then `top++`
-2. **Down** along `right`, then `right--`
-3. **If `top <= bottom`:** **Left** along `bottom`, then `bottom--`
-4. **If `left <= right`:** **Up** along `left`, then `left++`
+| Transform / Group | Formula `(r, c) ->` | Key Property |
+| :--- | :--- | :--- |
+| **Main diagonal ($\searrow$)** | `r - c = constant` | Identical difference along every top-left $\rightarrow$ bottom-right line |
+| **Anti-diagonal ($\swarrow$)** | `r + c = constant` | Identical sum along every top-right $\rightarrow$ bottom-left line |
+| **Transpose** | `(c, r)` | Mirrors across main diagonal (`j = i + 1` in place for square grids) |
+| **90° Clockwise** | `(c, n - 1 - r)` | Transpose, then reverse every row |
+| **90° Counter-Clockwise** | `(n - 1 - c, r)` | Reverse every row, then transpose |
+| **180° Rotation** | `(m - 1 - r, n - 1 - c)` | Reverse row order, then reverse every row |
+
+### 2. Boundary-Shrinking Layer Traversal
+
+> **Tier:** `Core`
+
+Fence the unvisited rectangle with four inclusive walls: `top = 0`, `bot = m - 1`, `left = 0`, `right = n - 1`. Picture peeling an onion ring by ring — right along `top`, down along `right`, left along `bot`, up along `left` — sliding each wall inward the instant you finish it.
+
+**Boundary-shrinking invariant:** Before every sweep, the remaining unvisited cells are **exactly** the rectangle `[top..bot] × [left..right]`. Because Passes 1 and 2 modify `top` and `right`, Passes 3 and 4 **must** re-check `top <= bot` and `left <= right` so a leftover single row or column is never read backward a second time.
 
 <figure class="diagram-figure diagram-wide">
-<svg width="760" viewBox="0 0 760 236" class="diagram-svg" role="img" aria-label="Spiral Matrix 4 shrinking boundaries and single-row guard example">
+<svg width="760" viewBox="0 0 760 236" class="diagram-svg" role="img" aria-label="Spiral traversal with 4 shrinking boundaries and single-row guard example">
   <defs>
     <marker id="ch07-sp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-color)"/>
@@ -89,14 +97,55 @@ For **Spiral Matrix (`LC 54`)**, fence the unvisited rectangle with `top = 0`, `
   <text x="604" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">Pass 1 reads [6,7], top++</text>
   <text x="604" y="188" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">top &gt; bot → skip Pass 3</text>
 </svg>
-<figcaption>Guarding Pass 3 and Pass 4 stops a leftover single row ([6, 7]) or column from being visited backward a second time.</figcaption>
+<figcaption>Guarding Pass 3 and Pass 4 stops a leftover single row ([6, 7]) or column from being visited twice.</figcaption>
 </figure>
 
-### 2. Rotate Image: Transpose + Reverse (`LC 48`)
+<div class="viz-widget" data-viz="matrix-ops" data-mode="spiral"></div>
 
-A **90° clockwise** rotation maps $(r, c) \rightarrow (c, n - 1 - r)$. Split this into two $O(1)$-space steps:
-1. **Transpose:** $(r, c) \rightarrow (c, r)$ across the main diagonal with `j` starting at **`i + 1`**.
-2. **Reverse each row:** $(c, r) \rightarrow (c, n - 1 - r)$.
+| Pass | Walls `(top, bot, left, right)` | Emitted Values | Wall Update |
+| :---: | :---: | :--- | :--- |
+| 1 | `(0, 2, 0, 3)` | `1, 2, 3, 4` | `top = 1` |
+| 2 | `(1, 2, 0, 3)` | `8, 12` | `right = 2` |
+| 3 | `(1, 2, 0, 2)` | `11, 10, 9` (`top <= bot` true) | `bot = 1` |
+| 4 | `(1, 1, 0, 2)` | `5` (`left <= right` true) | `left = 1` |
+| 5 | `(1, 1, 1, 2)` | `6, 7` | `top = 2` |
+| 6–7 | `(2, 1, 1, 2)` | *(skipped — `top > bot`)* | Loop exits |
+
+```cpp
+// Time: O(m * n) | Space: O(1) extra (excluding output)
+vector<int> spiralOrder(const vector<vector<int>>& mat) {
+    int top = 0, bot = static_cast<int>(mat.size()) - 1;
+    int left = 0, right = static_cast<int>(mat[0].size()) - 1;
+    vector<int> res;
+    res.reserve((bot + 1) * (right + 1));
+
+    while (top <= bot && left <= right) {
+        for (int c = left; c <= right; ++c) res.push_back(mat[top][c]);
+        ++top;
+        for (int r = top; r <= bot; ++r) res.push_back(mat[r][right]);
+        --right;
+        if (top <= bot) {                         // guard leftover single row
+            for (int c = right; c >= left; --c) res.push_back(mat[bot][c]);
+            --bot;
+        }
+        if (left <= right) {                      // guard leftover single col
+            for (int r = bot; r >= top; --r) res.push_back(mat[r][left]);
+            ++left;
+        }
+    }
+    return res;
+}
+```
+
+- **Code walkthrough:** `res.reserve(...)` avoids reallocations. Incrementing `top` and decrementing `right` immediately before checking `top <= bot` and `left <= right` keeps the inner rectangle exact on odd-dimension matrices (`1 × n`, `m × 1`, `3 × 4`).
+- **Pitfall:** Omitting the `if` guards duplicates the final row or column in reverse.
+- **Practice:** [54. Spiral Matrix](../solutions/lc-0054.md)
+
+### 3. In-Place Square Rotation via Two Reflections
+
+> **Tier:** `Core`
+
+A 90° turn is secretly just **two mirror flips** — far easier to get right under pressure than juggling four corners at once. **Transpose** across the main diagonal, then **reverse** each row to land on `(r, c) -> (c, n - 1 - r)`.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="760" viewBox="0 0 760 205" class="diagram-svg" role="img" aria-label="90 degree clockwise matrix rotation via transpose then reverse rows">
@@ -154,20 +203,38 @@ A **90° clockwise** rotation maps $(r, c) \rightarrow (c, n - 1 - r)$. Split th
     <text x="614" y="154">9</text><text x="658" y="154">6</text><text x="702" y="154">3</text>
   </g>
 </svg>
-<figcaption>Only swap upper-triangle entries (j &gt; i) during transpose; for 90° counter-clockwise, reverse each row first, then transpose.</figcaption>
+<figcaption>Swap only the upper triangle (j &gt; i) so pairs are never swapped twice.</figcaption>
 </figure>
 
-**Other useful matrix rotations ($n \times n$):**
-- **90° counter-clockwise:** reverse each row, then transpose (or transpose, then reverse each column).
-- **180°:** reverse the order of rows, and reverse each row.
+<div class="viz-widget" data-viz="matrix-ops" data-mode="rotate"></div>
 
-Step through both layer-by-layer traversal and in-place matrix rotation interactively. Toggle **Spiral · Rotate** to switch modes:
+| Step | Operation | Matrix State (`3×3`) |
+| :---: | :--- | :--- |
+| 0 | Input | `[1,2,3], [4,5,6], [7,8,9]` |
+| 1 | Swap `(0,1),(0,2),(1,2)` | `[1,4,7], [2,5,8], [3,6,9]` |
+| 2 | Reverse every row | `[7,4,1], [8,5,2], [9,6,3]` |
 
-<div class="viz-widget" data-viz="matrix-ops" data-mode="spiral"></div>
+```cpp
+// Time: O(n^2) | Space: O(1) extra
+void rotate90CW(vector<vector<int>>& mat) {
+    int n = static_cast<int>(mat.size());
+    for (int i = 0; i < n; ++i)
+        for (int j = i + 1; j < n; ++j)           // upper triangle only
+            swap(mat[i][j], mat[j][i]);
+    for (auto& row : mat)
+        reverse(row.begin(), row.end());
+}
+```
 
-### 3. Find the Duplicate Number: Implicit Cycle (`LC 287`)
+- **Code walkthrough:** Starting `j = i + 1` swaps each off-diagonal pair `(i, j)` and `(j, i)` **exactly once**. Reversing each row flips columns `c <-> n - 1 - c`, completing `(r, c) -> (c, n - 1 - r)`.
+- **Pitfall:** Looping `j = 0 .. n - 1` swaps every pair twice and leaves the matrix unchanged.
+- **Practice:** [48. Rotate Image](../solutions/lc-0048.md)
 
-Given `n + 1` integers in `[1, n]`, treating index `i` as a node pointing to `nums[i]` creates a linked list starting at `0` (nothing points to `0`). Because a duplicate `d` appears at two indices, two edges enter `d`, creating a cycle whose entrance is `d`. Floyd's cycle detection finds it in $O(n)$ time and $O(1)$ space without modifying `nums`.
+### 4. Implicit Functional-Graph Cycle Detection
+
+> **Tier:** `Intermediate`
+
+When an array of size `n + 1` stores values strictly in `[1, n]`, treat every index `i` as a node pointing to `next = nums[i]`. By the pigeonhole principle, at least one value repeats — two indices point to that value `d`, forming a cycle whose **entry node is `d`**. Starting at index `0` (in-degree `0`) lets Floyd's tortoise-and-hare locate `d` in $O(n)$ time and $O(1)$ space without modifying the array.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 200" class="diagram-svg" role="img" aria-label="Implicit linked list cycle graph for array [1, 3, 4, 2, 2] showing cycle entrance at node 2">
@@ -200,17 +267,55 @@ Given `n + 1` integers in `[1, n]`, treating index `i` as a node pointing to `nu
   <path d="M 604 112 Q 548 140 494 114" fill="none" stroke="var(--accent-color)" stroke-width="1.8" marker-end="url(#ch07-fl-acc)"/>
   <text x="548" y="176" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">nums[3]=2 and nums[4]=2</text>
 </svg>
-<figcaption>Two indices pointing to 2 create a cycle entrance at 2. Floyd's tortoise-and-hare locates it in O(n) time and O(1) space.</figcaption>
+<figcaption>Two edges entering value 2 guarantee a cycle whose entry is the duplicate value.</figcaption>
 </figure>
 
-### 4. Next Permutation: Pivot, Successor, Reverse (`LC 31`)
+| Phase | Step | `slow` | `fast` | Status |
+| :--- | :---: | :---: | :---: | :--- |
+| 1 (meet) | 0 | `0` | `0` | Start at in-degree-0 node `0` |
+| 1 | 1 | `1` | `3` | Step 1× vs 2× |
+| 1 | 2 | `3` | `4` | `fast` enters cycle |
+| 1 | 3 | `2` | `4` | `fast` loops inside cycle |
+| 1 | 4 | `4` | `4` | First collision at `4` |
+| 2 (entry) | Reset | `0` | `4` | Reset `slow = 0` |
+| 2 | 1 | `1` | `2` | Both step 1× |
+| 2 | 2 | `3` | `4` | Both step 1× |
+| 2 | 3 | **`2`** | **`2`** | **Entry = duplicate `2`** |
 
-1. Walk from the right to find the rightmost **pivot** `i` where `nums[i] < nums[i + 1]`. Everything right of `i` is non-increasing.
-2. If `i >= 0`, walk from the right to find the smallest value `nums[j] > nums[i]` and swap them.
-3. Reverse `nums[i + 1 .. n - 1]` into ascending order (or reverse the whole array when `i == -1`).
+```cpp
+// Time: O(n) | Space: O(1) | Read-only (values strictly in [1, n])
+int findDuplicate(const vector<int>& nums) {
+    int slow = 0, fast = 0;
+    do {
+        slow = nums[slow];                        // 1 hop
+        fast = nums[nums[fast]];                  // 2 hops
+    } while (slow != fast);
+
+    slow = 0;                                     // reset one pointer to start
+    while (slow != fast) {
+        slow = nums[slow];
+        fast = nums[fast];
+    }
+    return slow;
+}
+```
+
+- **Code walkthrough:** `do ... while` ensures we advance at least once since both pointers start at `0`. Phase 2 works by Floyd's distance identity `L ≡ C - k (mod C)` (full proof in [Chapter 10](chapter-10.md)).
+- **Pitfall:** Fails if `nums` contains `0` (index `0` gets an incoming edge and may form a self-loop).
+- **Practice:** [287. Find the Duplicate Number](../solutions/lc-0287.md)
+
+### 5. Lexicographical Next-Permutation Derivation
+
+> **Tier:** `Core`
+
+To produce the **smallest** permutation strictly greater than the current array (following [Chapter 2](chapter-2.md#5-lexicographical-order-strings-arrays-permutations)):
+
+1. Keep the longest possible prefix unchanged by finding the rightmost **pivot** `i` with `nums[i] < nums[i + 1]`. Everything right of `i` is already non-increasing (at its maximum arrangement).
+2. Swap `nums[i]` with the **smallest** value `nums[j]` in the suffix that is still strictly greater than `nums[i]` (scan right-to-left for the first `nums[j] > nums[i]`).
+3. Reverse the suffix `nums[i + 1 .. n - 1]` from descending to ascending — the minimum possible tail. (When `i == -1`, the entire array is descending, so reversing all wraps to the smallest permutation.)
 
 <figure class="diagram-figure diagram-wide">
-<svg width="740" viewBox="0 0 740 198" class="diagram-svg" role="img" aria-label="Next Permutation three-step transformation on [1, 3, 5, 4, 2]">
+<svg width="740" viewBox="0 0 740 198" class="diagram-svg" role="img" aria-label="Next permutation three-step transformation on [1, 3, 5, 4, 2]">
   <text x="16" y="42" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">1. Find</text>
   <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
     <rect x="108" y="16" width="46" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
@@ -224,7 +329,7 @@ Given `n + 1` integers in `[1, n]`, treating index `i` as a node pointing to `nu
     <rect x="316" y="16" width="46" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color-hover)"/>
     <text x="339" y="40" fill="var(--text-primary)">2</text>
   </g>
-  <text x="380" y="40" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">pivot i=1 (3) &lt; 5, successor j=3 (4)</text>
+  <text x="380" y="40" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">pivot i=1 (3) &lt; 5, succ j=3 (4)</text>
   <text x="16" y="102" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">2. Swap</text>
   <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
     <rect x="108" y="76" width="46" height="36" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
@@ -250,15 +355,42 @@ Given `n + 1` integers in `[1, n]`, treating index `i` as a node pointing to `nu
   </g>
   <text x="380" y="160" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">smallest possible tail</text>
 </svg>
-<figcaption>Three linear scans from the right produce the next lexicographic permutation in O(n) time and O(1) space.</figcaption>
+<figcaption>Three linear scans from the right produce the next lexicographic arrangement in O(n) time and O(1) space.</figcaption>
 </figure>
 
-### 5. Longest Consecutive Sequence: Head-Only Expansion (`LC 128`)
+| Step | Action | `i` / `j` | Array State |
+| :---: | :--- | :---: | :--- |
+| 1 | Scan right-to-left while `a[i] >= a[i+1]` | `i = 1` (`3`) | `[1, 3, 5, 4, 2]` |
+| 2 | Scan right-to-left while `a[j] <= a[i]` | `j = 3` (`4`) | `[1, 3, 5, 4, 2]` |
+| 3 | `swap(a[1], a[3])` | `1 ↔ 3` | `[1, 4, 5, 3, 2]` |
+| 4 | Reverse suffix `[2..4]` | — | **`[1, 4, 2, 3, 5]`** |
 
-Put all numbers into an `unordered_set<int> st`. Only count upward `x+1, x+2, ...` when **`!st.count(x - 1)`** (meaning `x` is the head of a streak). Every element is visited at most twice overall, guaranteeing **$O(n)$** average time.
+```cpp
+// Time: O(n) | Space: O(1)
+void nextPermutation(vector<int>& nums) {
+    int n = static_cast<int>(nums.size()), i = n - 2;
+    while (i >= 0 && nums[i] >= nums[i + 1]) --i; // rightmost ascent
+    if (i >= 0) {
+        int j = n - 1;
+        while (nums[j] <= nums[i]) --j;           // smallest greater suffix val
+        swap(nums[i], nums[j]);
+    }
+    reverse(nums.begin() + i + 1, nums.end());    // minimize suffix (or wrap all)
+}
+```
+
+- **Code walkthrough:** Using `>=` and `<=` handles duplicates like `[1, 5, 1]` correctly by skipping equal values until a strict ascent/increase appears. After swapping, the suffix remains non-increasing, so `reverse` puts it in ascending order in $O(n)$. (STL equivalent: `std::next_permutation`.)
+- **Pitfall:** When `i == -1`, `nums.begin() + i + 1` equals `nums.begin()`, wrapping `[3, 2, 1]` cleanly to `[1, 2, 3]`.
+- **Practice:** [31. Next Permutation](../solutions/lc-0031.md)
+
+### 6. Head-Only Streak Expansion with Hash Set
+
+> **Tier:** `Core`
+
+Insert all elements into an `unordered_set<int> st`, then expand upward (`x + 1, x + 2, ...`) **only** when `!st.count(x - 1)`. Because non-heads are skipped immediately, every element participates in at most one `while` chain — giving **$O(n)$** average time instead of $O(n^2)$.
 
 <figure class="diagram-figure diagram-wide">
-<svg width="740" viewBox="0 0 740 166" class="diagram-svg" role="img" aria-label="Longest Consecutive Sequence head-only expansion on 100, 4, 200, 1, 3, 2 skipping non-heads 2, 3, and 4">
+<svg width="740" viewBox="0 0 740 166" class="diagram-svg" role="img" aria-label="Head-only consecutive streak expansion skipping non-heads 2, 3, and 4">
   <defs>
     <marker id="ch07-lcs-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="var(--accent-color)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -292,95 +424,23 @@ Put all numbers into an `unordered_set<int> st`. Only count upward `x+1, x+2, ..
     <text x="219" y="148" font-weight="600" fill="var(--text-secondary)">longest streak = 4 (each item visited at most twice)</text>
   </g>
 </svg>
-<figcaption>Skipping every x whose predecessor (x - 1) exists ensures each consecutive streak is walked once from its true start.</figcaption>
+<figcaption>Expanding only when (x - 1) is absent ensures each streak is traversed once.</figcaption>
 </figure>
 
----
-
-## Templates (C++)
-
-### Spiral Matrix (`LC 54`)
-
-*Time: $O(m \cdot n)$ · Space: $O(1)$ extra*
-
-```cpp
-vector<int> spiralOrder(vector<vector<int>>& mat) {
-    int top = 0, bot = mat.size() - 1, left = 0, right = mat[0].size() - 1;
-    vector<int> res;
-    while (top <= bot && left <= right) {
-        for (int c = left; c <= right; ++c) res.push_back(mat[top][c]);
-        ++top;
-        for (int r = top; r <= bot; ++r) res.push_back(mat[r][right]);
-        --right;
-        if (top <= bot) {                       // guard single leftover row
-            for (int c = right; c >= left; --c) res.push_back(mat[bot][c]);
-            --bot;
-        }
-        if (left <= right) {                    // guard single leftover column
-            for (int r = bot; r >= top; --r) res.push_back(mat[r][left]);
-            ++left;
-        }
-    }
-    return res;
-}
-```
-
-### Rotate Image 90° Clockwise (`LC 48`)
-
-*Time: $O(n^2)$ · Space: $O(1)$*
+| `x` in `st` | `x - 1` in `st`? | Action | `best` |
+| :---: | :---: | :--- | :---: |
+| `2, 3, 4` | Yes | Skip immediately | `0` |
+| `1` | No | Count `1 -> 2 -> 3 -> 4` (`len = 4`) | **`4`** |
+| `100` | No | Count `100` (`len = 1`) | `4` |
+| `200` | No | Count `200` (`len = 1`) | `4` |
 
 ```cpp
-void rotate(vector<vector<int>>& matrix) {
-    int n = matrix.size();
-    for (int i = 0; i < n; ++i)
-        for (int j = i + 1; j < n; ++j)         // j = i + 1: upper triangle only
-            swap(matrix[i][j], matrix[j][i]);
-    for (auto& row : matrix)
-        reverse(row.begin(), row.end());
-}
-```
-
-### Find the Duplicate Number (`LC 287`)
-
-*Time: $O(n)$ · Space: $O(1)$*
-
-```cpp
-int findDuplicate(vector<int>& nums) {
-    int slow = 0, fast = 0;
-    do {
-        slow = nums[slow];
-        fast = nums[nums[fast]];
-    } while (slow != fast);
-    slow = 0;
-    while (slow != fast) {
-        slow = nums[slow];
-        fast = nums[fast];
-    }
-    return slow;
-}
-```
-
-### Next Permutation (`LC 31`) & Longest Consecutive (`LC 128`)
-
-```cpp
-// LC 31: Time: O(n) | Space: O(1)
-void nextPermutation(vector<int>& nums) {
-    int n = nums.size(), i = n - 2;
-    while (i >= 0 && nums[i] >= nums[i + 1]) --i;
-    if (i >= 0) {
-        int j = n - 1;
-        while (nums[j] <= nums[i]) --j;
-        swap(nums[i], nums[j]);
-    }
-    reverse(nums.begin() + i + 1, nums.end());
-}
-
-// LC 128: Time: O(n) avg | Space: O(n)
-int longestConsecutive(vector<int>& nums) {
+// Time: O(n) avg | Space: O(n)
+int longestConsecutive(const vector<int>& nums) {
     unordered_set<int> st(nums.begin(), nums.end());
     int best = 0;
-    for (int x : st) {
-        if (st.count(x - 1)) continue;
+    for (int x : st) {                            // iterate set, NOT raw nums
+        if (st.count(x - 1)) continue;            // not a streak head
         int len = 1;
         while (st.count(x + len)) ++len;
         best = max(best, len);
@@ -389,46 +449,56 @@ int longestConsecutive(vector<int>& nums) {
 }
 ```
 
----
+- **Code walkthrough:** Looping over `st` instead of `nums` deduplicates repeated streak heads automatically (preventing $O(n^2)$ on inputs full of duplicate `1`s).
+- **Practice:** [128. Longest Consecutive Sequence](../solutions/lc-0128.md)
 
-## Worked Walkthrough
+### 7. Saddle-Point Staircase Search & In-Place Marking
 
-Trace `findDuplicate([1, 3, 4, 2, 2])` following `0` $\rightarrow$ `1` $\rightarrow$ `3` $\rightarrow$ `2` $\rightarrow$ `4` $\rightarrow$ `2`:
+> **Tier:** `Intermediate`
 
-| Phase | Step | `slow` | `fast` | Status |
-| :--- | :--- | :---: | :---: | :--- |
-| 1 (meet) | 0 | `0` | `0` | Start |
-| 1 | 1 | `1` | `3` | Advancing 1 vs 2 |
-| 1 | 2 | `3` | `4` | `fast` enters cycle |
-| 1 | 3 | `2` | `4` | `fast` loops |
-| 1 | 4 | `4` | `4` | Meet at `4` |
-| 2 (entry) | Reset | `0` | `4` | Reset `slow = 0` |
-| 2 | 1 | `1` | `2` | Both step by 1 |
-| 2 | 2 | `3` | `4` | Both step by 1 |
-| 2 | 3 | **`2`** | **`2`** | **Entrance = `2`** |
+When every row **and** every column of a matrix is sorted independently (not globally sorted), start at the **top-right corner** `(0, n - 1)`. Every step eliminates an entire row or column: strictly greater eliminates column `c` (`--c`), strictly smaller eliminates row `r` (`++r`), giving **$O(m + n)$** time and $O(1)$ space.
 
----
+*(Similarly, to zero entire rows and columns in $O(1)$ space, store zero-flags in row `0` and column `0` plus two upfront booleans `firstRowZero` and `firstColZero` so cell `(0, 0)` never conflates row `0` with column `0`.)*
+
+| Step | `(r, c)` | `mat[r][c]` vs `target = 5` | Eliminated |
+| :---: | :---: | :--- | :--- |
+| 1 | `(0, 3)` | `15 > 5` $\rightarrow$ `--c` | Column `3` |
+| 2 | `(0, 2)` | `11 > 5` $\rightarrow$ `--c` | Column `2` |
+| 3 | `(0, 1)` | `4 < 5` $\rightarrow$ `++r` | Row `0` |
+| 4 | `(1, 1)` | **`5 == 5`** $\rightarrow$ return `true` | Found |
+
+```cpp
+// Time: O(m + n) | Space: O(1)
+bool searchSorted2D(const vector<vector<int>>& mat, int target) {
+    int m = static_cast<int>(mat.size()), n = static_cast<int>(mat[0].size());
+    int r = 0, c = n - 1;                         // top-right saddle point
+    while (r < m && c >= 0) {
+        if (mat[r][c] == target) return true;
+        if (mat[r][c] > target) --c;              // column c is all > target
+        else ++r;                                 // row r is all < target
+    }
+    return false;
+}
+```
+
+- **Code walkthrough:** Only the top-right `(0, n - 1)` and bottom-left `(m - 1, 0)` corners act as monotonic saddle points (one move increases, the other decreases). Top-left cannot decide between moving right or down because both increase.
+- **Practice:** LC 240 (*Search a 2D Matrix II*), LC 73 (*Set Matrix Zeroes*)
 
 ## Edge Cases & Pitfalls
 
 | Pitfall / Edge Case | Why It Breaks | Clean Fix |
 | :--- | :--- | :--- |
-| Missing `if (top <= bot)` / `if (left <= right)` in Spiral | Leftover single row/col visited forward and backward | Check bounds right before Pass 3 and Pass 4 |
-| Transposing with `j = 0 .. n - 1` | Swaps `(i, j)` and `(j, i)` twice, canceling out | Start inner loop at `j = i + 1` |
-| Iterating `nums` instead of `st` in `LC 128` | Duplicate streak heads cause $O(n^2)$ work | Loop `for (int x : st)` over the deduplicated set |
-| Skipping full reversal in `Next Permutation` when `i == -1` | Descending `[3, 2, 1]` must wrap to `[1, 2, 3]` | `nums.begin() + (-1) + 1` equals `nums.begin()` |
-| Using `>` instead of `>=` in Next Permutation scans | Duplicates like `[1, 5, 1]` break strictly increasing pivot | Use `nums[i] >= nums[i+1]` and `nums[j] <= nums[i]` |
-| Mutating `nums` in `Duplicate Number` | Violates read-only and $O(1)$ space rules | Use Floyd's cycle detection |
-
----
+| Missing `if (top <= bot)` / `if (left <= right)` in spiral scan | Leftover single row/col visited backward | Guard Pass 3 and Pass 4 right after shrinking walls |
+| Transposing with `j = 0 .. n - 1` | Swaps each pair twice, canceling out | Start inner loop at `j = i + 1` |
+| Iterating raw `nums` instead of `st` in streak expansion | Duplicate heads cause $O(n^2)$ work | Loop `for (int x : st)` |
+| Using `>` / `<` instead of `>=` / `<=` in next permutation | Duplicates break pivot/successor scan | Use `nums[i] >= nums[i+1]` and `nums[j] <= nums[i]` |
+| Starting staircase search at `(0, 0)` | Both down and right increase values | Start at `(0, n - 1)` or `(m - 1, 0)` |
 
 ## Key Takeaways
 
-1. **Decompose grid moves:** shrinking boundaries handle spirals; transpose + reverse handles 90° rotation.
-2. **Spot implicit graphs:** values `1..n` in an array of size `n + 1` form a cycle whose entrance is the duplicate.
-3. **Skip non-heads in sequence runs:** starting only when `x - 1` is missing guarantees $O(n)$ average runtime.
-
----
+1. **Reframe before coding:** shrinking walls handle spirals, two reflections handle 90° rotation, and `i -> nums[i]` reveals hidden cycles.
+2. **Guard asymmetric state updates:** re-check bounds before reverse spiral passes and keep row/col flags separate from inner cells.
+3. **Skip redundant starts:** head-only expansion (`!st.count(x - 1)`) guarantees linear average work.
 
 ## Problems in This Pattern
 

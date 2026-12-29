@@ -2,96 +2,54 @@
 
 > **Pattern 18 · 15 Problems · 1 Easy · 13 Medium · 1 Hard**
 
-Trees (Chapter 14) impose a strict hierarchy: one root, directed downward edges, and zero cycles. **Graphs** remove those limits: edges can be **directed** or **undirected**, carry **weights**, and form **cycles** anywhere.
-
-Because graphs model grids, social networks, build dependencies, word transformations, flight routes, and cable networks, they form one of the largest chapters in the curriculum. Once you internalize **five core building blocks** (DFS/BFS + visited timing, multi-source wavefronts, topological sort, Union-Find, and shortest paths / MST), every problem in this chapter reduces to selecting the right engine.
+**Graphs** generalize trees by allowing arbitrary directions, edge weights, disconnected components, and cycles. Nearly every graph problem maps to one of five core engines: **DFS/BFS + visited timing**, **multi-source wavefronts**, **topological sort**, **Union-Find (DSU)**, or **shortest paths / MST**.
 
 ## Core Intuition
 
-Every graph problem asks one of four structural questions:
-1. **Reachability / Components:** *"Which nodes are reachable, and how many separate islands or clusters exist?"* $\rightarrow$ **DFS or BFS** with a `visited` array (or in-place grid marking).
-2. **Minimum Unweighted Hops:** *"What is the fewest steps from A (or from all sources simultaneously)?"* $\rightarrow$ **BFS** expanding layer by layer.
-3. **Ordering / Cycle Detection:** *"Can tasks with prerequisites finish in order, or which edge closes a cycle?"* $\rightarrow$ **Kahn's Topological Sort / 3-Color DFS** (directed) or **Union-Find** (undirected).
-4. **Minimum Weighted Cost:** *"What is the cheapest route, or cheapest spanning tree connecting all nodes?"* $\rightarrow$ **Dijkstra**, **Bellman-Ford**, **Prim's**, or **Kruskal's**.
+Ask which structural property the problem needs: **reachability** (DFS/BFS), **minimum unweighted hops** (BFS), **dependency order / cycles** (Kahn's / DSU), or **minimum weighted cost** (Dijkstra / Bellman-Ford / MST).
 
-The invariant for any graph traversal is simple: **never revisit a node unless a strictly shorter path improves its recorded cost.**
+### Graph Representation Trade-Offs
 
-### Graph Representations
+| Representation | Structure | Space | Edge Check | Best For |
+| :--- | :--- | :--- | :---: | :--- |
+| **Adjacency List** | `vector<vector<int>>` | $O(V + E)$ | $O(\deg u)$ | Sparse graphs (default choice) |
+| **Adjacency Matrix** | `mat[V][V]` | $O(V^2)$ | **$O(1)$** | Dense graphs, Floyd-Warshall |
+| **Edge List** | `vector<array<int,3>>` | $O(E)$ | $O(E)$ | Kruskal MST, Bellman-Ford |
+| **Implicit Grid** | `grid[r][c]` + 4 dirs | $O(1)$ extra | $O(1)$ | Floods, islands, wavefronts |
 
-| Representation | Structure | Best For | Memory |
-|---|---|---|---|
-| **Adjacency List** | `vector<vector<int>> adj(n)` (or `{to, weight}`) | Sparse graphs (most problems) | $O(V + E)$ |
-| **Adjacency Matrix** | `vector<vector<int>> mat(n, vector<int>(n))` | Dense graphs / `isConnected[i][j]` inputs (LC 547) | $O(V^2)$ |
-| **Implicit 4-Dir Grid** | `grid[r][c]` + `dirs = {{1,0},{-1,0},{0,1},{0,-1}}` | Grids, floods, oranges, ocean flow (zero extra graph build) | $O(1)$ extra |
+**Four Graph Shapes to Spot Immediately:**
 
----
-
-## When to Use This Pattern
-
-| Problem Cue | Best Algorithm | Edge Weights / Type | Complexity | When NOT to Use |
-|---|---|---|---|---|
-| Flood fill, island count, max area, provinces | DFS or BFS (components) | Unweighted | $O(V + E)$ | Minimum hop distance (DFS does not guarantee shortest paths) |
-| Deep copy of cyclic graph | DFS/BFS + `unordered_map<Node*, Node*>` | Unweighted | $O(V + E)$ | Acyclic trees (no cycle-guard map needed) |
-| Shortest unweighted path or simultaneous spread | **BFS** (multi-source when multiple starts) | Unweighted | $O(V + E)$ | Varying positive weights (use Dijkstra) |
-| Build order, prerequisites, directed cycles | **Kahn's BFS** or **3-color DFS** | Directed | $O(V + E)$ | Undirected cycles (use DSU or parent tracking) |
-| Dynamic connectivity, first redundant edge | **Union-Find (DSU)** | Undirected | $O(E \cdot \alpha(V))$ | Directed edges (DSU ignores edge direction) |
-| Single-source cheapest path | **Dijkstra** (min-heap + lazy skip) | Non-negative ($\ge 0$) | $O((V + E) \log V)$ | Negative weights or $\le K$ edge cap |
-| Negative weights or at most **$K$ stops** | **Bellman-Ford** (snapshot `tmp = dist`) | Any (detects neg cycles) | $O(K \cdot E)$ or $O(V \cdot E)$ | Large non-negative graphs (Dijkstra is faster) |
-| Connect all nodes with minimum total edge cost | **Prim's** or **Kruskal's** MST | Undirected weighted | $O(E \log V)$ / $O(V^2)$ | Shortest path from one source (MST minimizes total tree weight) |
-
----
-
-## Deep Concepts
-
-### 1. Graph Theory Fundamentals
-
-A graph $G = (V, E)$ consists of vertices $V$ (nodes) and edges $E$ (connections). Before picking an algorithm, classify the graph along four axes:
-
-- **Undirected vs. Directed (Digraph):**
-  - *Undirected:* Edge `{u, v}` is symmetric (you can walk both ways). Every vertex has a single **degree** (`deg(u)`), and the sum of all degrees equals $2|E|$.
-  - *Directed:* Edge `u -> v` is one-way (prerequisites, web links, flights). Every vertex splits its degree into **in-degree** (incoming edges) and **out-degree** (outgoing edges), with $\sum \text{in}(v) = \sum \text{out}(v) = |E|$.
-- **Weighted vs. Unweighted:**
-  - *Unweighted:* Every edge costs `1` hop, so BFS finds shortest paths directly.
-  - *Weighted:* Each edge carries a cost `w` (distance, latency, fee). Non-negative weights use Dijkstra; negative weights require Bellman-Ford or Floyd-Warshall.
-- **Cyclic vs. Acyclic (DAG):**
-  - A **cycle** is a path that starts and ends at the same vertex.
-  - A **tree** is a connected, acyclic undirected graph ($|E| = |V| - 1$).
-  - A **DAG (Directed Acyclic Graph)** has directed edges with no cycles, which is the exact condition required for a valid **topological ordering**.
-- **Connected vs. Disconnected & SCC Intuition:**
-  - An undirected graph is **connected** if every vertex can reach every other vertex; otherwise it partitions into **connected components**.
-  - In a directed graph, reachability is asymmetric. A **Strongly Connected Component (SCC)** is a maximal group of vertices where **every** vertex can reach **every other** vertex inside the group. If you collapse each SCC into one super-node, the resulting condensation graph is always a **DAG** (computed in $O(V + E)$ by Kosaraju's or Tarjan's algorithm).
-
-#### Adjacency Matrix vs. Adjacency List
-
-| Operation / Metric | Adjacency List | Adjacency Matrix |
-| :--- | :--- | :--- |
-| **Space** | $O(V + E)$ | $O(V^2)$ |
-| **Check if edge `(u, v)` exists** | $O(\deg(u))$ | $O(1)$ |
-| **Iterate all neighbors of `u`** | $O(\deg(u))$ | $O(V)$ |
-| **Add an edge** | $O(1)$ | $O(1)$ |
-| **Best for** | Sparse graphs ($E \ll V^2$), most interviews | Dense graphs ($E \approx V^2$), `O(1)` edge queries, Floyd-Warshall |
-
-Explore undirected, directed, weighted, DAG, and disconnected graphs interactively:
+- **Undirected** — two-way friendships or roads; each edge stores both `u -> v` and `v -> u` (classic islands, components, DSU).
 
 <div class="viz-widget" data-viz="graph-types" data-mode="undirected"></div>
 
-### 2. Connected Components, Visited Timing & Cloning (LC 733, 200, 695, 547, 133)
+- **Directed** — one-way prerequisites or flights; reachability is asymmetric (Kahn's topo sort, SCCs).
 
-Every component problem runs the same outer loop: scan all nodes (or grid cells); whenever an unvisited valid node appears, launch DFS/BFS to consume its entire connected component.
+<div class="viz-widget" data-viz="graph-types" data-mode="directed"></div>
 
-- **LC 733 (Flood Fill):** Return early when `origColor == newColor`, otherwise recursion bounces infinitely between matching cells.
-- **LC 200 (Number of Islands) & LC 695 (Max Area of Island):** Mark visited `'1'` cells as `'0'` in place (when input mutation is allowed) or use a `visited` grid. Max Area returns `1 + sum(4 neighbors)`.
-- **LC 547 (Number of Provinces):** Same component count over an $n \times n$ adjacency matrix `isConnected[i][j]` (or Union-Find).
-- **LC 133 (Clone Graph):** Maintain `unordered_map<Node*, Node*> cloned`. **Insert `cloned[node] = copy` before recursing into `node->neighbors`**, so any cycle pointing back to `node` immediately reuses the already-allocated clone.
+- **Weighted** — edges carry travel time, toll, or distance; fewest hops no longer equals cheapest path (Dijkstra, Bellman-Ford, MST).
 
-**Critical BFS rule: mark `visited` on ENQUEUE, never on DEQUEUE.** Marking only upon popping allows multiple neighbors to enqueue duplicates of the same node, blowing up queue size and triggering TLE on grids.
+<div class="viz-widget" data-viz="graph-types" data-mode="weighted"></div>
 
-### 3. Multi-Source BFS Wavefronts & Reverse Flow (LC 994, 542, 417, 127)
+- **Cyclic** — loops let a naive walk spin forever; a `visited` set or recursion-stack state turns infinite loops into clean exits.
 
-When asking for the distance from every cell to its **nearest** target (**LC 542: 01 Matrix**) or minutes until all fresh oranges rot from **all** initially rotten oranges (**LC 994: Rotting Oranges**), running a separate BFS from every cell costs $O((mn)^2)$. Instead, push **all starting sources into the queue at step 0**. Because BFS processes levels in non-decreasing distance, the first wave reaching any cell comes from its closest source.
+<div class="viz-widget" data-viz="graph-types" data-mode="cyclic"></div>
+
+### Visited-Timing Trap (BFS & Graph Cloning)
+
+- **BFS — mark `visited` on ENQUEUE, never on DEQUEUE:** marking on pop lets multiple neighbors enqueue duplicates of the same node, blowing up queue memory and triggering TLE.
+- **Graph Clone — record `cloned[u] = copy` BEFORE recursing:** otherwise cyclic back-edges recurse infinitely into stack overflow.
+
+## Concept Guides & Implementations
+
+### 1. Multi-Source BFS Wavefronts & Reverse Flow
+
+> **Level: Core**
+
+When computing distance from every cell to its **nearest** target (or simultaneous spread from all initial sources), seed **every source into the queue at step 0**. Because BFS processes layers in non-decreasing distance, the first wave reaching any cell is guaranteed shortest — turning $O((mn)^2)$ into **$O(mn)$**.
 
 <figure class="diagram-figure">
-<svg width="680" viewBox="0 0 680 218" class="diagram-svg" role="img" aria-label="Multi-source BFS wavefront in Rotting Oranges progressing from minute 0 to minute 2">
+<svg width="680" viewBox="0 0 680 218" class="diagram-svg" role="img" aria-label="Multi-source BFS wavefront progressing from minute 0 to minute 2">
   <defs>
     <marker id="ch18-ms-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
@@ -158,40 +116,55 @@ When asking for the distance from every cell to its **nearest** target (**LC 542
   <text x="560" y="152" text-anchor="middle" fill="var(--text-tertiary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">0</text>
   <rect x="584" y="126" width="40" height="40" rx="5" fill="var(--bg-secondary)" stroke="var(--text-primary)" stroke-width="1.6"/>
   <text x="604" y="152" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">1</text>
-  <text x="340" y="198" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Corner (2,2) stays isolated (1) → fresh &gt; 0 at end, return -1</text>
+  <text x="340" y="198" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Corner (2,2) stays isolated → return -1</text>
 </svg>
-<figcaption>Multi-source BFS pushes every initial source into the queue at step 0; each level expands outward by Manhattan distance 1.</figcaption>
+<figcaption>Each BFS level expands outward from all initial sources simultaneously by distance 1.</figcaption>
 </figure>
-
-- **LC 417 (Pacific Atlantic Water Flow):** Start from the Pacific border (top + left) and Atlantic border (bottom + right) and traverse **uphill** (`height[nr][nc] >= height[r][c]`). Return the intersection of cells reachable from both borders.
-- **LC 127 (Word Ladder):** Words are nodes with edges for 1-character mutations. Mutate each letter position across `'a'..'z'` ($26 \cdot L$ lookups per word) and erase visited words from the `unordered_set` immediately upon enqueue.
-
-Step through the Multi-Source BFS wavefront (`Rotting Oranges`) minute by minute:
 
 <div class="viz-widget" data-viz="graph-bfs"></div>
 
-### 4. Directed Cycle Detection & Topological Sort (LC 207, 210: Course Schedule I & II)
+- **Practice:** [733. Flood Fill](../solutions/lc-0733.md), [200. Number of Islands](../solutions/lc-0200.md), [695. Max Area of Island](../solutions/lc-0695.md), [994. Rotting Oranges](../solutions/lc-0994.md), [542. 01 Matrix](../solutions/lc-0542.md), [417. Pacific Atlantic](../solutions/lc-0417.md), [127. Word Ladder](../solutions/lc-0127.md), [133. Clone Graph](../solutions/lc-0133.md)
 
-For prerequisite `[a, b]` ("take `b` before `a`"), add the directed edge **`b` $\rightarrow$ `a`**. A valid linear order exists **if and only if** the directed graph is a **DAG** (acyclic).
+### 2. Topological Sort & Directed Cycle Detection (Kahn's Algorithm)
 
-- **Kahn's Algorithm (Indegree BFS):**
-  1. Compute `indeg[v]` for every course.
-  2. Enqueue all nodes with `indeg == 0`.
-  3. Pop `u`, append to `order`, and decrement `indeg[v]` for each neighbor `v`; enqueue `v` when `indeg[v]` hits `0`.
-  4. If `order.size() == n`, return `order`; otherwise some nodes sit inside a directed cycle.
-- **3-Color DFS:** Mark nodes `0` (unvisited), `1` (visiting on active recursion stack), `2` (done). Re-entering state `1` proves a directed cycle; seeing state `2` is safe (diamond dependency).
+> **Level: Core**
 
-Step through Kahn's indegree peel and queue updates:
+A directed graph has a valid prerequisite ordering **if and only if it is a DAG** (acyclic). Kahn's BFS peels off zero-indegree vertices; if `order.size() < n` at termination, the remaining vertices contain a directed cycle.
 
 <div class="viz-widget" data-viz="topo-sort"></div>
 
-### 5. Union-Find / Disjoint Set Union (LC 684: Redundant Connection, LC 547)
+| Step | Queue | Popped `u` | Updated `indeg` | `order` |
+| :---: | :--- | :---: | :--- | :--- |
+| Init | `[0]` | — | `0:0, 1:1, 2:1` | `[]` |
+| 1 | `[1, 2]` | `0` | `1:0, 2:0` | `[0]` |
+| 2 | `[2]` | `1` | — | `[0, 1]` |
+| 3 | `[]` | `2` | — | **`[0, 1, 2]`** |
 
-**DSU** maintains disjoint components in **amortized $O(\alpha(n))$** per operation:
-- `find(x)` applies **path compression** (`parent[x] = find(parent[x])`), flattening chains directly under the root.
-- `unite(a, b)` attaches the smaller component under the larger (**union by size**). If `find(a) == find(b)` already, adding `(a, b)` forms a **cycle** (`return false`).
+```cpp
+// Time: O(V + E) | Space: O(V + E)
+vector<int> topoSort(int n, const vector<vector<int>>& adj, vector<int> indeg) {
+    queue<int> q;
+    for (int i = 0; i < n; ++i)
+        if (indeg[i] == 0) q.push(i);             // prerequisite-free nodes
+    vector<int> order;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u])
+            if (--indeg[v] == 0) q.push(v);
+    }
+    return (int)order.size() == n ? order : vector<int>{}; // empty if cycle
+}
+```
 
-In **LC 684**, scanning undirected edges in input order identifies the first edge where `unite(u, v)` returns `false`.
+- **Code walkthrough:** Edge direction matters — for "`b` must precede `a`", add directed edge **`b -> a`** and increment `indeg[a]`. Returning `{}` when `order.size() != n` flags cycles cleanly.
+- **Practice:** [207. Course Schedule](../solutions/lc-0207.md), [210. Course Schedule II](../solutions/lc-0210.md)
+
+### 3. Disjoint Set Union (Union-Find)
+
+> **Level: Core**
+
+**DSU** tracks dynamic undirected components using two optimizations together: **path compression** (`parent[x] = find(parent[x])`) and **union by size** (attach smaller tree under larger). Together they guarantee amortized **$O(\alpha(n))$** per operation — where the inverse Ackermann function $\alpha(n) \le 4$ for every input size up to the number of atoms in the universe.
 
 <figure class="diagram-figure">
 <svg width="680" viewBox="0 0 680 226" class="diagram-svg" role="img" aria-label="DSU path compression flattening a deep chain into a flat star">
@@ -233,33 +206,91 @@ In **LC 684**, scanning undirected edges in input order identifies the first edg
   <text x="604" y="164" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">4</text>
   <text x="520" y="210" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">All visited nodes point directly to root 1 → O(α(n))</text>
 </svg>
-<figcaption>Path compression rewires every visited node straight to its root during find(x), turning tall chains into flat trees.</figcaption>
+<figcaption>Path compression flattens every lookup chain straight to the component root.</figcaption>
 </figure>
 
-### 6. Weighted Shortest Paths: Dijkstra vs Bellman-Ford (LC 743, 787)
+| Edge Added | `find(u), find(v)` | Action | Result |
+| :---: | :---: | :--- | :--- |
+| `(1, 2)` | `1, 2` | Attach `2` under `1` (`sz[1]=2`) | `true` |
+| `(2, 3)` | `1, 3` | Attach `3` under `1` (`sz[1]=3`) | `true` |
+| `(1, 3)` | `1, 1` | Same root → **cycle detected** | **`false`** |
 
-When edges carry non-negative weights, fewer hops can still cost more than longer detours:
+```cpp
+// find / unite: amortized O(alpha(n)) | Space: O(n)
+struct DSU {
+    vector<int> parent, sz;
+    DSU(int n) : parent(n), sz(n, 1) { iota(parent.begin(), parent.end(), 0); }
+    int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;                 // already connected -> cycle
+        if (sz[a] < sz[b]) swap(a, b);            // union by size
+        parent[b] = a;
+        sz[a] += sz[b];
+        return true;
+    }
+};
+```
 
-- **Dijkstra (LC 743: Network Delay Time):** Runs a min-heap ordered by cumulative distance `d`. Because `std::priority_queue` has no `decrease-key`, push `{dist[v], v}` whenever an edge improves and discard stale entries with `if (d > dist[u]) continue;`. Negative edges violate Dijkstra's non-decreasing lock-in invariant.
+- **Code walkthrough:** Allocate `DSU(n + 1)` whenever vertices are **1-indexed**. Returning `false` on `a == b` flags redundant cycle edges instantly.
+- **Practice:** [684. Redundant Connection](../solutions/lc-0684.md), [547. Number of Provinces](../solutions/lc-0547.md)
+
+### 4. Shortest-Path Decision Tree
+
+> **Level: Core / Intermediate**
+
+| Weights / Goal | Algorithm | Neg? | Time |
+| :--- | :--- | :---: | :--- |
+| Unweighted (`w = 1`) | **BFS** | N/A | $O(V+E)$ |
+| Binary (`w ∈ {0,1}`) | **0-1 BFS (`deque`)** | No | $O(V+E)$ |
+| Acyclic (**DAG**) | **Topo + Relax** | Yes | $O(V+E)$ |
+| Non-negative (`w ≥ 0`) | **Dijkstra** | No | $O((V+E)\log V)$ |
+| Neg / `≤ K` stops | **Bellman-Ford** | Yes | $O(V E)$ |
+| All-pairs (`V ≤ 500`) | **Floyd-Warshall** | Yes | $O(V^3)$ |
+
+### 5. Dijkstra's Algorithm (Non-Negative Weights)
+
+> **Level: Core**
+
+Pop the unvisited vertex with the smallest tentative distance `d` from a min-heap. Because `std::priority_queue` lacks `decrease-key`, push improved pairs freely and discard stale entries with `if (d > dist[u]) continue;`.
 
 <div class="viz-widget" data-viz="dijkstra"></div>
 
-- **Bellman-Ford with $K$-Stop Snapshot (LC 787: Cheapest Flights Within K Stops):** At most `K` stops allows at most **`K + 1` edges**. Run `K + 1` relaxation rounds; in each round, snapshot `vector<int> tmp = dist;`, **read** from `dist`, and **write** to `tmp` so one pass cannot chain more than one edge.
+| Step | Popped `(d, u)` | Action | `dist` (`0,1,2,3`) |
+| :---: | :---: | :--- | :--- |
+| 1 | `(0, 0)` | Relax `0→1 (4)`, `0→2 (1)` | `[0, 4, 1, INF]` |
+| 2 | `(1, 2)` | Relax `2→1 (2)`, `2→3 (5)` | `[0, 3, 1, 6]` |
+| 3 | `(3, 1)` | Push `(4, 3)` via `1→3 (1)` | `[0, 3, 1, 4]` |
+| 4 | `(4, 1)` | `4 > dist[1]=3` → stale skip | `[0, 3, 1, 4]` |
 
-<div class="viz-widget" data-viz="bellman-ford"></div>
+```cpp
+// Time: O((V + E) log V) | Space: O(V + E)
+vector<int> dijkstra(int n, const vector<vector<pair<int,int>>>& adj, int src) {
+    const int INF = 1e9;
+    vector<int> dist(n, INF);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
+    dist[src] = 0; pq.push({0, src});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;                // skip stale heap entry
+        for (auto [v, w] : adj[u])
+            if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+    }
+    return dist;
+}
+```
 
-- **Floyd-Warshall (All-Pairs Shortest Paths):** Three nested loops with intermediate node `k` on the outside compute shortest distances between every pair `(i, j)` in $O(V^3)$ time and $O(V^2)$ space, handling negative edges (detect negative cycles via `dist[i][i] < 0`).
-- **Bipartite Check (2-Coloring):** BFS/DFS assigns alternating colors `0`/`1`; if any edge connects two same-color vertices, the graph contains an odd cycle and is not bipartite.
+- **Code walkthrough:** Negative edges break Dijkstra's greedy lock-in because a later negative detour can reduce an already-popped vertex.
+- **Practice:** [743. Network Delay Time](../solutions/lc-0743.md)
 
-| Algorithm | Goal | Negative Weights? | Time | Space |
-|---|---|---|---|---|
-| **BFS** | Single-source (unweighted) | N/A | $O(V + E)$ | $O(V)$ |
-| **Dijkstra** | Single-source (non-negative) | No | $O((V + E) \log V)$ | $O(V)$ |
-| **Bellman-Ford** | Single-source (negative / $K$ stops) | Yes (detects cycles) | $O(V \cdot E)$ | $O(V)$ |
-| **Floyd-Warshall** | All-pairs shortest path | Yes (detects cycles) | $O(V^3)$ | $O(V^2)$ |
+### 6. Bellman-Ford with Hop-Count Snapshot
+
+> **Level: Intermediate**
+
+Running `k + 1` rounds reading from snapshot `dist` and writing to `tmp` guarantees each round extends paths by **at most one edge** — preventing multi-hop chaining inside a single pass.
 
 <figure class="diagram-figure">
-<svg width="680" viewBox="0 0 680 198" class="diagram-svg" role="img" aria-label="LC 787 Cheapest Flights Within K=1 Stop graph showing 0 to 1 to 2 costs 200 versus direct 500">
+<svg width="680" viewBox="0 0 680 198" class="diagram-svg" role="img" aria-label="Hop-bounded shortest path graph showing 0 to 1 to 2 costs 200 versus direct 500">
   <defs>
     <marker id="ch18-bf-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
@@ -283,102 +314,29 @@ When edges carry non-negative weights, fewer hops can still cost more than longe
   <circle cx="548" cy="76" r="22" fill="var(--accent-color)" fill-opacity="0.16" stroke="var(--accent-color)" stroke-width="1.8"/>
   <text x="548" y="82" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">2</text>
   <text x="548" y="40" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">dst</text>
-  <text x="340" y="184" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Round 1: dist[2]=500 · Round 2 (1 stop): min(500, 100+100)=200</text>
+  <text x="340" y="184" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Round 0: dist[2]=500 · Round 1 (1 stop): 200</text>
 </svg>
-<figcaption>Bellman-Ford runs K + 1 snapshot rounds so each iteration extends paths by at most one edge.</figcaption>
+<figcaption>Reading dist and writing tmp caps path growth to 1 edge per round.</figcaption>
 </figure>
 
-### 7. Minimum Spanning Tree: Prim's vs Kruskal's (LC 1584: Min Cost to Connect All Points)
+<div class="viz-widget" data-viz="bellman-ford"></div>
 
-A **Minimum Spanning Tree (MST)** connects all $V$ vertices with exactly $V - 1$ acyclic edges of minimum total weight:
-- **Kruskal's ($O(E \log E)$):** Sort all edges ascending by weight and add `(u, v, w)` whenever `dsu.unite(u, v)` succeeds until `edgesUsed == n - 1`. Ideal for **sparse** edge lists.
-- **Prim's ($O(E \log V)$ heap for sparse graphs; $O(V^2)$ array for dense graphs):** Grow one tree from vertex `0`, repeatedly adding the closest vertex not yet in the tree and updating `minDist[v]` to all unvisited neighbors. On complete $n$-point graphs like **LC 1584** ($\approx n^2/2$ edges), $O(V^2)$ array Prim's beats Kruskal's in both speed and $O(V)$ space.
-
-Step through both **Kruskal's** (edge-sorted DSU) and **Prim's** (frontier growth) MST construction:
-
-<div class="viz-widget" data-viz="kruskal-prim" data-mode="kruskal"></div>
-
----
-
-## Templates (C++)
-
-### Disjoint Set Union: Path Compression + Size (LC 684, LC 547)
-
-```cpp
-// find / unite: amortized O(alpha(n))
-struct DSU {
-    vector<int> parent, sz;
-    DSU(int n) : parent(n), sz(n, 1) { iota(parent.begin(), parent.end(), 0); }
-    int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
-    bool unite(int a, int b) {
-        a = find(a); b = find(b);
-        if (a == b) return false;       // already connected → cycle
-        if (sz[a] < sz[b]) swap(a, b);  // attach smaller under larger
-        parent[b] = a;
-        sz[a] += sz[b];
-        return true;
-    }
-};
-```
-
-### Kahn's Topological Sort (LC 207, LC 210)
-
-```cpp
-// Time: O(V + E) | Space: O(V + E)
-vector<int> topoSort(int n, const vector<vector<int>>& adj, vector<int> indeg) {
-    queue<int> q;
-    for (int i = 0; i < n; ++i)
-        if (indeg[i] == 0) q.push(i); // start with prerequisite-free nodes
-
-    vector<int> order;
-    while (!q.empty()) {
-        int u = q.front(); q.pop();
-        order.push_back(u);
-        for (int v : adj[u])
-            if (--indeg[v] == 0) q.push(v); // all prereqs of v satisfied
-    }
-    return (int)order.size() == n ? order : vector<int>{}; // empty if cycle
-}
-```
-
-### Dijkstra: Min-Heap with Lazy Deletion (LC 743)
-
-```cpp
-// Time: O((V + E) log V) | Space: O(V + E)
-vector<int> dijkstra(int n, const vector<vector<pair<int,int>>>& adj, int src) {
-    const int INF = 1e9;
-    vector<int> dist(n, INF);
-    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
-    dist[src] = 0;
-    pq.push({0, src});
-    while (!pq.empty()) {
-        auto [d, u] = pq.top(); pq.pop();
-        if (d > dist[u]) continue; // skip stale heap entry
-        for (auto [v, w] : adj[u]) {
-            if (d + w < dist[v]) {
-                dist[v] = d + w;
-                pq.push({dist[v], v});
-            }
-        }
-    }
-    return dist;
-}
-```
-
-### Bellman-Ford K-Stops Snapshot (LC 787)
+| Round | Max Edges | `dist` (read) | `tmp` (write) |
+| :---: | :---: | :--- | :--- |
+| 0 | `1` | `[0, INF, INF]` | `[0, 100, 500]` |
+| 1 | `2` | `[0, 100, 500]` | **`[0, 100, 200]`** |
 
 ```cpp
 // Time: O(K * E) | Space: O(V)
-int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
+int bellmanFordKStops(int n, const vector<vector<int>>& flights, int src, int dst, int k) {
     const int INF = 1e9;
     vector<int> dist(n, INF);
     dist[src] = 0;
-    for (int round = 0; round <= k; ++round) { // k stops == k + 1 edges
-        vector<int> tmp = dist;                // snapshot prevents >1 edge/round
-        for (auto& e : flights) {
-            int u = e[0], v = e[1], w = e[2];
-            if (dist[u] != INF && dist[u] + w < tmp[v])
-                tmp[v] = dist[u] + w;
+    for (int round = 0; round <= k; ++round) {
+        vector<int> tmp = dist;                   // snapshot blocks >1 edge/round
+        for (const auto& e : flights) {
+            if (dist[e[0]] != INF && dist[e[0]] + e[2] < tmp[e[1]])
+                tmp[e[1]] = dist[e[0]] + e[2];
         }
         dist.swap(tmp);
     }
@@ -386,83 +344,51 @@ int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int
 }
 ```
 
-### Kruskal's MST: Edge Sort + DSU
+- **Code walkthrough:** Guard `dist[u] != INF` before adding edge weight `w` so unreachable nodes never corrupt distances via negative weights.
+- **Practice:** [787. Cheapest Flights Within K Stops](../solutions/lc-0787.md)
+
+### 7. 0-1 BFS (`deque`), Floyd-Warshall & Bipartite Check
+
+> **Level: Intermediate**
+
+When all edge weights are **`0` or `1`**, push relaxed `0`-cost neighbors to the **front** of a `deque` and `1`-cost neighbors to the **back** for exact **$O(V + E)$** shortest paths.
+
+| Edge `(u → v, w)` | Relax? | Deque Op | Invariant |
+| :---: | :---: | :--- | :--- |
+| `(u → v, 0)` | `dist[u] < dist[v]` | `push_front(v)` | Same wave (front stays min) |
+| `(u → v, 1)` | `dist[u] + 1 < dist[v]` | `push_back(v)` | Next wave (back is `+1`) |
 
 ```cpp
-// edges: {u, v, weight} | Time: O(E log E) | Space: O(V)
-int kruskalMST(int n, vector<array<int, 3>>& edges) {
-    sort(edges.begin(), edges.end(),
-         [](const auto& a, const auto& b) { return a[2] < b[2]; });
-    DSU dsu(n);
-    int totalCost = 0, used = 0;
-    for (auto& [u, v, w] : edges) {
-        if (dsu.unite(u, v)) {
-            totalCost += w;
-            if (++used == n - 1) break;
-        }
-    }
-    return used == n - 1 ? totalCost : -1;
-}
-```
-
-### Prim's MST: Dense O(V^2) Array & Sparse Min-Heap (LC 1584)
-
-```cpp
-// 1. Dense O(V^2) Prim's (optimal for complete graphs like LC 1584) | Space: O(V)
-int minCostConnectPoints(const vector<vector<int>>& pts) {
-    int n = (int)pts.size();
-    vector<int> minDist(n, INT_MAX);
-    vector<bool> inMST(n, false);
-    minDist[0] = 0;
-    int totalCost = 0;
-
-    for (int step = 0; step < n; ++step) {
-        int u = -1;
-        for (int i = 0; i < n; ++i)
-            if (!inMST[i] && (u == -1 || minDist[i] < minDist[u]))
-                u = i;
-
-        inMST[u] = true;
-        totalCost += minDist[u];
-
-        for (int v = 0; v < n; ++v) {
-            if (!inMST[v]) {
-                int w = abs(pts[u][0] - pts[v][0]) + abs(pts[u][1] - pts[v][1]);
-                minDist[v] = min(minDist[v], w);
+// 0-1 BFS: weights strictly 0 or 1 | Time: O(V + E) | Space: O(V)
+vector<int> zeroOneBFS(int n, const vector<vector<pair<int, int>>>& adj, int src) {
+    const int INF = 1e9;
+    vector<int> dist(n, INF); deque<int> dq;
+    dist[src] = 0; dq.push_front(src);
+    while (!dq.empty()) {
+        int u = dq.front(); dq.pop_front();
+        for (auto [v, w] : adj[u]) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                if (w == 0) dq.push_front(v); else dq.push_back(v);
             }
         }
     }
-    return totalCost;
-}
-
-// 2. Sparse Heap Prim's | Time: O(E log V) | Space: O(V + E)
-int primSparseMST(int n, const vector<vector<pair<int, int>>>& adj) {
-    vector<bool> inMST(n, false);
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
-    pq.push({0, 0}); // {edge_weight, vertex}
-    int totalCost = 0, used = 0;
-
-    while (!pq.empty() && used < n) {
-        auto [w, u] = pq.top(); pq.pop();
-        if (inMST[u]) continue; // skip stale edge to an already-added vertex
-        inMST[u] = true;
-        totalCost += w;
-        ++used;
-        for (auto [v, weight] : adj[u])
-            if (!inMST[v]) pq.push({weight, v});
-    }
-    return used == n ? totalCost : -1;
+    return dist;
 }
 ```
 
-### Floyd-Warshall (All-Pairs) & Bipartite 2-Color Check
+- **Code walkthrough:** Pushing `0`-cost edges to front preserves non-decreasing distance order across `dq`, removing Dijkstra's $\log V$ heap overhead.
+
+| Phase `k` | Path Allowed | Sample Update `dist[0][2]` |
+| :---: | :--- | :--- |
+| Init | Direct edges only | `min(INF, w(0,2))` |
+| `k = 1` | Via `{0, 1}` | `min(dist[0][2], dist[0][1] + dist[1][2])` |
+| After `n-1` | Any intermediate | Negative cycle iff any `dist[i][i] < 0` |
 
 ```cpp
-// dist initialized to INF, dist[i][i] = 0, edge (u, v, w) -> min(dist[u][v], w)
-// Time: O(V^3) | Space: O(V^2)
+// Floyd-Warshall all-pairs: Time: O(V^3) | Space: O(V^2)
 void floydWarshall(vector<vector<long long>>& dist) {
-    int n = dist.size();
-    const long long INF = 1e15;
+    int n = dist.size(); const long long INF = 1e15;
     for (int k = 0; k < n; ++k)
         for (int i = 0; i < n; ++i)
             if (dist[i][k] < INF)
@@ -470,26 +396,28 @@ void floydWarshall(vector<vector<long long>>& dist) {
                     if (dist[k][j] < INF)
                         dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);
 }
+```
 
-// Returns true if graph is 2-colorable (no odd-length cycles)
-// Time: O(V + E) | Space: O(V)
+- **Code walkthrough:** Intermediate node `k` **must** be the outermost loop; after completion, any `dist[i][i] < 0` detects a negative cycle.
+
+| Popped `u` (`color`) | Neighbor `v` | Action | Result |
+| :---: | :---: | :--- | :--- |
+| `0` (`0`) | `1` (`-1`) | Set `color[1] = 1`, enqueue | OK |
+| `1` (`1`) | `2` (`-1`) | Set `color[2] = 0`, enqueue | OK |
+| `2` (`0`) | `0` (`0`) | `color[v] == color[u]` | **`false` (odd cycle)** |
+
+```cpp
+// Bipartite 2-color check (no odd cycles): Time: O(V + E) | Space: O(V)
 bool isBipartite(const vector<vector<int>>& adj) {
-    int n = adj.size();
-    vector<int> color(n, -1);
+    int n = adj.size(); vector<int> color(n, -1);
     for (int s = 0; s < n; ++s) {
         if (color[s] != -1) continue;
-        queue<int> q;
-        color[s] = 0;
-        q.push(s);
+        queue<int> q; color[s] = 0; q.push(s);
         while (!q.empty()) {
             int u = q.front(); q.pop();
             for (int v : adj[u]) {
-                if (color[v] == -1) {
-                    color[v] = color[u] ^ 1;
-                    q.push(v);
-                } else if (color[v] == color[u]) {
-                    return false;
-                }
+                if (color[v] == -1) { color[v] = color[u] ^ 1; q.push(v); }
+                else if (color[v] == color[u]) return false;
             }
         }
     }
@@ -497,44 +425,120 @@ bool isBipartite(const vector<vector<int>>& adj) {
 }
 ```
 
----
+- **Code walkthrough:** Looping `s = 0..n-1` ensures disconnected components with odd-length cycles are always caught.
 
-## Worked Walkthrough
+### 8. Minimum Spanning Tree: Kruskal vs. Prim
 
-Trace **LC 787** on `n = 3`, flights `(0,1,100), (1,2,100), (0,2,500)`, `src = 0, dst = 2, k = 1`:
+> **Level: Intermediate**
 
-| Round | Max Edges | Snapshot `dist` (read) | Updated `tmp` (write) | Key Relaxations |
-|---|---|---|---|---|
-| Init | 0 | `[0, INF, INF]` | nil | Start at `src = 0` |
-| 0 | 1 (0 stops) | `[0, INF, INF]` | `[0, 100, 500]` | `0` $\rightarrow$ `1` = `100`; `0` $\rightarrow$ `2` = `500` (`1` $\rightarrow$ `2` skipped, `dist[1] == INF`) |
-| 1 | 2 (1 stop) | `[0, 100, 500]` | `[0, 100, 200]` | `1` $\rightarrow$ `2` gives `min(500, 100 + 100) = 200` |
+| Algorithm | Strategy | Time | Space | Best For |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kruskal** | Sort edges + DSU `unite` | $O(E \log E)$ | $O(V)$ | Sparse edge lists |
+| **Prim (Array)** | Greedy nearest vertex scan | $O(V^2)$ | $O(V)$ | Dense / complete graphs |
+| **Prim (Heap)** | Min-heap frontier | $O(E \log V)$ | $O(V + E)$ | Sparse adjacency lists |
 
-Answer: **`dist[2] = 200`**. Edge `1` $\rightarrow$ `2` stayed blocked in Round 0 strictly because we read `dist[1]` (`INF`) instead of `tmp[1]` (`100`).
+**Kruskal's MST — global bargain hunter:** sort every edge cheapest-first and stitch disconnected islands with DSU, skipping any edge that would close a cycle.
 
----
+<div class="viz-widget" data-viz="kruskal-prim" data-mode="kruskal"></div>
+
+```cpp
+// Kruskal MST: edges = {u, v, w} | Time: O(E log E) | Space: O(V)
+int kruskalMST(int n, vector<array<int, 3>>& edges) {
+    sort(edges.begin(), edges.end(),
+         [](const auto& a, const auto& b) { return a[2] < b[2]; });
+    DSU dsu(n); int total = 0, used = 0;
+    for (auto& [u, v, w] : edges)
+        if (dsu.unite(u, v) && (total += w, ++used == n - 1)) break;
+    return used == n - 1 ? total : -1;
+}
+```
+
+- **Code walkthrough:** Stopping at `used == n - 1` finishes immediately once all `n` vertices span one tree; returning `-1` handles disconnected graphs.
+
+**Prim's MST — growing one frontier:** start at node `0` and repeatedly pull in the single closest unvisited neighbor to expand the tree like an ink blot.
+
+<div class="viz-widget" data-viz="kruskal-prim" data-mode="prim"></div>
+
+| Step | Picked `u` | `minDist[u]` Added | Remaining `minDist` Update |
+| :---: | :---: | :---: | :--- |
+| 0 | `0` | `0` | Distances from point `0` |
+| 1 | Nearest unvisited | `minDist[u]` | `min(minDist[v], dist(u, v))` |
+| `n - 1` | Last vertex | `minDist[u]` | All `inMST[i] == true` → return `total` |
+
+```cpp
+// Dense O(V^2) Prim MST (complete graphs): Space: O(V)
+int primDenseMST(const vector<vector<int>>& pts) {
+    int n = (int)pts.size(), total = 0;
+    vector<int> minDist(n, INT_MAX); vector<bool> inMST(n, false);
+    minDist[0] = 0;
+    for (int step = 0; step < n; ++step) {
+        int u = -1;
+        for (int i = 0; i < n; ++i)
+            if (!inMST[i] && (u == -1 || minDist[i] < minDist[u])) u = i;
+        inMST[u] = true; total += minDist[u];
+        for (int v = 0; v < n; ++v)
+            if (!inMST[v])
+                minDist[v] = min(minDist[v], abs(pts[u][0]-pts[v][0]) + abs(pts[u][1]-pts[v][1]));
+    }
+    return total;
+}
+```
+
+- **Code walkthrough:** Ideal for all-pairs point graphs (~$n^2/2$ edges) because it never materializes the edge list.
+- **Practice:** [1584. Min Cost to Connect All Points](../solutions/lc-1584.md)
+
+### 9. SCCs, Bridges & Articulation Points (`Advanced`)
+
+> **Level: Advanced**
+
+Three **$O(V + E)$** DFS-timestamp algorithms analyze deep graph connectivity:
+
+- **Kosaraju's SCC (Directed, 2-Pass):** Push nodes by DFS finish time on $G$, then run DFS on reversed graph $G^T$ in stack order — each tree yields one Strongly Connected Component.
+- **Tarjan's SCC (Directed, 1-Pass):** Track `disc[u]` and `low[u]` on active stack; emit an SCC whenever `low[u] == disc[u]`.
+- **Tarjan's Bridges (Undirected):** Edge `(u, v)` is a critical bridge iff **`low[v] > disc[u]`**.
+
+| Edge `(u → v)` | Condition | Meaning | Action |
+| :---: | :--- | :--- | :--- |
+| Tree edge | `!disc[v]` | First visit to `v` | Recurse, `low[u] = min(low[u], low[v])` |
+| Bridge test | `low[v] > disc[u]` | No back-edge reaches `≤ u` | Record `{u, v}` |
+| Back-edge | `disc[v] > 0`, `v != parent` | Cycle shortcut | `low[u] = min(low[u], disc[v])` |
+
+```cpp
+// Tarjan's Bridges (Advanced): Time: O(V + E) | Space: O(V + E)
+void bridgeDFS(int u, int parent, int& timer, const vector<vector<int>>& adj,
+               vector<int>& disc, vector<int>& low, vector<pair<int, int>>& bridges) {
+    disc[u] = low[u] = ++timer;
+    for (int v : adj[u]) {
+        if (v == parent) continue;
+        if (!disc[v]) {
+            bridgeDFS(v, u, timer, adj, disc, low, bridges);
+            low[u] = min(low[u], low[v]);
+            if (low[v] > disc[u]) bridges.push_back({u, v});
+        } else {
+            low[u] = min(low[u], disc[v]);        // back-edge
+        }
+    }
+}
+```
+
+- **Code walkthrough:** Ignoring `v == parent` prevents treating the tree edge back to the caller as a cycle. Changing `>` to `>=` (plus checking root has $\ge 2$ DFS children) finds **articulation points**.
+- **Practice:** LC 1192 (*Critical Connections in a Network*)
 
 ## Edge Cases & Pitfalls
 
 | Pitfall / Edge Case | Why It Breaks | Clean Fix |
-|---|---|---|
-| Marking BFS nodes `visited` when **popping** instead of **pushing** | Duplicate enqueues blow up memory and cause TLE | Mark `visited` immediately before `q.push(...)` |
-| Cloning a graph before storing `cloned[node] = copy` | Cycles recurse infinitely into stack overflow | Populate `cloned` map **before** recursing on neighbors |
-| Missing `if (d > dist[u]) continue;` in Dijkstra | Stale heap pairs trigger redundant relaxations and TLE | Keep stale check right after `pq.pop()` |
-| Updating `dist` in place in LC 787 Bellman-Ford | Chains $> K$ stops inside a single pass | Copy `vector<int> tmp = dist;` each round |
-| Reversing prerequisite edges in Course Schedule | `[a, b]` means "`b` before `a`" | Add edge `b` $\rightarrow$ `a` and increment `indeg[a]` |
-| Flowing downhill from interior in Pacific Atlantic (LC 417) | Repeats work for every starting cell | Start from ocean borders and climb **uphill** (`>=`) |
-| Ignoring `origColor == newColor` in Flood Fill (LC 733) | Infinite recursion bouncing between same-color neighbors | Return immediately if equal |
-| Using `DSU(n)` on 1-indexed nodes in LC 684 | Vertex `n` accesses out of bounds | Allocate `DSU(n + 1)` |
-
----
+| :--- | :--- | :--- |
+| Marking BFS `visited` on pop instead of push | Duplicate enqueues cause TLE | Mark immediately before `q.push` |
+| Missing `if (d > dist[u]) continue;` in Dijkstra | Stale heap pairs cause redundant work | Skip stale entries right after `pq.pop()` |
+| Updating `dist` in place for `K`-stop Bellman-Ford | Chains `> K` stops in one round | Snapshot `tmp = dist` every round |
+| Reversing prerequisite edges in Kahn's | Outputs reversed invalid order | `[a, b]` ("`b` before `a`") → edge `b -> a` |
+| `DSU(n)` on 1-indexed vertices | Out-of-bounds access on vertex `n` | Allocate `DSU(n + 1)` |
 
 ## Key Takeaways
 
-1. **Match the engine to the graph query:** components $\rightarrow$ DFS/BFS; unweighted shortest hops $\rightarrow$ BFS; directed order/cycle $\rightarrow$ Kahn's; undirected cycles $\rightarrow$ DSU; non-negative weights $\rightarrow$ Dijkstra; negative or $\le K$ stops $\rightarrow$ Bellman-Ford; total spanning cost $\rightarrow$ Prim's/Kruskal's.
-2. **Invert direction when branching explodes:** seed all targets simultaneously (multi-source BFS) or climb uphill from borders (Pacific Atlantic).
-3. **Preserve invariants strictly:** mark visited on enqueue, skip stale heap entries, snapshot `tmp = dist` for hop caps, and record graph clones *before* recursing.
-
----
+1. **Match the engine to edge structure:** unweighted → BFS; `0/1` → `0-1 BFS`; DAG → Topo; non-negative → Dijkstra; negative / `K`-stop → Bellman-Ford; all-pairs → Floyd-Warshall.
+2. **Preserve invariants strictly:** mark visited on enqueue, skip stale heap pops, snapshot `tmp = dist` for hop caps, and clone before recursing.
+3. **Choose MST by density:** Kruskal for sparse edge lists, $O(V^2)$ array Prim for complete graphs.
 
 ## Problems in This Pattern
 

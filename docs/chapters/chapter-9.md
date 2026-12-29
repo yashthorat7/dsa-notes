@@ -2,42 +2,64 @@
 
 > **Pattern 9 · 10 Problems · 3 Easy · 7 Medium**
 
-Binary search discards half the search space on every comparison. Beyond sorted arrays, it solves any problem built on a **monotonic predicate** `ok(x)`, rotated arrays, local peak slopes, and abstract answer ranges.
+**Binary Search** halves the candidate space on every comparison, solving exact lookup, boundary queries, rotated arrays, local peaks, and abstract answer ranges in **$O(\log R)$** steps (~30 iterations even when $R = 10^9$).
 
 ## Core Intuition
 
-Any yes/no predicate `ok(x)` whose outputs look like `F, F, ..., F, T, T, ..., T` has a single boundary between false and true. Halving the search range `[lo, hi]` finds the exact **first `T`** (or last `F`) in $O(\log R)$ steps, even when $R = 10^9$ (only ~30 steps).
+Any yes/no predicate `ok(x)` producing a single transition (`F, F, ..., F, T, T, ..., T`) lets you discard half the interval on every test.
 
----
+**Search-space monotonicity proof:** Whenever `ok(mid) == false` guarantees `ok(x) == false` for every `x <= mid` (and `true` stays `true` rightward), cutting at `mid` **never** discards the unique transition boundary — so loop termination with `lo == hi` proves `lo` is the exact first `true`.
 
-## When to Use This Pattern
+## Binary Search Variant Comparison
 
-| Cue in the Problem | Approach | When NOT to Use |
-| :--- | :--- | :--- |
-| Sorted 1D array: find exact `target` | Classic `[lo, hi]` with `while (lo <= hi)` | Unsorted data without sorting first |
-| Sorted array: insert position, first/last occurrence | **Lower / Upper bound** (`while (lo < hi)`) | Linear scans when $n$ is tiny |
-| Matrix with sorted rows and `row[i][0] > row[i-1][last]` | Virtual 1D index: `mid / cols`, `mid % cols` | Independently sorted rows/cols ($\rightarrow$ top-right staircase walk) |
-| Integer `sqrt(x)` without floats | Search `[0, x]` with `mid <= x / mid` | Never write `mid * mid <= x` in 32-bit `int` (overflows) |
-| Unsorted array asking for **any local peak** | Slope-following: compare `nums[mid]` vs `nums[mid + 1]` | When global maximum is required |
-| **Rotated sorted** array (min or target) | Compare `mid` with `r` (min) or sorted half (target) | Duplicates require shrinking `l++, r--` on ties |
-| *"Minimum speed / capacity / days so task succeeds"* | **Binary search on answer** (`ok(mid)` monotonic) | Verify monotonicity first (`ok(x)` $\Rightarrow$ `ok(x+1)`) |
+| Variant | Pattern | Loop | Mid | On Match / True |
+| :--- | :--- | :--- | :--- | :--- |
+| **Exact Match** | Sorted array | `lo <= hi` | `lo+(hi-lo)/2` | `return mid` |
+| **Lower Bound** | `F..F T..T` | `lo < hi` | `lo+(hi-lo)/2` | `hi = mid` |
+| **Last True** | `T..T F..F` | `lo < hi` | `lo+(hi-lo+1)/2` | `lo = mid` |
+| **Upper Bound** | First `> x` | `lo < hi` | `lo+(hi-lo)/2` | `hi = mid` (`> x`) |
+| **Float** | Real `[lo, hi]` | `100` iters | `(lo+hi)/2.0` | `lo/hi = mid` |
 
----
+## Concept Guides & Implementations
 
-## Deep Concepts
+### 1. Exact Lookup & Overflow-Safe Midpoint
 
-### 1. Loop Invariants, Midpoint Overflow & Lower/Upper Bound (`LC 704, 35, 34`)
+> **Tier:** `Core`
 
-Two conventions cover every binary search problem:
+On a closed interval `[l, r]`, test `nums[mid] == target` and discard `mid` on both misses so the loop terminates cleanly at `l > r`. Always compute `mid = l + (r - l) / 2` — writing `(l + r) / 2` overflows signed 32-bit `int` when `l + r > INT_MAX`.
 
-1. **Exact Search (`[lo, hi]`, `while (lo <= hi)`):** Test `nums[mid] == target`, then discard `mid` (`lo = mid + 1` or `hi = mid - 1`). Stops when `lo > hi`.
-2. **Lower Bound / First True (`while (lo < hi)`):** For `F, F, ..., T, T`:
-   - If `ok(mid)` is `T`, keep candidate `mid`: `hi = mid`.
-   - If `ok(mid)` is `F`, discard `mid`: `lo = mid + 1`.
-   - Because `mid = lo + (hi - lo) / 2` rounds down, when `hi == lo + 1`, `mid == lo`, so both branches strictly shrink the interval with zero infinite loops.
+<div class="viz-widget" data-viz="binary-search"></div>
+
+| Step | `l` | `r` | `mid` | `nums[mid]` vs `target = 9` | Action |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| 1 | `0` | `5` | `2` | `3 < 9` | `l = 3` |
+| 2 | `3` | `5` | `4` | **`9 == 9`** | Return `4` |
+
+```cpp
+// Closed range [l, r]: Time: O(log n) | Space: O(1)
+int binarySearchExact(const vector<int>& nums, int target) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;                // overflow-safe midpoint
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) l = mid + 1;      // discard left half + mid
+        else r = mid - 1;                         // discard right half + mid
+    }
+    return -1;
+}
+```
+
+- **Code walkthrough:** Because `mid` is strictly removed on every miss, `[l, r]` shrinks by at least 1 each iteration even when `l == r`. Casting `nums.size()` to `int` prevents unsigned underflow on empty arrays.
+- **Practice:** [704. Binary Search](../solutions/lc-0704.md)
+
+### 2. Lower Bound (`First True`) & Upper Bound
+
+> **Tier:** `Core`
+
+Find the exact boundary where a monotonic predicate switches from `false` to `true` (`F, F, ..., T, T`). Pairing floor midpoint `lo + (hi - lo) / 2` with `hi = mid` and `lo = mid + 1` guarantees strict progress even when `hi == lo + 1` (`mid == lo`).
 
 <figure class="diagram-figure diagram-wide">
-<svg width="740" viewBox="0 0 740 212" class="diagram-svg" role="img" aria-label="Binary search monotonic predicate F F F T T T T showing lo, mid, hi and converging lower bound">
+<svg width="740" viewBox="0 0 740 212" class="diagram-svg" role="img" aria-label="Binary search monotonic predicate F F F T T T T showing lo, mid, hi converging to first T">
   <text x="370" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Monotonic Predicate ok(x): Find First True (Lower Bound)</text>
   <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle">
     <rect x="76" y="48" width="72" height="44" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.4"/>
@@ -65,27 +87,64 @@ Two conventions cover every binary search problem:
   <text x="524" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">if ok(mid) == T:</text>
   <text x="524" y="178" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-primary)">hi = mid (keep)</text>
 </svg>
-<figcaption>Compute mid = lo + (hi - lo) / 2 to avoid overflow. For Search Insert Position (LC 35), initialize hi = n so inserting past the end returns n.</figcaption>
+<figcaption>For insert position, initialize hi = n so targets past the end return n. First/last range = [lowerBound(t), upperBound(t) - 1].</figcaption>
 </figure>
 
-**First and Last Position (`LC 34`):**
-- First position = `lowerBound(target)` (first `>= target`).
-- Last position = `upperBound(target) - 1` (first `> target`, minus 1).
-- If `first == n || nums[first] != target`, return `{-1, -1}`.
+| Step | `lo` | `hi` | `mid` | `ok(mid)` (`>= 8`) | Update |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | `0` | `6` | `3` | `T` | `hi = 3` (keep `mid`) |
+| 2 | `0` | `3` | `1` | `F` | `lo = 2` (discard `mid`) |
+| 3 | `2` | `3` | `2` | `F` | `lo = 3` |
+| Done | **`3`** | `3` | — | — | First `T` = `3` |
 
-Step through halving the search interval `[l, r]` interactively:
+```cpp
+// First true in [lo, hi] (F, ..., F, T, ..., T): Time: O(log R) | Space: O(1)
+int firstTrue(int lo, int hi, auto ok) {
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;             // floor midpoint
+        if (ok(mid)) hi = mid;                    // mid feasible: keep it
+        else lo = mid + 1;                        // mid fails: move right
+    }
+    return lo;
+}
+```
 
-<div class="viz-widget" data-viz="binary-search"></div>
+- **Code walkthrough:** Replacing `ok(mid)` with `nums[mid] >= target` gives `lower_bound` (pass `hi = n`); replacing with `nums[mid] > target` gives `upper_bound` (`first = lower_bound(t)`, `last = upper_bound(t) - 1`).
+- **Practice:** [35. Search Insert Position](../solutions/lc-0035.md), [34. First & Last Position](../solutions/lc-0034.md)
 
-### 2. Integer `Sqrt(x)` & Overflow Guard (`LC 69`)
+### 3. Last True Search (`Upper-Mid` Rounding)
 
-Avoid `mid * mid <= x` because `mid * mid` overflows 32-bit `int` when $x = 2147483647$. Handle `x < 2` up front, then compare **`mid <= x / mid`** with `lo = 1`.
+> **Tier:** `Intermediate`
 
-### 3. Binary Search on a Globally Sorted 2D Matrix (`LC 74`)
+For `T, T, ..., F, F` predicates (such as integer square root `mid <= x / mid`), the true branch **keeps** `mid` via `lo = mid`. You **must** round the midpoint **up** (`lo + (hi - lo + 1) / 2`), otherwise `hi == lo + 1` picks `mid == lo` forever and hangs.
 
-Reading a globally sorted $m \times n$ matrix row by row forms a virtual 1D sorted array `[0, m * n - 1]`. Map `mid` back to 2D in $O(1)$ without copying:
+| Step | `lo` | `hi` | Upper `mid` | `mid <= 8 / mid` | Update |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | `1` | `8` | `5` | `5 <= 1` (`F`) | `hi = 4` |
+| 2 | `1` | `4` | `3` | `3 <= 2` (`F`) | `hi = 2` |
+| 3 | `1` | `2` | `2` | `2 <= 4` (`T`) | `lo = 2` |
+| Done | **`2`** | `2` | — | — | `floor(sqrt(8)) = 2` |
 
-$$\text{row} = \lfloor \text{mid} / n \rfloor, \qquad \text{col} = \text{mid} \bmod n$$
+```cpp
+// Last true in [lo, hi] (T, ..., T, F, ..., F): Time: O(log R) | Space: O(1)
+int lastTrue(int lo, int hi, auto ok) {
+    while (lo < hi) {
+        int mid = lo + (hi - lo + 1) / 2;         // upper-mid prevents loop!
+        if (ok(mid)) lo = mid;                    // mid feasible: keep it
+        else hi = mid - 1;                        // mid fails: move left
+    }
+    return lo;
+}
+```
+
+- **Code walkthrough:** For integer `sqrt(x)`, handle `if (x < 2) return x;` upfront, then call `lastTrue(1, x, [&](int m) { return m <= x / m; })` — division completely prevents `m * m` 32-bit overflow.
+- **Practice:** [69. Sqrt(x)](../solutions/lc-0069.md)
+
+### 4. Virtual 1D Index Mapping on Globally Sorted Matrices
+
+> **Tier:** `Core`
+
+When every row is sorted and `row[i][0] > row[i-1][last]`, reading row by row forms a virtual sorted array `[0, m * n - 1]`. Map `mid` back to `(row, col)` in **$O(1)$** without copying.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="760" viewBox="0 0 760 185" class="diagram-svg" role="img" aria-label="Flattening a 3 by 4 sorted 2D matrix into virtual 1D indices using mid div cols and mid mod cols">
@@ -113,18 +172,68 @@ $$\text{row} = \lfloor \text{mid} / n \rfloor, \qquad \text{col} = \text{mid} \b
   <text x="542" y="98" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">mid = 6 → r = 6 / 4 = 1, c = 6 % 4 = 2</text>
   <text x="542" y="130" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">matrix[1][2] = 16 (O(log(m·n)))</text>
 </svg>
-<figcaption>Divide by the number of columns (n), never by rows (m), to map a virtual 1D index to (row, col).</figcaption>
+<figcaption>Always divide and modulo by column count n, never row count m.</figcaption>
 </figure>
 
-### 4. Find Peak Element: Slope-Following (`LC 162`)
+| Step | `l` | `r` | `mid` | `(mid / 4, mid % 4)` | Value vs `target = 16` |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | `0` | `11` | `5` | `(1, 1)` | `11 < 16` $\rightarrow$ `l = 6` |
+| 2 | `6` | `11` | `8` | `(2, 0)` | `23 > 16` $\rightarrow$ `r = 7` |
+| 3 | `6` | `7` | `6` | `(1, 2)` | **`16 == 16`** $\rightarrow$ `true` |
 
-Compare `nums[mid]` with `nums[mid + 1]`:
-- If `nums[mid] < nums[mid + 1]`, we are on an uphill slope, so a peak exists strictly right (`lo = mid + 1`).
-- Otherwise, a peak exists in `[lo, mid]` (`hi = mid`).
+```cpp
+// Time: O(log(m * n)) | Space: O(1)
+bool searchGlobalSortedMatrix(const vector<vector<int>>& mat, int target) {
+    int m = static_cast<int>(mat.size()), n = static_cast<int>(mat[0].size());
+    int l = 0, r = m * n - 1;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
+        int val = mat[mid / n][mid % n];          // row = mid / cols, col = mid % cols
+        if (val == target) return true;
+        if (val < target) l = mid + 1;
+        else r = mid - 1;
+    }
+    return false;
+}
+```
 
-### 5. Rotated Sorted Array (`LC 153, 33`)
+- **Code walkthrough:** Runs a textbook exact binary search over `[0, m*n - 1]`. If rows and columns are only *independently* sorted, use the $O(m + n)$ staircase walk in [Chapter 7](chapter-7.md) instead.
+- **Practice:** [74. Search a 2D Matrix](../solutions/lc-0074.md)
 
-Rotating a sorted array produces two ascending ramps separated by a cliff drop.
+### 5. Local Slope-Following on Unsorted Arrays
+
+> **Tier:** `Core`
+
+Even without global sorting, comparing `nums[mid]` with `nums[mid + 1]` guarantees a local peak on whichever side rises: uphill right (`<`) means a peak exists in `[mid + 1, r]`; downhill (`>=`) means a peak exists in `[l, mid]`.
+
+| Step | `l` | `r` | `mid` | `nums[mid]` vs `nums[mid+1]` (`[1,2,1,3,5,6,4]`) | Update |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| 1 | `0` | `6` | `3` | `3 < 5` (rising) | `l = 4` |
+| 2 | `4` | `6` | `5` | `6 >= 4` (falling) | `r = 5` |
+| 3 | `4` | `5` | `4` | `5 < 6` (rising) | `l = 5` |
+| Done | **`5`** | `5` | — | — | Peak = idx `5` (`6`) |
+
+```cpp
+// Time: O(log n) | Space: O(1)
+int findPeakIndex(const vector<int>& nums) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l < r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] < nums[mid + 1]) l = mid + 1; // peak lies strictly right
+        else r = mid;                               // peak lies at mid or left
+    }
+    return l;
+}
+```
+
+- **Code walkthrough:** Because `l < r`, `mid + 1 <= r` is always in bounds. Out-of-bounds boundaries act as $-\infty$, so any uphill step must eventually peak.
+- **Practice:** [162. Find Peak Element](../solutions/lc-0162.md)
+
+### 6. Rotated Array Pivot & Sorted-Half Search
+
+> **Tier:** `Core` (Duplicates `LC 81`: `Intermediate`)
+
+Rotating a sorted array creates **two ascending ramps** split by one cliff drop. At any `mid`, at least one half is guaranteed sorted — compare `nums[mid]` with `nums[r]` to locate the cliff (minimum), or test whether `target` sits inside the sorted half.
 
 <figure class="diagram-figure diagram-wide">
 <svg width="740" viewBox="0 0 740 205" class="diagram-svg" role="img" aria-label="Rotated sorted array [4, 5, 6, 7, 0, 1, 2] plotted as two ascending ramps with a drop-off cliff">
@@ -152,26 +261,69 @@ Rotating a sorted array produces two ascending ramps separated by a cliff drop.
   <text x="156" y="26" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">left half sorted</text>
   <rect x="456" y="34" width="264" height="132" rx="8" fill="var(--bg-secondary)" stroke="var(--border-color)"/>
   <text x="588" y="60" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-primary)">Key Checks</text>
-  <text x="588" y="86" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">LC 153 (find min):</text>
+  <text x="588" y="86" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">Find Pivot (min):</text>
   <text x="588" y="108" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">mid &gt; r → l = mid + 1</text>
-  <text x="588" y="134" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">LC 33 (find target):</text>
+  <text x="588" y="134" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--accent-color)">Find Target:</text>
   <text x="588" y="156" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" fill="var(--text-secondary)">nums[l] &lt;= nums[mid]</text>
 </svg>
-<figcaption>At least one half is always sorted; check if target lies in that sorted half to discard the other half.</figcaption>
+<figcaption>When duplicates make nums[l] == nums[mid] == nums[r], shrink both ends (++l; --r;) — worst-case becomes O(n).</figcaption>
 </figure>
 
-### 6. Binary Search on the Answer Space (`LC 875, 1011`)
+| Step | `l` | `r` | `mid` | `nums[mid]` vs `nums[r]` (`[4,5,6,7,0,1,2]`) | Update |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| 1 | `0` | `6` | `3` | `7 > 2` (cliff is right) | `l = 4` |
+| 2 | `4` | `6` | `5` | `1 <= 2` (min at or left) | `r = 5` |
+| 3 | `4` | `5` | `4` | `0 <= 1` (min at or left) | `r = 4` |
+| Done | **`4`** | `4` | — | — | Min = `nums[4] = 0` |
 
-When asked for the minimum feasible speed/capacity `x` within `D` hours/days:
-1. Bound `[lo, hi]`: Koko (`lo = 1, hi = max(piles)`); Ship Packages (`lo = max(weights), hi = sum(weights)`).
-2. Write an $O(n)$ feasibility check `ok(mid)`.
-3. Plug `ok` into the `firstTrue` lower-bound template.
+```cpp
+// Rotated array pivot (minimum): Time: O(log n) | Space: O(1)
+int findRotatedMin(const vector<int>& nums) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l < r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] > nums[r]) l = mid + 1;     // cliff sits strictly right
+        else r = mid;                             // min sits at mid or left
+    }
+    return nums[l];
+}
+```
+
+- **Code walkthrough:** Comparing against `nums[r]` (never `nums[l]`) works uniformly on both rotated and already-sorted arrays.
+
+```cpp
+// Rotated array target search: Time: O(log n) | Space: O(1)
+int searchRotated(const vector<int>& nums, int target) {
+    int l = 0, r = static_cast<int>(nums.size()) - 1;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[l] <= nums[mid]) {               // <= handles 2-element slice
+            if (nums[l] <= target && target < nums[mid]) r = mid - 1;
+            else l = mid + 1;
+        } else {
+            if (nums[mid] < target && target <= nums[r]) l = mid + 1;
+            else r = mid - 1;
+        }
+    }
+    return -1;
+}
+```
+
+- **Code walkthrough:** Using `nums[l] <= nums[mid]` (not `<`) handles the 2-element slice where `l == mid` cleanly by identifying the left side as sorted.
+- **Practice:** [153. Find Minimum in Rotated Sorted Array](../solutions/lc-0153.md), [33. Search in Rotated Sorted Array](../solutions/lc-0033.md), LC 81
+
+### 7. Monotonic Answer-Space Search & Floating-Point Precision
+
+> **Tier:** `Core` (Floating-Point / Infinite Array: `Intermediate`)
+
+When asked for the minimum feasible speed, capacity, or threshold `x` satisfying a budget `H`, binary search the **answer range `[lo, hi]`** directly using an $O(n)$ feasibility check `ok(mid)`.
 
 <figure class="diagram-figure diagram-wide">
-<svg width="740" viewBox="0 0 740 205" class="diagram-svg" role="img" aria-label="Koko Eating Bananas answer space curve showing hours decreasing with eating speed k and feasible region k >= 4">
+<svg width="740" viewBox="0 0 740 205" class="diagram-svg" role="img" aria-label="Answer space curve showing hours decreasing as speed k increases with feasible region k >= 4">
   <line x1="76" y1="146" x2="616" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
   <line x1="76" y1="28" x2="76" y2="146" stroke="var(--border-color-hover)" stroke-width="1.4"/>
-  <text x="346" y="192" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">Eating Speed k (range [1, 11])</text>
+  <text x="346" y="192" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)">Candidate Speed k (range [1, 11])</text>
   <text x="26" y="88" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" fill="var(--text-secondary)" transform="rotate(-90 26 88)">Hours</text>
   <rect x="242" y="32" width="370" height="114" fill="var(--accent-color)" fill-opacity="0.09"/>
   <text x="427" y="52" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--accent-color)">Feasible: ok(k) = True (hours ≤ 8)</text>
@@ -191,119 +343,49 @@ When asked for the minimum feasible speed/capacity `x` within `D` hours/days:
     <text x="578" y="168">11</text>
   </g>
 </svg>
-<figcaption>As speed k increases, total hours stay flat or decrease. Binary search pinpoints k = 4 in O(n log(maxPile)).</figcaption>
+<figcaption>As candidate speed k increases, total hours stay flat or drop — guaranteeing monotonicity.</figcaption>
 </figure>
 
----
-
-## Templates (C++)
-
-### Exact Match (`LC 704`) & First True (`LC 35, 34, 875, 1011`)
+| Step | `lo` | `hi` | `mid` | Hours (`[3,6,7,11]`) | `hours <= 8`? | Update |
+| :---: | :---: | :---: | :---: | :--- | :---: | :--- |
+| 1 | `1` | `11` | `6` | `1 + 1 + 2 + 2 = 6` | True | `hi = 6` |
+| 2 | `1` | `6` | `3` | `1 + 2 + 3 + 4 = 10` | False | `lo = 4` |
+| 3 | `4` | `6` | `5` | `1 + 2 + 2 + 3 = 8` | True | `hi = 5` |
+| 4 | `4` | `5` | `4` | `1 + 2 + 2 + 3 = 8` | True | `hi = 4` |
+| Done | **`4`** | `4` | — | — | — | Return `4` |
 
 ```cpp
-// LC 704: Time: O(log n) | Space: O(1)
-int search(vector<int>& nums, int target) {
-    int l = 0, r = static_cast<int>(nums.size()) - 1;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (nums[mid] == target) return mid;
-        if (nums[mid] < target) l = mid + 1;
-        else r = mid - 1;
-    }
-    return -1;
-}
-
-// First True in [lo, hi]: Time: O(log R) | Space: O(1)
-int firstTrue(int lo, int hi, auto ok) {
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (ok(mid)) hi = mid;                  // mid feasible: keep candidate
-        else lo = mid + 1;                      // mid fails: move right
+// Real-valued binary search precision tip (never loop while (hi - lo > eps)!)
+double sqrtFloat(double x) {
+    double lo = 0.0, hi = max(1.0, x);
+    for (int iter = 0; iter < 100; ++iter) {      // shrinks interval by 2^-100
+        double mid = lo + (hi - lo) / 2.0;
+        if (mid * mid <= x) lo = mid;
+        else hi = mid;
     }
     return lo;
 }
 ```
 
-### Peak (`LC 162`), Rotated Min (`LC 153`) & Rotated Target (`LC 33`)
-
-```cpp
-// LC 162: Time: O(log n) | Space: O(1)
-int findPeakElement(vector<int>& nums) {
-    int l = 0, r = static_cast<int>(nums.size()) - 1;
-    while (l < r) {
-        int mid = l + (r - l) / 2;
-        if (nums[mid] < nums[mid + 1]) l = mid + 1;
-        else r = mid;
-    }
-    return l;
-}
-
-// LC 153: Time: O(log n) | Space: O(1)
-int findMin(vector<int>& nums) {
-    int l = 0, r = static_cast<int>(nums.size()) - 1;
-    while (l < r) {
-        int mid = l + (r - l) / 2;
-        if (nums[mid] > nums[r]) l = mid + 1;
-        else r = mid;
-    }
-    return nums[l];
-}
-
-// LC 33: Time: O(log n) | Space: O(1)
-int searchRotated(vector<int>& nums, int target) {
-    int l = 0, r = static_cast<int>(nums.size()) - 1;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (nums[mid] == target) return mid;
-        if (nums[l] <= nums[mid]) {             // <= handles 2-element subarray
-            if (nums[l] <= target && target < nums[mid]) r = mid - 1;
-            else l = mid + 1;
-        } else {
-            if (nums[mid] < target && target <= nums[r]) l = mid + 1;
-            else r = mid - 1;
-        }
-    }
-    return -1;
-}
-```
-
----
-
-## Worked Walkthrough
-
-Trace `minEatingSpeed(piles = [3, 6, 7, 11], h = 8)` using integer ceiling `(p + mid - 1) / mid`:
-
-| Step | `lo` | `hi` | `mid` | Hours $\sum \lceil p / \text{mid} \rceil$ | `hours <= 8`? | Update |
-| :--- | :---: | :---: | :---: | :--- | :---: | :--- |
-| 1 | `1` | `11` | `6` | `1 + 1 + 2 + 2 = 6` | True | `hi = 6` |
-| 2 | `1` | `6` | `3` | `1 + 2 + 3 + 4 = 10` | False | `lo = 4` |
-| 3 | `4` | `6` | `5` | `1 + 2 + 2 + 3 = 8` | True | `hi = 5` |
-| 4 | `4` | `5` | `4` | `1 + 2 + 2 + 3 = 8` | True | `hi = 4` |
-| Done | `4` | `4` | | Loop exits (`lo == hi`) | | **Return `4`** |
-
----
+- **Code walkthrough:** A fixed 100 iterations shrinks the range by $2^{-100} \approx 10^{-30}$ — tighter than IEEE-754 `double` precision (~15–17 decimal digits) with zero risk of stalling in an infinite loop at large magnitudes.
+- **Practice:** [875. Koko Eating Bananas](../solutions/lc-0875.md), [1011. Capacity To Ship Packages](../solutions/lc-1011.md)
 
 ## Edge Cases & Pitfalls
 
 | Pitfall / Edge Case | Why It Breaks | Clean Fix |
 | :--- | :--- | :--- |
 | `(l + r) / 2` overflow | `l + r` exceeds `INT_MAX` | Always write `l + (r - l) / 2` |
-| Infinite loop with `l = mid` and floor midpoint | When `r == l + 1`, `mid == l` | Pair `r = mid` with `l = mid + 1` |
-| Starting `lo = 1` in `Ship Packages` | Capacity `< max(weights)` cannot carry heaviest package | Start at `lo = *max_element(weights)` |
-| `mid * mid` overflow in `Sqrt(x)` | `10^9 * 10^9` overflows 32-bit `int` | Use `mid <= x / mid` or `long long` |
-| `hours` overflow in `Koko` | Large piles at speed `1` exceed `INT_MAX` | Accumulate `long long hours = 0;` |
-| `nums[l] < nums[mid]` in `LC 33` | Fails on 2-element subarray when `l == mid` | Use `nums[l] <= nums[mid]` |
-| `hi = n - 1` in `Search Insert Position` | Cannot return `n` when `target` exceeds all elements | Use half-open `lo = 0, hi = n` with `lo < hi` |
-
----
+| `lo = mid` with floor midpoint | Infinite loop when `hi == lo + 1` | Use upper-mid `lo + (hi - lo + 1) / 2` |
+| `mid * mid <= x` in integer root | Overflows 32-bit `int` | Use `mid <= x / mid` |
+| Accumulating hours in `int` | Large piles at speed `1` overflow `int` | Use `long long hours = 0;` |
+| `nums[l] < nums[mid]` in rotated search | Wrong branch when `l == mid` (2 elements) | Use `nums[l] <= nums[mid]` |
+| `while (hi - lo > 1e-9)` on floats | Double precision stalls and loops forever | Fixed loop `for (int i = 0; i < 100; ++i)` |
 
 ## Key Takeaways
 
-1. **Match loop condition to updates:** `lo <= hi` discards `mid` on both sides; `lo < hi` keeps candidate `mid` in `hi = mid`.
-2. **Binary search the answer:** any monotonic feasibility test turns optimization into a $O(n \log R)$ loop.
-3. **Guard arithmetic:** use `lo + (hi - lo) / 2`, `mid <= x / mid`, and `long long` accumulators.
-
----
+1. **Match loop & midpoint to branch updates:** floor mid pairs with `hi = mid`; upper mid pairs with `lo = mid`.
+2. **Prove monotonicity first:** any `F..F T..T` predicate drops an $O(R)$ search to $O(\log R)$.
+3. **Guard every boundary:** `long long` sums, `mid <= x / mid`, and fixed-count loops for floats.
 
 ## Problems in This Pattern
 

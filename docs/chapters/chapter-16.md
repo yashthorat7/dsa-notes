@@ -1,37 +1,30 @@
 # Chapter 16: Greedy
 
-> **Pattern 16 · 5 Problems · 1 Easy · 4 Medium**
+> **Pattern 16 · Exchange Argument · Stays Ahead · Frontier Sweeps**
 
-After exploring backtracking (Chapter 13), where we test every branch, and structured containers like trees and heaps (Chapters 14 and 15), **Greedy** asks a sharper question: *what if we do not have to explore alternatives at all?* If we pick the option that looks best *right now*, commit to it, and never backtrack, can we still guarantee the globally optimal answer?
-
-Sometimes the answer is yes, yielding $O(n)$ or $O(n \log n)$ solutions with $O(1)$ extra space. Other times, a tempting greedy rule silently produces a suboptimal answer, which is where Dynamic Programming (Chapter 19) takes over. Mastering greedy means learning two habits: spotting clean local invariants and **stress-testing every rule for a counterexample**.
+**Greedy** commits to the locally best choice at every step and never backtracks. When provably safe, it yields $O(n)$ or $O(n\log n)$ solutions; when even one counterexample breaks it, switch to Dynamic Programming (Ch 19).
 
 ## Core Intuition
 
-Think of packing a suitcase with **uniform** boxes versus **irregularly shaped** items. When every choice obeys a clean total order (such as matching the smallest cookie to the least-greedy child), committing early never traps you later.
-
 Two properties formalize every valid greedy algorithm:
+1. **Greedy Choice Property:** Some optimal solution starts with the locally best move.
+2. **Optimal Substructure:** Committing that move leaves a smaller copy of the same problem.
 
-1. **Greedy Choice Property:** There exists a globally optimal solution that *begins* with the locally best choice.
-2. **Optimal Substructure:** Once that choice is committed, what remains is a smaller instance of the exact same problem.
+### Greedy vs DP Decision Checklist
 
-In an interview, you verify both properties with an **exchange argument**:
+| Check | Safe for Greedy | Switch to DP (Ch 19) |
+| :--- | :--- | :--- |
+| **3-element counterexample?** | None found; proof holds | Even 1 counterexample breaks rule |
+| **Proof template** | Exchange argument / Stays ahead | Overlapping subproblems |
+| **Future impact** | Choice strictly dominates alternatives | Early pick may trap later state |
+| **Typical examples** | Fractional Knapsack, Activity Selection | Coin Change, 0/1 Knapsack |
 
-> *Suppose an optimal solution did NOT make my greedy move. If I swap its move for my greedy move, does the solution remain valid and at least as good?*
+### Classic Counterexample: When Greedy Fails
 
-If the answer is **yes**, your greedy rule is safe. If you can construct even **one small counterexample** where swapping hurts, discard greedy and switch to DP or search.
-
-### Why Greedy Fails (Classic Counterexample)
-
-Consider **Coin Change**: given coins `[1, 3, 4]`, make amount `6` using the fewest coins.
-
-- **Greedy** takes the largest coin that fits: `4 + 1 + 1` $\rightarrow$ **3 coins**.
-- **Optimal (DP)** takes `3 + 3` $\rightarrow$ **2 coins**.
-
-Choosing `4` locked out `3 + 3`. Standard coin systems like `[1, 5, 10, 25]` are crafted so greedy happens to hold; arbitrary coin sets break it. Always test your rule on a tricky 3-element input before coding.
+On **Coin Change** with coins `[1, 3, 4]` and target `6`, greedy takes `4 + 1 + 1` (**3 coins**), while optimal DP takes `3 + 3` (**2 coins**).
 
 <figure class="diagram-figure diagram-wide">
-<svg width="700" viewBox="0 0 700 176" class="diagram-svg" role="img" aria-label="Coin Change counterexample for coins 1, 3, 4 and amount 6 comparing greedy 4 plus 1 plus 1 against optimal 3 plus 3">
+<svg width="700" height="176" viewBox="0 0 700 176" class="diagram-svg" role="img" aria-label="Coin Change counterexample for coins 1, 3, 4 and amount 6 comparing greedy 4 plus 1 plus 1 against optimal 3 plus 3">
   <text x="350" y="24" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="16" font-weight="600" fill="var(--text-primary)">Counterexample: coins = [1, 3, 4], target = 6</text>
   <rect x="28" y="46" width="302" height="106" rx="7" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.3"/>
   <text x="179" y="72" text-anchor="middle" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600" fill="var(--text-secondary)">Greedy (largest first): 3 coins</text>
@@ -51,60 +44,87 @@ Choosing `4` locked out `3 + 3`. Standard coin systems like `[1, 5, 10, 25]` are
 <figcaption>Greedy commits to 4 too early, leaving 2 that needs two 1-coins. DP finds 3 + 3 in 2 coins.</figcaption>
 </figure>
 
----
+### Proof Templates: Exchange Argument vs Stays-Ahead
+
+| Proof Method | Template | Typical Problems |
+| :--- | :--- | :--- |
+| **Exchange Argument** | Swap the first differing choice in $OPT$ for greedy's choice; show validity holds and objective is no worse | Matching, Fractional Knapsack, Huffman |
+| **Stays Ahead** | By induction, greedy's partial state is always $\ge$ any optimal state (finishes earlier / reaches farther) | Activity Selection, Jump Layers, Gas Tour |
 
 ## When to Use This Pattern
 
-| Problem Cue | Greedy Rule / Mental Model | Why It Works | When NOT to Use |
-|---|---|---|---|
-| Match supplies to demands (e.g., cookies to children) | Sort both ascending; assign smallest supply that fits | Saving larger supplies strictly dominates | Multi-dimensional item constraints or coupled values |
-| Reachability or minimum steps with jump lengths | Track `farthest` reachable index; commit layer at `curEnd` | Every jump creates a contiguous reachable range (implicit BFS) | Jumps with varying costs or negative offsets (use BFS/DP) |
-| Split sequence so identical items stay in one group | Precompute `last[c]`; extend `end = max(end, last[c])` | A cut is legal *iff* no seen element appears later | Groups have weight caps or reordering is allowed |
-| Circular tour with gains and costs | Track `total` and running `tank`; reset `start = i + 1` when `tank < 0` | Failure from `start..i` rules out every station inside `[start..i]` | Multiple interacting tours or dynamic edge costs |
-| Minimize/maximize over arbitrary subsets or sums | Propose a local rule, then hunt for a counterexample | Only safe if an exchange argument holds | Coin change `[1, 3, 4]`, 0/1 Knapsack, weighted scheduling $\rightarrow$ DP (Ch 19) |
+| Problem Cue | Greedy Rule | When NOT to Use |
+| :--- | :--- | :--- |
+| Match supplies to demands | Sort both ascending; assign smallest fit | Coupled multi-dimensional caps |
+| Reachability / min jumps | Track `farthest`; commit layer at `curEnd` | Variable edge costs (use BFS/DP) |
+| Keep identical items grouped | Precompute `last[c]`; cut when `i == end` | Reordering allowed or weight caps |
+| Circular tour with gains/costs | Reset `start = i + 1` when `tank < 0` | Multiple interacting tours |
+| Maximize non-overlapping ranges | Sort by earliest end time | Weighted intervals (use DP) |
 
----
+## Greedy Patterns & Implementations
 
-## Deep Concepts
+### Sorting-Based Two-Pointer Matching
 
-### 1. Sorting-Based Matching (LC 455: Assign Cookies)
+Sort both demand `g` and supply `s` ascending. If the smallest remaining supply satisfies the least-greedy remaining demand, pair them; otherwise discard that supply because no remaining demand can use it.
 
-Child $i$ is satisfied only by a cookie of size $\ge g[i]$, and each cookie goes to at most one child. We want to maximize the count of satisfied children.
+| `child` (`g`) | `cookie` (`s`) | `s >= g`? | Action |
+| :---: | :---: | :---: | :--- |
+| `0 (1)` | `0 (1)` | yes | match, advance both |
+| `1 (2)` | `1 (1)` | no | discard cookie `1` |
+| `1 (2)` | `2 (3)` | yes | match, advance both |
 
-**Greedy insight:** Sort both greed factors `g` and cookie sizes `s` ascending, then walk both with two pointers (`child`, `cookie`):
-- If `s[cookie] >= g[child]`, assign this cookie to this child and advance **both** pointers.
-- Otherwise, this cookie cannot satisfy the least-greedy remaining child, so it is too small for *every* remaining child. Discard it by advancing only `cookie`.
+```cpp
+int findContentChildren(vector<int>& g, vector<int>& s) {
+    sort(g.begin(), g.end());                   // least-greedy child first
+    sort(s.begin(), s.end());                   // smallest cookie first
+    int child = 0, cookie = 0;
+    while (child < static_cast<int>(g.size()) && cookie < static_cast<int>(s.size())) {
+        if (s[cookie] >= g[child]) ++child;     // satisfied → next child
+        ++cookie;                               // used or too small for all
+    }
+    return child;
+}
+```
 
-**Exchange check:** Giving a larger cookie to a less-greedy child can only restrict options for greedier children later. Assigning the smallest *fitting* cookie leaves strictly larger cookies available, preserving optimality.
+**Code walkthrough:**
+- **Exchange proof:** Giving a larger cookie to a less-greedy child only narrows choices for greedier children later.
+- **Complexity:** $O(n\log n + m\log m)$ time · $O(1)$ extra space.
 
-### 2. Farthest-Reach Invariant (LC 55: Jump Game)
+*Practice:* [455. Assign Cookies](../solutions/lc-0455.md)
 
-Given an array where `nums[i]` is the maximum jump length from index `i`, decide whether index `n - 1` is reachable.
+### Farthest-Reach Prefix Check
 
-**Mental model:** Instead of branching on *"Which square should I jump to next?"*, track one boundary: `maxReach`, the farthest index reachable from any visited position. Sweep `i` from `0` to `n - 1`:
-1. If `i > maxReach`, index `i` is unreachable across a gap. Return `false`.
-2. Update `maxReach = max(maxReach, i + nums[i])`.
-3. If `maxReach >= n - 1`, return `true` early.
+Track one scalar `maxReach` — the farthest reachable index from any visited square. Because shorter jumps are always legal, `[0..maxReach]` forms one unbroken reachable prefix.
 
-Because you can always take a shorter jump than `nums[i]`, every index in `[0 .. maxReach]` is reachable as one unbroken prefix. Zero backtracking, $O(n)$ time, $O(1)$ space.
+| `i` | `nums[i]` | `i > maxReach`? | `maxReach` After |
+| :---: | :---: | :---: | :---: |
+| `0` | `2` | no | `2` |
+| `1` | `3` | no | **`4 >= n-1` → true** |
 
-### 3. Implicit BFS Layers in O(1) Space (LC 45: Jump Game II)
+```cpp
+bool canJump(const vector<int>& nums) {
+    int maxReach = 0, last = static_cast<int>(nums.size()) - 1;
+    for (int i = 0; i <= last; ++i) {
+        if (i > maxReach) return false;         // crossed unreachable gap
+        maxReach = max(maxReach, i + nums[i]);
+        if (maxReach >= last) return true;      // early exit
+    }
+    return true;
+}
+```
 
-Now the end is guaranteed reachable, and we want the **minimum number of jumps**.
+**Code walkthrough:**
+- **Unreachable gap check:** Checking `i > maxReach` before updating catches dead-end zeroes cleanly.
+- **Complexity:** $O(n)$ time · $O(1)$ space.
 
-Think of **BFS** without allocating a queue. Each jump expands the reachable frontier to a contiguous index interval:
-- **Layer 0 (0 jumps):** `[0 .. 0]`
-- **Layer 1 (1 jump):** `[1 .. farthest_from_layer_0]`
-- **Layer 2 (2 jumps):** `[farthest_from_layer_0 + 1 .. farthest_from_layer_1]`
+*Practice:* [55. Jump Game](../solutions/lc-0055.md)
 
-Track two boundaries as `i` sweeps left to right:
-- `curEnd`: right edge of the **current jump's layer**.
-- `farthest`: right edge of the **next jump's layer**, updated via `farthest = max(farthest, i + nums[i])`.
+### Implicit BFS Layers for Minimum Jumps
 
-When `i == curEnd`, we have scanned every launchpad in the current layer. Commit one jump (`++jumps`) and advance `curEnd = farthest`.
+Think of BFS without a queue: `curEnd` is the right edge of the current jump's layer, and `farthest` is the right edge of the next layer. When `i == curEnd`, commit one jump and advance `curEnd = farthest`.
 
-<figure class="diagram-figure">
-<svg width="680" viewBox="0 0 680 236" class="diagram-svg" role="img" aria-label="Jump Game II BFS layers on array 2, 3, 1, 1, 4">
+<figure class="diagram-figure diagram-wide">
+<svg width="680" height="236" viewBox="0 0 680 236" class="diagram-svg" role="img" aria-label="Jump Game II BFS layers on array 2, 3, 1, 1, 4">
   <defs>
     <marker id="ch16-jmp-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-secondary)"/>
@@ -145,24 +165,42 @@ When `i == curEnd`, we have scanned every launchpad in the current layer. Commit
   <path d="M 414 186 L 414 196 L 596 196 L 596 186" fill="none" stroke="var(--text-tertiary)" stroke-width="1.4"/>
   <text x="505" y="218" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Layer 2 (jump 2)</text>
 </svg>
-<figcaption>Jump Game II on [2, 3, 1, 1, 4]: each commit at i == curEnd advances one implicit BFS layer until reaching index 4 in 2 jumps.</figcaption>
+<figcaption>Each commit at i == curEnd advances one implicit BFS layer until reaching index 4 in 2 jumps.</figcaption>
 </figure>
 
-**Loop bound:** Stop at `i < n - 1` rather than `i < n`. If `curEnd` already equals `n - 1`, checking `if (i == curEnd)` at `i = n - 1` would add an extra phantom jump after already reaching the destination.
+| `i` | `nums[i]` | `farthest` | `i == curEnd`? | `jumps, curEnd` |
+| :---: | :---: | :---: | :---: | :---: |
+| `0` | `2` | `2` | yes | `1, 2` |
+| `1` | `3` | `4` | no | `1, 2` |
+| `2` | `1` | `4` | yes | **`2, 4`** |
+| `3` | `1` | `4` | no | `2, 4` |
 
-### 4. Last-Occurrence Interval Expansion (LC 763: Partition Labels)
+```cpp
+int jump(const vector<int>& nums) {
+    int jumps = 0, curEnd = 0, farthest = 0;
+    for (int i = 0; i < static_cast<int>(nums.size()) - 1; ++i) {
+        farthest = max(farthest, i + nums[i]);
+        if (i == curEnd) {                      // finished layer → take 1 jump
+            ++jumps;
+            curEnd = farthest;
+        }
+    }
+    return jumps;
+}
+```
 
-Split `s` into as many contiguous parts as possible so that each letter appears in **at most one** part, returning the part lengths.
+**Code walkthrough:**
+- **Loop bound `i < n - 1`:** Stops before the destination so landing on `curEnd == n - 1` never triggers a phantom extra jump.
+- **Complexity:** $O(n)$ time · $O(1)$ space.
 
-This shares the exact frontier invariant of Jump Game II. Each character `c` has a mandatory span `[first[c], last[c]]`. If `c` is inside the current partition, that partition **cannot end** before `last[c]`.
+*Practice:* [45. Jump Game II](../solutions/lc-0045.md)
 
-1. **Pass 1:** Record `last[c]`, the rightmost index of every letter `'a'..'z'`.
-2. **Pass 2:** Sweep `i` left to right, tracking `start` (beginning of the current part) and `end` (the maximum `last[c]` among characters seen in the current part):
-   - Expand first: `end = max(end, last[s[i] - 'a'])`.
-   - Then cut: if `i == end`, no character inside `[start..i]` appears again later. Record `end - start + 1` and set `start = i + 1`.
+### Last-Occurrence Partition Expansion
 
-<figure class="diagram-figure">
-<svg width="700" viewBox="0 0 700 206" class="diagram-svg" role="img" aria-label="Partition Labels merging last-occurrence spans into three partitions">
+Precompute each character's rightmost index `last[c]`. Sweep left to right extending `end = max(end, last[s[i]])`; cut a new group as soon as `i == end`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="700" height="206" viewBox="0 0 700 206" class="diagram-svg" role="img" aria-label="Partition Labels merging last-occurrence spans into three partitions">
   <rect x="26" y="88" width="234" height="44" rx="6" fill="var(--accent-color)" fill-opacity="0.14" stroke="var(--accent-color)" stroke-width="1.4"/>
   <rect x="272" y="88" width="184" height="44" rx="6" fill="var(--bg-secondary)" stroke="var(--border-color-hover)" stroke-width="1.4"/>
   <rect x="468" y="88" width="208" height="44" rx="6" fill="var(--accent-color)" fill-opacity="0.14" stroke="var(--accent-color)" stroke-width="1.4"/>
@@ -221,22 +259,45 @@ This shares the exact frontier invariant of Jump Game II. Each character `c` has
   <text x="572" y="158" text-anchor="middle" fill="var(--accent-color)" font-family="'Reddit Sans', sans-serif" font-size="15" font-weight="600">cut @ 23 (len 8)</text>
   <text x="350" y="190" text-anchor="middle" fill="var(--text-tertiary)" font-family="'Reddit Sans', sans-serif" font-size="15">Overlapping spans merge implicitly without sorting → O(n) time, O(1) space</text>
 </svg>
-<figcaption>Partition Labels greedily cuts as soon as index i catches up to the farthest last-occurrence among all characters seen in the current part.</figcaption>
+<figcaption>Greedy cuts as soon as i catches up to the farthest last-occurrence among seen characters.</figcaption>
 </figure>
 
-### 5. Running-Deficit Reset Proof (LC 134: Gas Station)
+| Group | `start..end` | Characters | Length |
+| :---: | :---: | :--- | :---: |
+| 1 | `0..8` | `a, b, c` | `9` |
+| 2 | `9..15` | `d, e, f, g` | `7` |
+| 3 | `16..23` | `h, i, j, k, l` | `8` |
 
-On a circular track of `n` stations, station `i` grants `gas[i]` fuel and costs `cost[i]` to reach `(i + 1) % n`. Find the unique starting station that completes the circuit, or `-1`.
+```cpp
+vector<int> partitionLabels(const string& s) {
+    int last[26] = {};
+    for (int i = 0; i < static_cast<int>(s.size()); ++i)
+        last[s[i] - 'a'] = i;                   // rightmost occurrence
+    vector<int> res;
+    int start = 0, end = 0;
+    for (int i = 0; i < static_cast<int>(s.size()); ++i) {
+        end = max(end, last[s[i] - 'a']);       // extend BEFORE cut check
+        if (i == end) {
+            res.push_back(end - start + 1);
+            start = i + 1;
+        }
+    }
+    return res;
+}
+```
 
-Define `net[i] = gas[i] - cost[i]`. Two facts give a single $O(n)$ pass:
+**Code walkthrough:**
+- **Extend before cut:** Guarantees single-occurrence letters (`end == i`) emit length `1` cleanly without skipping.
+- **Complexity:** $O(n)$ time · $O(1)$ space (fixed 26-letter table).
 
-1. **Global feasibility:** If $\sum \text{net}[i] < 0$, no start can complete the circle (total fuel is strictly less than total cost). Conversely, if $\sum \text{net}[i] \ge 0$, at least one valid start exists.
-2. **Range elimination:** Suppose we start at `start` with `tank = 0`, and `i` is the **first** station where `tank < 0`. Any intermediate station `m` in `[start .. i]` was reached with `tank >= 0` left over; starting fresh at `m` with `tank = 0` gives at most that much fuel, so starting at `m` would also dip negative at or before `i`. Thus we discard the whole segment `[start .. i]` and reset `start = i + 1`, `tank = 0`.
+*Practice:* [763. Partition Labels](../solutions/lc-0763.md)
 
-When the loop finishes, if `total >= 0`, the surviving `start` completes the loop without wrapping around to verify: if wrapping around failed at some `j < start`, then $\text{sum}(\text{start}..n-1) + \text{sum}(0..j) < 0$, which forces the discarded middle segment `[j+1 .. start-1]` to have a strictly positive sum $\sum_{t=j+1}^{\text{start}-1} \text{net}[t] > 0$. That contradicts our reset rule, because every discarded suffix ending before `start` was negative.
+### Running-Deficit Reset on Circular Tours
 
-<figure class="diagram-figure">
-<svg width="680" viewBox="0 0 680 232" class="diagram-svg" role="img" aria-label="Gas Station net balance bar chart showing resets at indices 0, 1, 2 and valid start at index 3">
+If `total net >= 0`, a valid circular start exists. Whenever running `tank` drops below `0` at station `i`, no station inside `[start..i]` could succeed (each began with $\ge 0$ carried fuel), so discard the entire range and reset `start = i + 1, tank = 0`.
+
+<figure class="diagram-figure diagram-wide">
+<svg width="680" height="232" viewBox="0 0 680 232" class="diagram-svg" role="img" aria-label="Gas Station net balance bar chart showing resets at indices 0, 1, 2 and valid start at index 3">
   <rect x="64" y="14" width="218" height="30" rx="5" fill="var(--bg-secondary)" stroke="var(--border-color)" stroke-width="1.2"/>
   <text x="173" y="34" text-anchor="middle" fill="var(--text-primary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">total = 0 ≥ 0 (feasible)</text>
   <line x1="64" y1="122" x2="620" y2="122" stroke="var(--border-color-hover)" stroke-width="1.6"/>
@@ -268,153 +329,139 @@ When the loop finishes, if `total >= 0`, the surviving `start` completes the loo
   <text x="440" y="214" text-anchor="middle" fill="var(--accent-color)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600">i=3</text>
   <text x="552" y="214" text-anchor="middle" fill="var(--text-secondary)" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15">i=4</text>
 </svg>
-<figcaption>Net fuel net[i] = gas[i] - cost[i] for LC 134. Stations 0..2 drive tank negative and eliminate themselves; index 3 finishes with +6 surplus covering the earlier -6 deficit.</figcaption>
+<figcaption>Stations 0..2 drive tank negative and eliminate themselves; index 3 covers the earlier -6 deficit with +6 surplus.</figcaption>
 </figure>
 
----
-
-## Templates (C++)
-
-### Assign Cookies: Sort & Match (LC 455)
-
-```cpp
-// Time: O(n log n + m log m) | Space: O(1) extra (ignoring sort stack)
-int findContentChildren(vector<int>& g, vector<int>& s) {
-    sort(g.begin(), g.end()); // least-greedy child first
-    sort(s.begin(), s.end()); // smallest cookie first
-    int child = 0, cookie = 0;
-    while (child < (int)g.size() && cookie < (int)s.size()) {
-        if (s[cookie] >= g[child]) ++child; // cookie satisfies this child
-        ++cookie;                           // either used or too small for everyone
-    }
-    return child;
-}
-```
-
-### Jump Game I: Farthest-Reach Check (LC 55)
+| `i` | `net` | `tank` | `total` | Action |
+| :---: | :---: | :---: | :---: | :--- |
+| `0` | `-2` | `-2` | `-2` | reset `start=1, tank=0` |
+| `1` | `-2` | `-2` | `-4` | reset `start=2, tank=0` |
+| `2` | `-2` | `-2` | `-6` | reset `start=3, tank=0` |
+| `3` | `+3` | `+3` | `-3` | keep `start=3` |
+| `4` | `+3` | `+6` | `0` | **`total >= 0` → return `3`** |
 
 ```cpp
-// Time: O(n) | Space: O(1)
-bool canJump(const vector<int>& nums) {
-    int maxReach = 0;
-    for (int i = 0; i < (int)nums.size(); ++i) {
-        if (i > maxReach) return false;          // hit an unreachable gap
-        maxReach = max(maxReach, i + nums[i]);   // expand frontier
-        if (maxReach >= (int)nums.size() - 1) return true;
-    }
-    return true;
-}
-```
-
-### Jump Game II: Implicit BFS Layers (LC 45)
-
-```cpp
-// Time: O(n) | Space: O(1)
-int jump(const vector<int>& nums) {
-    int jumps = 0, curEnd = 0, farthest = 0;
-    for (int i = 0; i < (int)nums.size() - 1; ++i) { // stop before n - 1
-        farthest = max(farthest, i + nums[i]);
-        if (i == curEnd) {   // finished current BFS layer → take 1 jump
-            ++jumps;
-            curEnd = farthest;
-        }
-    }
-    return jumps;
-}
-```
-
-### Partition Labels: Last-Occurrence Boundary (LC 763)
-
-```cpp
-// Time: O(n) | Space: O(1) (fixed 26-letter array)
-vector<int> partitionLabels(const string& s) {
-    int last[26] = {};
-    for (int i = 0; i < (int)s.size(); ++i)
-        last[s[i] - 'a'] = i;          // rightmost index where char appears
-
-    vector<int> res;
-    int start = 0, end = 0;
-    for (int i = 0; i < (int)s.size(); ++i) {
-        end = max(end, last[s[i] - 'a']); // extend BEFORE checking cut
-        if (i == end) {
-            res.push_back(end - start + 1);
-            start = i + 1;
-        }
-    }
-    return res;
-}
-```
-
-### Gas Station: Single-Pass Running Reset (LC 134)
-
-```cpp
-// Time: O(n) | Space: O(1)
 int canCompleteCircuit(const vector<int>& gas, const vector<int>& cost) {
     int total = 0, tank = 0, start = 0;
-    for (int i = 0; i < (int)gas.size(); ++i) {
+    for (int i = 0; i < static_cast<int>(gas.size()); ++i) {
         int net = gas[i] - cost[i];
-        total += net; // global feasibility check across whole loop
-        tank += net;  // fuel carried from current candidate start
-        if (tank < 0) {
-            start = i + 1; // nobody in [start..i] can succeed
-            tank = 0;
-        }
+        total += net;                           // global feasibility
+        tank += net;                            // fuel from candidate start
+        if (tank < 0) { start = i + 1; tank = 0; }
     }
     return total >= 0 ? start : -1;
 }
 ```
 
----
+**Code walkthrough:**
+- **Use `total >= 0`:** Exact-zero net sum still completes the circuit with `0` fuel remaining.
+- **Complexity:** $O(n)$ time · $O(1)$ space.
 
-## Worked Walkthrough
+*Practice:* [134. Gas Station](../solutions/lc-0134.md)
 
-Trace **LC 134 (Gas Station)** on `gas = [1, 2, 3, 4, 5]`, `cost = [3, 4, 5, 1, 2]`:
+### Activity Selection (Earliest-Finish Greedy)
 
-| `i` | `net = gas[i] - cost[i]` | `tank` after adding | `total` | Action |
-|---|---|---|---|---|
-| 0 | `-2` | `-2` | `-2` | `tank < 0` $\rightarrow$ `start = 1, tank = 0` |
-| 1 | `-2` | `-2` | `-4` | `tank < 0` $\rightarrow$ `start = 2, tank = 0` |
-| 2 | `-2` | `-2` | `-6` | `tank < 0` $\rightarrow$ `start = 3, tank = 0` |
-| 3 | `+3` | `+3` | `-3` | keep `start = 3` |
-| 4 | `+3` | `+6` | `0` | keep `start = 3` |
+Sort intervals by **earliest end time** and keep each interval starting at or after `lastEnd` (stays-ahead proof; identical rule to [Ch 6 Non-Overlapping Intervals](chapter-6.md#non-overlapping-intervals)).
 
-At the end of the loop, `total == 0 >= 0`, so the circuit is feasible and the answer is **`start = 3`**. Wrapping around from `3` confirms: `3 (+3)` $\rightarrow$ `4 (+6)` $\rightarrow$ `0 (+4)` $\rightarrow$ `1 (+2)` $\rightarrow$ `2 (0)` $\rightarrow$ back at `3`, staying non-negative at every step.
+| Interval | `start >= lastEnd`? | Action | `lastEnd` |
+| :---: | :---: | :--- | :---: |
+| `(1, 3)` | yes | keep (`1`) | `3` |
+| `(2, 4)` | `2 < 3` no | drop | `3` |
+| `(3, 5)` | `3 >= 3` yes | keep (`2`) | `5` |
 
-Quick trace of **LC 45 (Jump Game II)** on `nums = [2, 3, 1, 1, 4]` (`n - 1 = 4`, loop `i = 0..3`):
+```cpp
+int maxNonOverlapping(vector<pair<int, int>>& intervals) {
+    sort(intervals.begin(), intervals.end(),
+         [](const auto& a, const auto& b) { return a.second < b.second; });
+    int count = 0, lastEnd = INT_MIN;
+    for (auto [start, end] : intervals) {
+        if (start >= lastEnd) { ++count; lastEnd = end; }
+    }
+    return count;
+}
+```
 
-| `i` | `nums[i]` | `farthest` | `i == curEnd`? | `jumps`, `curEnd` after |
-|---|---|---|---|---|
-| 0 | 2 | `max(0, 2) = 2` | Yes (`0 == 0`) | `jumps = 1`, `curEnd = 2` |
-| 1 | 3 | `max(2, 4) = 4` | No (`1 != 2`) | `jumps = 1`, `curEnd = 2` |
-| 2 | 1 | `max(4, 3) = 4` | Yes (`2 == 2`) | `jumps = 2`, `curEnd = 4` |
-| 3 | 1 | `max(4, 4) = 4` | No (`3 != 4`) | `jumps = 2`, `curEnd = 4` |
+**Code walkthrough:**
+- **Stays-ahead proof:** Earliest end leaves the widest remaining timeline for every future choice.
+- **Complexity:** $O(n\log n)$ time · $O(1)$ extra space.
 
-Returns **`2`**. Stopping before `i = 4` prevents counting an extra jump when `curEnd == 4`.
+### Fractional Knapsack (Value-Density Order)
 
----
+When items are **divisible**, sort by `value / weight` ratio descending and pack whole items until only a fraction fits (exchange-argument proof).
+
+| Item `{val, wt}` | Ratio | Taken | `totalVal` |
+| :---: | :---: | :---: | :---: |
+| `{60, 10}` | `6.0` | `10` | `60` |
+| `{100, 20}` | `5.0` | `20` | `160` |
+| `{120, 30}` | `4.0` | `20` (rem) | **`240`** |
+
+```cpp
+double fractionalKnapsack(int cap, vector<pair<double, double>>& items) {
+    sort(items.begin(), items.end(), [](const auto& a, const auto& b) {
+        return (a.first / a.second) > (b.first / b.second);
+    });
+    double totalVal = 0.0, rem = cap;
+    for (auto [val, wt] : items) {
+        if (rem <= 0) break;
+        double take = min(wt, rem);
+        totalVal += take * (val / wt);
+        rem -= take;
+    }
+    return totalVal;
+}
+```
+
+**Code walkthrough:**
+- **Divisible items only:** For indivisible 0/1 Knapsack, greedy fails — use DP (Ch 19).
+- **Complexity:** $O(n\log n)$ time · $O(1)$ extra space.
+
+### Huffman Coding Cost (Min-Heap Merge)
+
+Repeatedly merge the two lowest-frequency symbols in a min-heap (Ch 15) to produce an optimal prefix-free binary code minimizing total weighted message bits.
+
+| Merge Step | Popped Pair | Sum | Added Cost | Running Total |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | `5, 9` | `14` | `14` | `14` |
+| 2 | `12, 13` | `25` | `25` | `39` |
+| 3 | `14, 16` | `30` | `30` | `69` |
+| 4 | `25, 30` | `55` | `55` | `124` |
+| 5 | `45, 55` | `100` | `100` | **`224`** |
+
+```cpp
+long long huffmanTotalBits(const vector<long long>& freqs) {
+    if (freqs.size() <= 1) return freqs.empty() ? 0 : freqs[0];
+    priority_queue<long long, vector<long long>, greater<long long>> pq(freqs.begin(), freqs.end());
+    long long totalBits = 0;
+    while (pq.size() > 1) {
+        long long a = pq.top(); pq.pop();
+        long long b = pq.top(); pq.pop();
+        totalBits += a + b;                     // depth contribution of subtree
+        pq.push(a + b);
+    }
+    return totalBits;
+}
+```
+
+**Code walkthrough:**
+- **Why sum equals total bits:** Every merge adds `1` bit to all symbols inside both merged subtrees, so summing merged weights equals $\sum \text{freq}_i \cdot \text{depth}_i$.
+- **Complexity:** $O(n\log n)$ time · $O(n)$ heap space.
 
 ## Edge Cases & Pitfalls
 
-| Pitfall / Edge Case | Why It Breaks | Clean Fix |
-|---|---|---|
-| Applying greedy blindly when choices interact | Coin Change `[1, 3, 4]` for `6` yields `4+1+1` instead of `3+3` | Test a small counterexample first; switch to DP (Ch 19) if greedy fails |
-| Looping `i < nums.size()` in Jump Game II | Triggers a phantom jump when `curEnd` already equals `n - 1` | Loop `i < (int)nums.size() - 1` (also returns `0` cleanly for `[x]`) |
-| Single-element array `[0]` in Jump Game I/II | Already at the end; should return `true` / `0` | Both templates handle `n == 1` naturally without special cases |
-| Forgetting `total >= 0` in Gas Station | Candidate `start` survives even when total gas < total cost | Return `total >= 0 ? start : -1` |
-| Checking `i == end` before updating `end` in Partition Labels | Cuts prematurely before extending to `last[s[i]]` | Update `end = max(end, last[s[i] - 'a'])` **first** |
-| Sorting only one array in Assign Cookies | Large cookies get wasted or greedy children block smaller ones | Sort **both** `g` and `s` ascending |
-| Treating `total == 0` as infeasible in Gas Station | Exact-zero net sum still completes the circle with `0` fuel left | Use `total >= 0`, not `total > 0` |
-
----
+| Pitfall / Edge Case | Why It Breaks | Safe Fix |
+| :--- | :--- | :--- |
+| Blind greedy when choices interact | Coins `[1,3,4]`, target `6` → `4+1+1` vs `3+3` | Hunt a 3-element counterexample first |
+| Looping `i < nums.size()` in min-jumps | Phantom extra jump when `curEnd == n - 1` | Loop `i < n - 1` |
+| Missing `total >= 0` in circular tour | Candidate survives even when infeasible | Return `total >= 0 ? start : -1` |
+| Cutting before extending `end` in partition | Cuts prematurely before seeing `last[c]` | Update `end = max(end, last[s[i]])` first |
+| Sorting only one list in matching | Wastes large supplies or blocks small ones | Sort **both** demand and supply ascending |
 
 ## Key Takeaways
 
-1. **Try to break your own greedy rule first:** one 3-number counterexample saves you from building on a flawed invariant.
-2. **Track frontiers, not individual paths:** Jump Game I/II and Partition Labels collapse branching choices into one boundary (`maxReach` / `curEnd` / `end`).
-3. **Commit at the boundary:** in both Jump Game II and Partition Labels, `i == end` marks the exact completion of the current window.
-4. **Reset on negative prefix balance:** in circular accumulation (Gas Station), a negative running sum rules out every start inside `[start..i]` in one $O(1)$ reset.
-
----
+1. **Try to break your own rule first:** one 3-number counterexample catches non-greedy traps immediately.
+2. **Track frontiers, not branches:** `maxReach`, `curEnd`, and `end` collapse exponential search into one pass.
+3. **Reset on negative prefix balance:** a dipping tank eliminates an entire segment in $O(1)$.
+4. **Match proof to structure:** stays-ahead for earliest-finish/farthest-reach; exchange argument for ratios and Huffman.
 
 ## Problems in This Pattern
 
