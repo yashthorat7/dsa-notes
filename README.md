@@ -62,7 +62,7 @@ Every visualizer runs on a single multi-instance engine ([`assets/scripts/visual
 | 🔢 **Sorting & Selection** | Sorting (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick`, `Heap` synced tree + array), Counting & Radix Sort |
 | 📈 **Arrays, Windows & Matrices** | Prefix Sum, Kadane, Two Pointers, Sliding Window, Merge Intervals, Binary Search, Trapping Rain Water, Matrix Ops (`Spiral`, `Rotate 90°`) |
 | 🔗 **Hashing & Linear** | Hashing (`Chaining`, `Linear Probing`), Linked List Reversal, Floyd Cycle Detection, Stack/Queue (`Stack`, `Queue`, `Circular Queue`, `Deque`), Monotonic Stack, Monotonic Deque, LRU Cache |
-| 🌳 **Trees, Heaps & Tries** | Tree Traversals (DFS / BFS toggle), Heap Sift, Backtracking Tree, Trie Insert |
+| 🌳 **Trees, Heaps & Tries** | Tree Traversals (Inorder DFS, Level-Order BFS), Heap Sift, Backtracking Tree, Trie Insert |
 | 🗺️ **Graphs & DP** | Graph Types (`Undirected`, `Directed`, `Weighted`, `Cyclic`), Dijkstra, Bellman-Ford, Kruskal & Prim MST, Multi-Source BFS (Grids / Islands), Topological Sort (Kahn), 1D DP Table, 2D LCS Grid |
 
 ---
@@ -77,7 +77,7 @@ Every visualizer runs on a single multi-instance engine ([`assets/scripts/visual
 | [3](docs/chapters/chapter-3.md) | **Hashing** | Hash functions, chaining vs probing, load factor, canonical keys, Boyer-Moore | 5 |
 | [4](docs/chapters/chapter-4.md) | **Prefix Sum & Kadane** | 1-indexed sentinel, prefix + map, running min, Kadane, prefix/suffix product | 5 |
 | [5](docs/chapters/chapter-5.md) | **Two Pointers** | Same-dir partition, backward merge, sorted pair/triplet, container water | 5 |
-| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | 20 sorting algorithms + $\Omega(n \log n)$ lower bound (Bubble, Selection, Insertion, Shell, Merge, Quick, Heap, Counting, Radix, Bucket, Timsort/Introsort), Quickselect, DNF, Intervals | 5 |
+| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | 22 sorting algorithms + $\Omega(n \log n)$ lower bound (Bubble, Selection, Insertion, Shell, Merge, Quick, Heap, Counting, Radix, Bucket, Timsort/Introsort), STL sorts, Quickselect, DNF, Intervals | 5 |
 | [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral bounds, 90°/180° rotation, cycle duplicate, next permutation, consecutive seq | 5 |
 | [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed & variable windows, `matches` counter, stale-index guard, `maxFreq` | 5 |
 | [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peaks, 2D matrix, search on answer | 10 |
