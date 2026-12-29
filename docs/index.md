@@ -1,6 +1,4 @@
-# Dunno DSA
-
-A **20-pattern** interview curriculum covering **150 essential LeetCode problems**. Jump to the [Problem Tracker](#problems) or [Cheat Sheet](cheatsheet.md).
+# Chapters
 
 ## [Chapter 0: C++ STL & Complexity Toolkit](chapters/chapter-0.md)
 
