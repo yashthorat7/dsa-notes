@@ -16,7 +16,9 @@ export function setupGlobalClickListeners() {
         if (
             appState.activePopover &&
             !appState.activePopover.contains(e.target) &&
+            !e.target.closest('.col-status') &&
             !e.target.closest('.status-cb-btn') &&
+            !e.target.closest('.col-comp') &&
             !e.target.closest('.companies-btn')
         ) {
             closeAllPopovers();
@@ -410,12 +412,19 @@ export function renderTrackerTable() {
                     </a>
                 </td>`;
 
+            const statusCell = tr.querySelector('.col-status');
             const statusBtn = tr.querySelector('.status-cb-btn');
             if (statusBtn) {
                 statusBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     openStatusPopover(statusBtn, p.id);
                 });
+                if (statusCell) {
+                    statusCell.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openStatusPopover(statusBtn, p.id);
+                    });
+                }
             }
 
             const compBtn = tr.querySelector('.companies-btn');

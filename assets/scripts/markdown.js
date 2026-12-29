@@ -171,7 +171,9 @@ export function enhanceLeetCodeLinks(filepath = '', targetContainer = null) {
             link.classList.contains('lc-problem-capsule') ||
             link.closest('.lc-problem-capsule') ||
             link.closest('.alert-box') ||
-            link.closest('blockquote')
+            link.closest('blockquote') ||
+            link.closest('td') ||
+            link.closest('th')
         ) return;
 
         const href = link.getAttribute('href') || '';
@@ -180,8 +182,7 @@ export function enhanceLeetCodeLinks(filepath = '', targetContainer = null) {
             href.includes('chapters/') ||
             href.includes('chapter-') ||
             href.includes('index.md') ||
-            href.includes('cheatsheet.md') ||
-            href.includes('roadmap.md')
+            href.includes('cheatsheet.md')
         ) return;
 
         const text = link.innerText.trim();

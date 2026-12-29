@@ -45,12 +45,6 @@ export function getDocNavNeighbors(filepath) {
             next: { label: getChapterLabel(0), href: '#chapter-0' }
         };
     }
-    if (clean === 'roadmap.md') {
-        return {
-            prev: { label: 'Home', href: '#home' },
-            next: { label: 'Notes', href: '#notes' }
-        };
-    }
     if (clean === 'cheatsheet.md') {
         return {
             prev: { label: getChapterLabel(20), href: '#chapter-20' },
@@ -99,6 +93,7 @@ export function renderDocFooter(filepath, container) {
     if (!container) return;
     const existing = container.querySelector('nav.doc-footer');
     if (existing) existing.remove();
+    if (String(filepath || '').toLowerCase().endsWith('index.md')) return;
 
     const { prev, next } = getDocNavNeighbors(filepath);
     if (!prev && !next) return;
@@ -135,7 +130,6 @@ function isSpaRouteHash(hash) {
         || h === '#tracker'
         || h === '#index'
         || h === '#welcome'
-        || h === '#roadmap'
         || h === '#cheatsheet'
         || h === '#cheatsheets'
         || h === '#cheatsheet-index'
@@ -182,6 +176,10 @@ export function handleRoute(hash) {
     const mdContainer = document.getElementById('markdown-container');
     const homeView = document.getElementById('home-view');
     const h = (hash || '').toLowerCase();
+    if (h === '#roadmap') {
+        window.history.replaceState(null, '', '#home');
+        return handleRoute('#home');
+    }
     const isHome = !h || h === '#' || h === '#home' || h === '#welcome';
     const isNotes = h === '#notes' || h === '#index' || h === '#note-index.md' || h === '#note-docs/index.md';
     const isProblemsTable = h === '#problems' || h === '#tracker' || h === '#note-problems.md' || h === '#note-docs/problems.md';
@@ -217,7 +215,6 @@ export function handleRoute(hash) {
     if (isNotes) return loadMarkdown('docs/index.md');
     if (h === '#cheatsheet' || h === '#cheatsheets' || h === '#cheatsheet-index') return loadMarkdown('docs/cheatsheet.md');
     if (isProblemsTable) return showProblemsTable();
-    if (h === '#roadmap') return loadMarkdown('docs/roadmap.md');
 
     const cm = hash.match(/^#chapter-(\d+)$/);
     if (cm) return loadMarkdown(`docs/chapters/chapter-${cm[1]}.md`);
@@ -288,8 +285,6 @@ export function onMarkdownClick(e) {
     let hash;
     if (!anchor && resolvedPath.toLowerCase() === 'index.md') {
         hash = '#notes';
-    } else if (!anchor && resolvedPath.toLowerCase() === 'roadmap.md') {
-        hash = '#roadmap';
     } else if (!anchor && resolvedPath.toLowerCase() === 'cheatsheet.md') {
         hash = '#cheatsheet';
     } else if (!anchor && resolvedPath.toLowerCase() === 'problems.md') {

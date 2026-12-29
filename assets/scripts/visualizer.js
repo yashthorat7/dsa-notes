@@ -113,6 +113,8 @@ function mountVisualizer(root, spec, uid, params) {
 
     const getSteps = () => (modeKey ? spec.modes[modeKey].steps : spec.steps);
 
+    const showModes = spec.modes && modeKeys.length > 1 && !(params.mode && spec.modes[params.mode]);
+
     root.setAttribute('tabindex', '0');
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', spec.title || 'Interactive figure');
@@ -122,7 +124,7 @@ function mountVisualizer(root, spec, uid, params) {
         <div class="viz-footer">
             <span class="viz-caption" data-role="caption"></span>
             <span class="viz-controls">
-                ${spec.modes ? `<span class="viz-modes">${Object.entries(spec.modes).map(([k, m], idx) =>
+                ${showModes ? `<span class="viz-modes">${Object.entries(spec.modes).map(([k, m], idx) =>
                     `<button type="button" class="viz-mode-link ${k === modeKey ? 'active' : ''}" data-mode="${k}" aria-label="${m.label}" aria-pressed="${k === modeKey ? 'true' : 'false'}">${m.short}</button>`
                 ).join('<span class="viz-mode-dot" aria-hidden="true">·</span>')}</span><span class="viz-ctl-sep" aria-hidden="true"></span>` : ''}
                 <button type="button" class="viz-step-btn" data-action="prev" aria-label="Previous step">‹</button>

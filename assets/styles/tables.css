@@ -28,11 +28,13 @@
     font-weight: 600;
     font-size: 1rem;
     letter-spacing: 0.01em;
-    padding: 0.6rem 0.9rem;
+    padding: 0.6rem 0.65rem;
     border-bottom: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
     vertical-align: middle;
     white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .markdown-body th:last-child {
@@ -40,11 +42,13 @@
 }
 
 .markdown-body td {
-    padding: 0.55rem 0.9rem;
+    padding: 0.55rem 0.65rem;
     border-bottom: 1px solid var(--border-color);
     border-right: 1px solid var(--border-color);
     vertical-align: middle;
     color: var(--text-primary);
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .markdown-body td:last-child {
