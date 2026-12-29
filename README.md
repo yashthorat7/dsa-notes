@@ -15,8 +15,6 @@
   <a href="docs/index.md">📘 Notes</a>
   &nbsp;·&nbsp;
   <a href="docs/cheatsheet.md">⚡ Cheat Sheet</a>
-  &nbsp;·&nbsp;
-  <a href="docs/roadmap.md">🧭 How to Use</a>
 </p>
 
 ---
@@ -35,9 +33,9 @@ Getting ready for FAANG and top product interviews usually means bouncing betwee
 | :--- | :--- |
 | 📘 **21 A-to-Z Chapters** | From Big-O complexity and C++ STL all the way through sorting, linked lists, trees, heaps, graphs, shortest paths, MSTs, and DP |
 | 🎯 **150 Ordered Problems** | `45` Easy · `97` Medium · `8` Hard, structured across `20` progressive patterns |
-| 🖼️ **335 SVG Diagrams** | Crisp responsive vector diagrams and real matrix/DP grids with zero ASCII art |
-| 🎮 **98 Interactive Traces** | `29` parameterized algorithm visualizers with naked chevron controls (`‹` / `›`) and keyboard support (`←` / `→`) |
-| 🎬 **107 Video-Ready Layouts** | Every video solution shows a tailored Example-1 diagram right before the YouTube walkthrough |
+| 🖼️ **379 SVG Diagrams** | Crisp responsive vector diagrams and real matrix/DP grids with zero ASCII art (all 150 solutions + 21 chapters + cheat sheet) |
+| 🎮 **126 Interactive Traces** | `29` parameterized algorithm visualizers with naked chevron controls (`‹` / `›`) and keyboard support (`←` / `→`) |
+| 🎬 **150 Video Walkthroughs** | Every solution pairs a tailored Example-1 diagram with its own live-verified YouTube walkthrough (`138` NeetCode + `12` curated alternatives) |
 | 💻 **Pure Bare-Function C++** | Zero `class Solution` boilerplate (DS classes only where genuinely required), progressing Brute $\rightarrow$ Better $\rightarrow$ Optimal |
 | 🔍 **Strict `15px` Reading Floor** | Uniform legibility across prose, code, tables, captions, and SVG labels in dark and light themes |
 | ⚡ **Zero Build Step** | Pure HTML, CSS, and ES modules with KaTeX math, Prism highlighting, and localStorage progress saving |
@@ -48,7 +46,7 @@ Getting ready for FAANG and top product interviews usually means bouncing betwee
 
 | Section | What You Do There |
 | :--- | :--- |
-| **🏠 2×2 Home** | Jump cleanly straight to **DSA Sheet**, **Notes**, **Cheat Sheet**, or **How to Use** with a single theme toggle |
+| **🏠 Home** | Jump cleanly straight to **DSA Sheet**, **Notes**, or **Cheat Sheet** with a single theme toggle |
 | **📋 DSA Sheet** | Track `Todo`, `Progress`, and `Solved` in your browser with live search, difficulty filters, and company tags |
 | **📘 Notes (Ch 0 to 20)** | Read complete A-to-Z CS fundamentals with interactive visualizers embedded right where each concept is taught |
 | **⚡ Cheat Sheet** | Last-minute revision: constraints-to-complexity, C++ STL quick-lookup, pattern triggers, templates, and a 150-problem one-liner index |
@@ -79,7 +77,7 @@ Every visualizer runs on a single multi-instance engine ([`assets/scripts/visual
 | [3](docs/chapters/chapter-3.md) | **Hashing** | Hash functions, chaining vs probing, load factor, canonical keys, Boyer-Moore | 5 |
 | [4](docs/chapters/chapter-4.md) | **Prefix Sum & Kadane** | 1-indexed sentinel, prefix + map, running min, Kadane, prefix/suffix product | 5 |
 | [5](docs/chapters/chapter-5.md) | **Two Pointers** | Same-dir partition, backward merge, sorted pair/triplet, container water | 5 |
-| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | Bubble, Selection, Insertion, Merge, Quick, Heap, Counting, Radix, Quickselect, DNF, Intervals | 5 |
+| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | 20 sorting algorithms + $\Omega(n \log n)$ lower bound (Bubble, Selection, Insertion, Shell, Merge, Quick, Heap, Counting, Radix, Bucket, Timsort/Introsort), Quickselect, DNF, Intervals | 5 |
 | [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral bounds, 90°/180° rotation, cycle duplicate, next permutation, consecutive seq | 5 |
 | [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed & variable windows, `matches` counter, stale-index guard, `maxFreq` | 5 |
 | [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peaks, 2D matrix, search on answer | 10 |
@@ -129,7 +127,7 @@ npx serve .
 
 ```text
 dsa-material/
-├── index.html              # 2x2 Home screen, SPA shell & problem tracker
+├── index.html              # Home screen, SPA shell & problem tracker
 ├── serve.py                # Local no-cache dev server
 ├── assets/
 │   ├── images/             # Wordmark hero SVG, favicon, LeetCode icons
@@ -137,7 +135,6 @@ dsa-material/
 │   └── styles/             # variables, base, nav, markdown, tables, tracker, visualizer.css
 └── docs/
     ├── index.md            # Notes directory (Chapters 0 to 20)
-    ├── roadmap.md          # How to Use guide
     ├── cheatsheet.md       # STL, templates, 150-problem one-liner sheet & pitfalls
     ├── problems.md         # 150-problem sheet grouped by pattern
     ├── problems.json       # Tracker metadata & exact 1..150 order
