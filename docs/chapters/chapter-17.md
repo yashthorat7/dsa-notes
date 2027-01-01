@@ -475,5 +475,5 @@ public:
 - [138. Copy List with Random Pointer](../solutions/lc-0138.md)
 - [146. LRU Cache](../solutions/lc-0146.md)
 - [380. Insert Delete GetRandom O(1)](../solutions/lc-0380.md)
-- [208. Implement Trie (Prefix Tree)](../solutions/lc-0208.md)
-- [211. Design Add and Search Words Data Structure](../solutions/lc-0211.md)
+- [208. Implement Trie (Prefix Tree)](../solutions/lc-0208.md) ⭐
+- [211. Design Add and Search Words Data Structure](../solutions/lc-0211.md) ⭐

@@ -1,6 +1,6 @@
 # Chapter 3: Hashing
 
-> **Pattern 3 · 5 Problems · 3 Easy · 2 Medium**
+> **Pattern 3 · 6 Problems · 3 Easy · 3 Medium**
 
 Direct array indexing works when keys are integers `0..n-1` or lowercase letters `'a'..'z'`. **Hashing** extends $O(1)$ average lookup to arbitrary keys: giant integers, negatives, full strings, or custom signatures. Whenever a brute-force solution checks *"have I seen this before?"* inside an inner loop, a hash set or hash map drops $O(n^2)$ down to $O(n)$.
 
@@ -473,8 +473,9 @@ Trace `groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"])` using the sort
 
 ## Problems in This Pattern
 
-- [217. Contains Duplicate](../solutions/lc-0217.md)
-- [1. Two Sum](../solutions/lc-0001.md)
+- [217. Contains Duplicate](../solutions/lc-0217.md) ⭐
+- [1. Two Sum](../solutions/lc-0001.md) ⭐
 - [169. Majority Element](../solutions/lc-0169.md)
-- [49. Group Anagrams](../solutions/lc-0049.md)
-- [347. Top K Frequent Elements](../solutions/lc-0347.md)
+- [49. Group Anagrams](../solutions/lc-0049.md) ⭐
+- [347. Top K Frequent Elements](../solutions/lc-0347.md) ⭐
+- [36. Valid Sudoku](../solutions/lc-0036.md) *(coming soon)*

@@ -337,5 +337,5 @@ int maxArea(const vector<int>& height) {
 - [283. Move Zeroes](../solutions/lc-0283.md)
 - [88. Merge Sorted Array](../solutions/lc-0088.md)
 - [167. Two Sum II - Input Array Is Sorted](../solutions/lc-0167.md)
-- [15. 3Sum](../solutions/lc-0015.md)
-- [11. Container With Most Water](../solutions/lc-0011.md)
+- [15. 3Sum](../solutions/lc-0015.md) ⭐
+- [11. Container With Most Water](../solutions/lc-0011.md) ⭐

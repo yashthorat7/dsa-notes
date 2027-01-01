@@ -1,6 +1,6 @@
 # Chapter 19: Dynamic Programming
 
-> **Pattern 19 · 15 Problems · 1 Easy · 14 Medium**
+> **Pattern 19 · 16 Problems · 1 Easy · 15 Medium**
 
 **Dynamic Programming (DP)** applies when a problem exhibits both **Overlapping Subproblems** and **Optimal Substructure**. Caching solved subproblems turns exponential recursion into clean polynomial loops.
 
@@ -328,18 +328,19 @@ int matrixChainMinCost(const vector<int>& dims) {
 
 ## Problems in This Pattern
 
-- [70. Climbing Stairs](../solutions/lc-0070.md)
-- [152. Maximum Product Subarray](../solutions/lc-0152.md)
-- [198. House Robber](../solutions/lc-0198.md)
-- [213. House Robber II](../solutions/lc-0213.md)
-- [322. Coin Change](../solutions/lc-0322.md)
-- [300. Longest Increasing Subsequence](../solutions/lc-0300.md)
-- [139. Word Break](../solutions/lc-0139.md)
-- [5. Longest Palindromic Substring](../solutions/lc-0005.md)
-- [1143. Longest Common Subsequence](../solutions/lc-1143.md)
+- [70. Climbing Stairs](../solutions/lc-0070.md) ⭐
+- [152. Maximum Product Subarray](../solutions/lc-0152.md) ⭐
+- [198. House Robber](../solutions/lc-0198.md) ⭐
+- [213. House Robber II](../solutions/lc-0213.md) ⭐
+- [322. Coin Change](../solutions/lc-0322.md) ⭐
+- [300. Longest Increasing Subsequence](../solutions/lc-0300.md) ⭐
+- [139. Word Break](../solutions/lc-0139.md) ⭐
+- [5. Longest Palindromic Substring](../solutions/lc-0005.md) ⭐
+- [647. Palindromic Substrings](../solutions/lc-0647.md) ⭐
+- [1143. Longest Common Subsequence](../solutions/lc-1143.md) ⭐
 - [72. Edit Distance](../solutions/lc-0072.md)
-- [62. Unique Paths](../solutions/lc-0062.md)
-- [91. Decode Ways](../solutions/lc-0091.md)
+- [62. Unique Paths](../solutions/lc-0062.md) ⭐
+- [64. Minimum Path Sum](../solutions/lc-0064.md) *(coming soon)*
+- [91. Decode Ways](../solutions/lc-0091.md) ⭐
 - [416. Partition Equal Subset Sum](../solutions/lc-0416.md)
-- [647. Palindromic Substrings](../solutions/lc-0647.md)
 - [518. Coin Change II](../solutions/lc-0518.md)

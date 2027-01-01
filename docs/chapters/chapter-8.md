@@ -1,6 +1,6 @@
 # Chapter 8: Sliding Window
 
-> **Pattern 8 · 5 Problems · 1 Easy · 4 Medium**
+> **Pattern 8 · 6 Problems · 1 Easy · 5 Medium**
 
 A **Sliding Window** maintains a contiguous range `[l, r]` using two pointers that only move forward. Because every element enters once (`r++`) and leaves at most once (`l++`), brute-force $O(n \cdot k)$ or $O(n^2)$ subarray scans collapse into amortized **$O(n)$** single passes.
 
@@ -340,7 +340,8 @@ long long exactKDistinct(const vector<int>& nums, int k) {
 ## Problems in This Pattern
 
 - [643. Maximum Average Subarray I](../solutions/lc-0643.md)
-- [3. Longest Substring Without Repeating Characters](../solutions/lc-0003.md)
-- [424. Longest Repeating Character Replacement](../solutions/lc-0424.md)
+- [3. Longest Substring Without Repeating Characters](../solutions/lc-0003.md) ⭐
+- [424. Longest Repeating Character Replacement](../solutions/lc-0424.md) ⭐
+- [1004. Max Consecutive Ones III](../solutions/lc-1004.md) *(coming soon)*
 - [567. Permutation in String](../solutions/lc-0567.md)
 - [209. Minimum Size Subarray Sum](../solutions/lc-0209.md)

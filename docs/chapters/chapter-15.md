@@ -365,5 +365,4 @@ C++ `std::priority_queue` has no `decrease-key` or arbitrary erase operation.
 - [1046. Last Stone Weight](../solutions/lc-1046.md)
 - [215. Kth Largest Element in an Array](../solutions/lc-0215.md)
 - [973. K Closest Points to Origin](../solutions/lc-0973.md)
-- [23. Merge k Sorted Lists](../solutions/lc-0023.md)
-- [295. Find Median from Data Stream](../solutions/lc-0295.md)
+- [621. Task Scheduler](../solutions/lc-0621.md) *(coming soon)*

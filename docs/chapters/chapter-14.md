@@ -764,17 +764,18 @@ vector<int> morrisInorder(TreeNode* root) {
 ## Problems in This Pattern
 
 - [94. Binary Tree Inorder Traversal](../solutions/lc-0094.md)
-- [104. Maximum Depth of Binary Tree](../solutions/lc-0104.md)
-- [226. Invert Binary Tree](../solutions/lc-0226.md)
-- [100. Same Tree](../solutions/lc-0100.md)
+- [104. Maximum Depth of Binary Tree](../solutions/lc-0104.md) ⭐
+- [226. Invert Binary Tree](../solutions/lc-0226.md) ⭐
+- [100. Same Tree](../solutions/lc-0100.md) ⭐
+- [572. Subtree of Another Tree](../solutions/lc-0572.md) ⭐ *(coming soon)*
 - [101. Symmetric Tree](../solutions/lc-0101.md)
 - [543. Diameter of Binary Tree](../solutions/lc-0543.md)
 - [110. Balanced Binary Tree](../solutions/lc-0110.md)
-- [102. Binary Tree Level Order Traversal](../solutions/lc-0102.md)
+- [102. Binary Tree Level Order Traversal](../solutions/lc-0102.md) ⭐
 - [103. Binary Tree Zigzag Level Order Traversal](../solutions/lc-0103.md)
 - [199. Binary Tree Right Side View](../solutions/lc-0199.md)
-- [235. Lowest Common Ancestor of a Binary Search Tree](../solutions/lc-0235.md)
+- [235. Lowest Common Ancestor of a Binary Search Tree](../solutions/lc-0235.md) ⭐
 - [236. Lowest Common Ancestor of a Binary Tree](../solutions/lc-0236.md)
-- [98. Validate Binary Search Tree](../solutions/lc-0098.md)
-- [230. Kth Smallest Element in a BST](../solutions/lc-0230.md)
-- [105. Construct Binary Tree from Preorder and Inorder Traversal](../solutions/lc-0105.md)
+- [98. Validate Binary Search Tree](../solutions/lc-0098.md) ⭐
+- [230. Kth Smallest Element in a BST](../solutions/lc-0230.md) ⭐
+- [105. Construct Binary Tree from Preorder and Inorder Traversal](../solutions/lc-0105.md) ⭐

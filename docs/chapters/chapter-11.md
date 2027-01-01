@@ -726,7 +726,7 @@ Result: `6`.
 
 ## Problems in This Pattern
 
-- [20. Valid Parentheses](../solutions/lc-0020.md)
+- [20. Valid Parentheses](../solutions/lc-0020.md) ⭐
 - [232. Implement Queue using Stacks](../solutions/lc-0232.md)
 - [155. Min Stack](../solutions/lc-0155.md)
 - [150. Evaluate Reverse Polish Notation](../solutions/lc-0150.md)

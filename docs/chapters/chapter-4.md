@@ -472,7 +472,7 @@ vector<int> applyRangeAdds(int n, const vector<array<int, 3>>& updates) {
 ## Problems in This Pattern
 
 - [724. Find Pivot Index](../solutions/lc-0724.md)
-- [121. Best Time to Buy and Sell Stock](../solutions/lc-0121.md)
-- [53. Maximum Subarray](../solutions/lc-0053.md)
+- [121. Best Time to Buy and Sell Stock](../solutions/lc-0121.md) ⭐
+- [53. Maximum Subarray](../solutions/lc-0053.md) ⭐
 - [560. Subarray Sum Equals K](../solutions/lc-0560.md)
-- [238. Product of Array Except Self](../solutions/lc-0238.md)
+- [238. Product of Array Except Self](../solutions/lc-0238.md) ⭐

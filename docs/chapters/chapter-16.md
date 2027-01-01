@@ -465,8 +465,7 @@ long long huffmanTotalBits(const vector<long long>& freqs) {
 
 ## Problems in This Pattern
 
-- [455. Assign Cookies](../solutions/lc-0455.md)
-- [763. Partition Labels](../solutions/lc-0763.md)
-- [55. Jump Game](../solutions/lc-0055.md)
+- [122. Best Time to Buy and Sell Stock II](../solutions/lc-0122.md) *(coming soon)*
+- [55. Jump Game](../solutions/lc-0055.md) ⭐
 - [45. Jump Game II](../solutions/lc-0045.md)
 - [134. Gas Station](../solutions/lc-0134.md)

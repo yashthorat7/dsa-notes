@@ -1,6 +1,6 @@
 # Chapter 12: Monotonic Stack
 
-> **Pattern 12 · 5 Problems · 1 Easy · 4 Medium**
+> **Pattern 12 · 3 Problems · 1 Easy · 2 Medium**
 
 Maintaining elements inside a stack in **strictly or weakly monotonic order** turns $O(n^2)$ "next warmer day / next greater element / nearest boundary" scans into single-pass $O(n)$ algorithms. Each index is pushed once and popped at most once.
 
@@ -508,6 +508,4 @@ Final output: `[1, 1, 4, 2, 1, 1, 0, 0]`.
 
 - [496. Next Greater Element I](../solutions/lc-0496.md)
 - [739. Daily Temperatures](../solutions/lc-0739.md)
-- [503. Next Greater Element II](../solutions/lc-0503.md)
-- [901. Online Stock Span](../solutions/lc-0901.md)
 - [735. Asteroid Collision](../solutions/lc-0735.md)

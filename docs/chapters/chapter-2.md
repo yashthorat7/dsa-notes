@@ -1,6 +1,6 @@
 # Chapter 2: Strings
 
-> **Pattern 2 · 5 Problems · 5 Easy**
+> **Pattern 2 · 9 Problems · 6 Easy · 3 Medium**
 
 In C++, `std::string` is a mutable, contiguous array of `char` values. Most string interview problems reduce to three lightweight habits: scanning inward from both ends, indexing a 26-slot ASCII table, or comparing characters column by column across words.
 
@@ -590,7 +590,11 @@ Pass 2 **must** scan `s` rather than `freq[0..25]`: `'c'` sits earlier alphabeti
 ## Problems in This Pattern
 
 - [344. Reverse String](../solutions/lc-0344.md)
-- [125. Valid Palindrome](../solutions/lc-0125.md)
+- [125. Valid Palindrome](../solutions/lc-0125.md) ⭐
 - [387. First Unique Character in a String](../solutions/lc-0387.md)
-- [242. Valid Anagram](../solutions/lc-0242.md)
+- [242. Valid Anagram](../solutions/lc-0242.md) ⭐
 - [14. Longest Common Prefix](../solutions/lc-0014.md)
+- [28. Find the Index of the First Occurrence in a String](../solutions/lc-0028.md) *(coming soon)*
+- [151. Reverse Words in a String](../solutions/lc-0151.md) *(coming soon)*
+- [443. String Compression](../solutions/lc-0443.md) *(coming soon)*
+- [8. String to Integer (atoi)](../solutions/lc-0008.md) *(coming soon)*

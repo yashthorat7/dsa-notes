@@ -32,10 +32,10 @@ Getting ready for FAANG and top product interviews usually means bouncing betwee
 | Metric | Details |
 | :--- | :--- |
 | 📘 **21 A-to-Z Chapters** | From Big-O complexity and C++ STL all the way through sorting, linked lists, trees, heaps, graphs, shortest paths, MSTs, and DP |
-| 🎯 **150 Ordered Problems** | `45` Easy · `97` Medium · `8` Hard, structured across `20` progressive patterns |
+| 🎯 **170 Ordered Problems** | `49` Easy · `101` Medium · `20` Hard, structured across `20` progressive patterns |
 | 🖼️ **379 SVG Diagrams** | Crisp responsive vector diagrams and real matrix/DP grids with zero ASCII art (all 150 solutions + 21 chapters + cheat sheet) |
 | 🎮 **126 Interactive Traces** | `29` parameterized algorithm visualizers with naked chevron controls (`‹` / `›`) and keyboard support (`←` / `→`) |
-| 🎬 **150 Video Walkthroughs** | Every solution pairs a tailored Example-1 diagram with its own live-verified YouTube walkthrough (`138` NeetCode + `12` curated alternatives) |
+| 🎬 **139 Complete Walkthroughs + 31 Coming Soon** | Every solution pairs a tailored Example-1 diagram with its own live-verified YouTube walkthrough (`138` NeetCode + `12` curated alternatives) |
 | 💻 **Pure Bare-Function C++** | Zero `class Solution` boilerplate (DS classes only where genuinely required), progressing Brute $\rightarrow$ Better $\rightarrow$ Optimal |
 | 🔍 **Strict `15px` Reading Floor** | Uniform legibility across prose, code, tables, captions, and SVG labels in dark and light themes |
 | ⚡ **Zero Build Step** | Pure HTML, CSS, and ES modules with KaTeX math, Prism highlighting, and localStorage progress saving |
@@ -72,26 +72,26 @@ Every visualizer runs on a single multi-instance engine ([`assets/scripts/visual
 | Ch | Topic | Core Coverage | Qs |
 | :--- | :--- | :--- | :---: |
 | [0](docs/chapters/chapter-0.md) | **C++ STL & Complexity** | Big-O / $\Omega$ / $\Theta$, recurrences, amortized analysis, STL containers & `<algorithm>` | Base |
-| [1](docs/chapters/chapter-1.md) | **Arrays & Math** | Single-pass scans, compaction, 3-reverse rotation, digit math, overflow guards, XOR | 10 |
-| [2](docs/chapters/chapter-2.md) | **Strings** | ASCII / `<cctype>`, opposite-end pointers, frequency arrays, LCP | 5 |
-| [3](docs/chapters/chapter-3.md) | **Hashing** | Hash functions, chaining vs probing, load factor, canonical keys, Boyer-Moore | 5 |
+| [1](docs/chapters/chapter-1.md) | **Arrays & Math** | Single-pass scans, compaction, 3-reverse rotation, digit math, overflow guards, XOR | 14 |
+| [2](docs/chapters/chapter-2.md) | **Strings** | ASCII / `<cctype>`, opposite-end pointers, frequency arrays, LCP | 9 |
+| [3](docs/chapters/chapter-3.md) | **Hashing** | Hash functions, chaining vs probing, load factor, canonical keys, Boyer-Moore | 6 |
 | [4](docs/chapters/chapter-4.md) | **Prefix Sum & Kadane** | 1-indexed sentinel, prefix + map, running min, Kadane, prefix/suffix product | 5 |
 | [5](docs/chapters/chapter-5.md) | **Two Pointers** | Same-dir partition, backward merge, sorted pair/triplet, container water | 5 |
-| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | 22 sorting algorithms + $\Omega(n \log n)$ lower bound (Bubble, Selection, Insertion, Shell, Merge, Quick, Heap, Counting, Radix, Bucket, Timsort/Introsort), STL sorts, Quickselect, DNF, Intervals | 5 |
-| [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral bounds, 90°/180° rotation, cycle duplicate, next permutation, consecutive seq | 5 |
-| [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed & variable windows, `matches` counter, stale-index guard, `maxFreq` | 5 |
-| [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peaks, 2D matrix, search on answer | 10 |
+| [6](docs/chapters/chapter-6.md) | **Sorting & Intervals** | 22 sorting algorithms + $\Omega(n \log n)$ lower bound (Bubble, Selection, Insertion, Shell, Merge, Quick, Heap, Counting, Radix, Bucket, Timsort/Introsort), STL sorts, Quickselect, DNF, Intervals | 6 |
+| [7](docs/chapters/chapter-7.md) | **Matrix & Arrays** | Spiral bounds, 90°/180° rotation, cycle duplicate, next permutation, consecutive seq | 7 |
+| [8](docs/chapters/chapter-8.md) | **Sliding Window** | Fixed & variable windows, `matches` counter, stale-index guard, `maxFreq` | 6 |
+| [9](docs/chapters/chapter-9.md) | **Binary Search** | Invariants, overflow-safe mid, rotated arrays, peaks, 2D matrix, search on answer | 9 |
 | [10](docs/chapters/chapter-10.md) | **Linked List** | Singly, Doubly & Circular lists, reverse, Floyd cycle entry, intersection, reorder | 10 |
 | [11](docs/chapters/chapter-11.md) | **Stacks & Queues** | Stack, Queue, Circular Queue, Deque, 2-stack queue, Min Stack, RPN, decode | 5 |
-| [12](docs/chapters/chapter-12.md) | **Monotonic Stack** | Amortized proof, NGE/NSE, circular scan, stock span, asteroid collision | 5 |
+| [12](docs/chapters/chapter-12.md) | **Monotonic Stack** | Amortized proof, NGE/NSE, circular scan, stock span, asteroid collision | 3 |
 | [13](docs/chapters/chapter-13.md) | **Recursion & Backtracking** | Call stack, binary exp, subsets, combos, permutations, dedup, grid DFS | 10 |
-| [14](docs/chapters/chapter-14.md) | **Trees & BSTs** | Tree classifications, DFS/BFS orders, BST search/insert/delete, LCA, rebuild | 15 |
-| [15](docs/chapters/chapter-15.md) | **Heap / Priority Queue** | Array heap math, sift/heapify, Heap Sort, comparators, Top-K, K-way merge, median | 5 |
-| [16](docs/chapters/chapter-16.md) | **Greedy** | Exchange arguments, counterexamples, matching, jumps, partitions, gas station | 5 |
+| [14](docs/chapters/chapter-14.md) | **Trees & BSTs** | Tree classifications, DFS/BFS orders, BST search/insert/delete, LCA, rebuild | 16 |
+| [15](docs/chapters/chapter-15.md) | **Heap / Priority Queue** | Array heap math, sift/heapify, Heap Sort, comparators, Top-K, K-way merge, median | 4 |
+| [16](docs/chapters/chapter-16.md) | **Greedy** | Exchange arguments, counterexamples, matching, jumps, partitions, gas station | 4 |
 | [17](docs/chapters/chapter-17.md) | **Design & Trie** | Random-pointer clone, LRU Cache (`list::splice`), RandomizedSet, Trie, wildcard DFS | 5 |
-| [18](docs/chapters/chapter-18.md) | **Graphs** | Graph types, BFS/DFS, multi-source BFS, Kahn, DSU, Dijkstra, Bellman-Ford, Floyd-Warshall, Bipartite, MST | 15 |
-| [19](docs/chapters/chapter-19.md) | **Dynamic Programming** | Memo vs tab, 1D/circular, knapsack, LIS, LCS, edit distance, 2D grid DP | 15 |
-| [20](docs/chapters/chapter-20.md) | **Hard Capstone** | Trapping rain water, monotonic deque, histogram, min window, max tree path | 5 |
+| [18](docs/chapters/chapter-18.md) | **Graphs** | Graph types, BFS/DFS, multi-source BFS, Kahn, DSU, Dijkstra, Bellman-Ford, Floyd-Warshall, Bipartite, MST | 10 |
+| [19](docs/chapters/chapter-19.md) | **Dynamic Programming** | Memo vs tab, 1D/circular, knapsack, LIS, LCS, edit distance, 2D grid DP | 16 |
+| [20](docs/chapters/chapter-20.md) | **Hard Capstone** | Trapping rain water, monotonic deque, histogram, min window, max tree path | 20 |
 
 ---
 

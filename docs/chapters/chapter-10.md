@@ -412,13 +412,13 @@ void reorderList(ListNode* head) {
 
 ## Problems in This Pattern
 
-- [206. Reverse Linked List](../solutions/lc-0206.md)
+- [206. Reverse Linked List](../solutions/lc-0206.md) ⭐
 - [876. Middle of the Linked List](../solutions/lc-0876.md)
-- [21. Merge Two Sorted Lists](../solutions/lc-0021.md)
-- [141. Linked List Cycle](../solutions/lc-0141.md)
+- [21. Merge Two Sorted Lists](../solutions/lc-0021.md) ⭐
+- [141. Linked List Cycle](../solutions/lc-0141.md) ⭐
 - [160. Intersection of Two Linked Lists](../solutions/lc-0160.md)
 - [234. Palindrome Linked List](../solutions/lc-0234.md)
-- [19. Remove Nth Node From End of List](../solutions/lc-0019.md)
+- [19. Remove Nth Node From End of List](../solutions/lc-0019.md) ⭐
 - [2. Add Two Numbers](../solutions/lc-0002.md)
 - [142. Linked List Cycle II](../solutions/lc-0142.md)
-- [143. Reorder List](../solutions/lc-0143.md)
+- [143. Reorder List](../solutions/lc-0143.md) ⭐

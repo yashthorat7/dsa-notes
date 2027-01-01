@@ -1,6 +1,6 @@
 # Chapter 6: Sorting & Intervals
 
-> **Pattern 6 · 5 Problems · 5 Medium**
+> **Pattern 6 · 6 Problems · 6 Medium**
 
 Imposing order turns global pairwise comparisons into local neighborhood checks. Once numbers or ranges are sorted, duplicates sit side by side, overlapping intervals collide only with the last merged block, and greedy choices collapse to a single sweep.
 
@@ -1702,7 +1702,7 @@ void demoStlSorts(vector<int> a) {
 
 - [912. Sort an Array](../solutions/lc-0912.md)
 - [75. Sort Colors](../solutions/lc-0075.md)
-- [56. Merge Intervals](../solutions/lc-0056.md)
-- [57. Insert Interval](../solutions/lc-0057.md)
-- [435. Non-overlapping Intervals](../solutions/lc-0435.md)
-
+- [179. Largest Number](../solutions/lc-0179.md) *(coming soon)*
+- [56. Merge Intervals](../solutions/lc-0056.md) ⭐
+- [57. Insert Interval](../solutions/lc-0057.md) ⭐
+- [435. Non-overlapping Intervals](../solutions/lc-0435.md) ⭐

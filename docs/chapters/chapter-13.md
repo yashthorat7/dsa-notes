@@ -552,10 +552,10 @@ Output: `[[2, 2, 2], [3, 3], [6]]`.
 - [509. Fibonacci Number](../solutions/lc-0509.md)
 - [50. Pow(x, n)](../solutions/lc-0050.md)
 - [78. Subsets](../solutions/lc-0078.md)
-- [39. Combination Sum](../solutions/lc-0039.md)
+- [90. Subsets II](../solutions/lc-0090.md) *(coming soon)*
+- [39. Combination Sum](../solutions/lc-0039.md) ⭐
 - [46. Permutations](../solutions/lc-0046.md)
 - [131. Palindrome Partitioning](../solutions/lc-0131.md)
-- [40. Combination Sum II](../solutions/lc-0040.md)
 - [22. Generate Parentheses](../solutions/lc-0022.md)
 - [17. Letter Combinations of a Phone Number](../solutions/lc-0017.md)
-- [79. Word Search](../solutions/lc-0079.md)
+- [79. Word Search](../solutions/lc-0079.md) ⭐

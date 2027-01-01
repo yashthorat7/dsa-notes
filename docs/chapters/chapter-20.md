@@ -1,6 +1,6 @@
 # Chapter 20: Pattern Synthesis Capstone
 
-> **Pattern 20 · 5 Problems · 5 Hard · Synthesis Capstone**
+> **Pattern 20 · 20 Problems · 20 Hard**
 
 Hard interview problems rarely invent brand-new data structures. Instead, they fuse **two core patterns from earlier chapters** around **one decisive invariant** that drops brute-force $O(n^2)$ or $O(n)$-space solutions to optimal linear time.
 
@@ -322,8 +322,23 @@ int maxPathSum(TreeNode* root) {
 
 ## Problems in This Pattern
 
+- [41. First Missing Positive](../solutions/lc-0041.md) *(coming soon)*
 - [42. Trapping Rain Water](../solutions/lc-0042.md)
-- [239. Sliding Window Maximum](../solutions/lc-0239.md)
+- [76. Minimum Window Substring](../solutions/lc-0076.md) ⭐
+- [410. Split Array Largest Sum](../solutions/lc-0410.md) *(coming soon)*
+- [4. Median of Two Sorted Arrays](../solutions/lc-0004.md) *(coming soon)*
+- [25. Reverse Nodes in k-Group](../solutions/lc-0025.md) *(coming soon)*
 - [84. Largest Rectangle in Histogram](../solutions/lc-0084.md)
-- [76. Minimum Window Substring](../solutions/lc-0076.md)
-- [124. Binary Tree Maximum Path Sum](../solutions/lc-0124.md)
+- [239. Sliding Window Maximum](../solutions/lc-0239.md)
+- [51. N-Queens](../solutions/lc-0051.md) *(coming soon)*
+- [124. Binary Tree Maximum Path Sum](../solutions/lc-0124.md) ⭐
+- [297. Serialize and Deserialize Binary Tree](../solutions/lc-0297.md) ⭐ *(coming soon)*
+- [987. Vertical Order Traversal of a Binary Tree](../solutions/lc-0987.md) *(coming soon)*
+- [23. Merge k Sorted Lists](../solutions/lc-0023.md) ⭐
+- [295. Find Median from Data Stream](../solutions/lc-0295.md) ⭐
+- [135. Candy](../solutions/lc-0135.md) *(coming soon)*
+- [212. Word Search II](../solutions/lc-0212.md) ⭐ *(coming soon)*
+- [127. Word Ladder](../solutions/lc-0127.md)
+- [329. Longest Increasing Path in a Matrix](../solutions/lc-0329.md) *(coming soon)*
+- [1235. Maximum Profit in Job Scheduling](../solutions/lc-1235.md) *(coming soon)*
+- [312. Burst Balloons](../solutions/lc-0312.md) *(coming soon)*

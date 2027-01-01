@@ -1,6 +1,6 @@
 # Chapter 7: Matrix & Array Representation Transforms
 
-> **Pattern 7 · 5 Problems · 5 Medium**
+> **Pattern 7 · 7 Problems · 1 Easy · 6 Medium**
 
 This chapter teaches **coordinate transforms** and **representation reframing**: replacing messy direction switches, 4-way corner swaps, extra marker arrays, and $O(n^2)$ scans with clean index math, reflections, implicit graphs, and hash-set invariants.
 
@@ -502,8 +502,10 @@ bool searchSorted2D(const vector<vector<int>>& mat, int target) {
 
 ## Problems in This Pattern
 
-- [54. Spiral Matrix](../solutions/lc-0054.md)
-- [48. Rotate Image](../solutions/lc-0048.md)
+- [118. Pascal's Triangle](../solutions/lc-0118.md) *(coming soon)*
+- [54. Spiral Matrix](../solutions/lc-0054.md) ⭐
+- [48. Rotate Image](../solutions/lc-0048.md) ⭐
+- [73. Set Matrix Zeroes](../solutions/lc-0073.md) ⭐ *(coming soon)*
 - [287. Find the Duplicate Number](../solutions/lc-0287.md)
 - [31. Next Permutation](../solutions/lc-0031.md)
-- [128. Longest Consecutive Sequence](../solutions/lc-0128.md)
+- [128. Longest Consecutive Sequence](../solutions/lc-0128.md) ⭐

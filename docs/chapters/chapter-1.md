@@ -1,6 +1,6 @@
 # Chapter 1: Arrays & Math
 
-> **Pattern 1 · 10 Problems · 8 Easy · 2 Medium**
+> **Pattern 1 · 14 Problems · 10 Easy · 4 Medium**
 
 Arrays store elements side by side in contiguous memory, powering most interview scans and in-place rearranges.
 This chapter covers array basics plus digit math, Roman numerals, bit tricks, and core number theory (see [Chapter 0](chapter-0.md) for STL & complexity).
@@ -604,13 +604,17 @@ Find the missing number in `nums = [3, 0, 1]` ($n = 3$) using XOR cancellation. 
 
 ## Problems in This Pattern
 
-- [1480. Running Sum of 1d Array](../solutions/lc-1480.md)
 - [485. Max Consecutive Ones](../solutions/lc-0485.md)
 - [136. Single Number](../solutions/lc-0136.md)
 - [26. Remove Duplicates from Sorted Array](../solutions/lc-0026.md)
-- [189. Rotate Array](../solutions/lc-0189.md)
 - [9. Palindrome Number](../solutions/lc-0009.md)
-- [7. Reverse Integer](../solutions/lc-0007.md)
 - [13. Roman to Integer](../solutions/lc-0013.md)
-- [268. Missing Number](../solutions/lc-0268.md)
-- [191. Number of 1 Bits](../solutions/lc-0191.md)
+- [268. Missing Number](../solutions/lc-0268.md) ⭐
+- [191. Number of 1 Bits](../solutions/lc-0191.md) ⭐
+- [190. Reverse Bits](../solutions/lc-0190.md) ⭐ *(coming soon)*
+- [338. Counting Bits](../solutions/lc-0338.md) ⭐ *(coming soon)*
+- [202. Happy Number](../solutions/lc-0202.md) *(coming soon)*
+- [189. Rotate Array](../solutions/lc-0189.md)
+- [7. Reverse Integer](../solutions/lc-0007.md)
+- [12. Integer to Roman](../solutions/lc-0012.md) *(coming soon)*
+- [204. Count Primes](../solutions/lc-0204.md) *(coming soon)*

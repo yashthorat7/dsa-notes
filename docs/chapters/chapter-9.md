@@ -1,6 +1,6 @@
 # Chapter 9: Binary Search
 
-> **Pattern 9 · 10 Problems · 3 Easy · 7 Medium**
+> **Pattern 9 · 9 Problems · 3 Easy · 6 Medium**
 
 **Binary Search** halves the candidate space on every comparison, solving exact lookup, boundary queries, rotated arrays, local peaks, and abstract answer ranges in **$O(\log R)$** steps (~30 iterations even when $R = 10^9$).
 
@@ -395,7 +395,6 @@ double sqrtFloat(double x) {
 - [34. Find First and Last Position of Element in Sorted Array](../solutions/lc-0034.md)
 - [74. Search a 2D Matrix](../solutions/lc-0074.md)
 - [162. Find Peak Element](../solutions/lc-0162.md)
-- [153. Find Minimum in Rotated Sorted Array](../solutions/lc-0153.md)
-- [33. Search in Rotated Sorted Array](../solutions/lc-0033.md)
+- [153. Find Minimum in Rotated Sorted Array](../solutions/lc-0153.md) ⭐
+- [33. Search in Rotated Sorted Array](../solutions/lc-0033.md) ⭐
 - [875. Koko Eating Bananas](../solutions/lc-0875.md)
-- [1011. Capacity To Ship Packages Within D Days](../solutions/lc-1011.md)

@@ -1,6 +1,6 @@
 # Chapter 18: Graphs
 
-> **Pattern 18 · 15 Problems · 1 Easy · 13 Medium · 1 Hard**
+> **Pattern 18 · 10 Problems · 1 Easy · 9 Medium**
 
 **Graphs** generalize trees by allowing arbitrary directions, edge weights, disconnected components, and cycles. Nearly every graph problem maps to one of five core engines: **DFS/BFS + visited timing**, **multi-source wavefronts**, **topological sort**, **Union-Find (DSU)**, or **shortest paths / MST**.
 
@@ -543,17 +543,12 @@ void bridgeDFS(int u, int parent, int& timer, const vector<vector<int>>& adj,
 ## Problems in This Pattern
 
 - [733. Flood Fill](../solutions/lc-0733.md)
-- [200. Number of Islands](../solutions/lc-0200.md)
+- [200. Number of Islands](../solutions/lc-0200.md) ⭐
 - [695. Max Area of Island](../solutions/lc-0695.md)
 - [994. Rotting Oranges](../solutions/lc-0994.md)
-- [133. Clone Graph](../solutions/lc-0133.md)
+- [417. Pacific Atlantic Water Flow](../solutions/lc-0417.md) ⭐
+- [133. Clone Graph](../solutions/lc-0133.md) ⭐
 - [547. Number of Provinces](../solutions/lc-0547.md)
-- [207. Course Schedule](../solutions/lc-0207.md)
+- [207. Course Schedule](../solutions/lc-0207.md) ⭐
 - [210. Course Schedule II](../solutions/lc-0210.md)
-- [684. Redundant Connection](../solutions/lc-0684.md)
-- [417. Pacific Atlantic Water Flow](../solutions/lc-0417.md)
-- [542. 01 Matrix](../solutions/lc-0542.md)
-- [127. Word Ladder](../solutions/lc-0127.md)
 - [743. Network Delay Time](../solutions/lc-0743.md)
-- [787. Cheapest Flights Within K Stops](../solutions/lc-0787.md)
-- [1584. Min Cost to Connect All Points](../solutions/lc-1584.md)
