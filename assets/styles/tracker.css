@@ -395,6 +395,7 @@
 
 .problems-table .col-status,
 .problems-table .col-diff,
+.problems-table .col-pop,
 .problems-table .col-comp,
 .problems-table .col-soln {
     width: 58px;
@@ -403,6 +404,11 @@
     padding: 0 0.25rem !important;
     vertical-align: middle;
     white-space: nowrap;
+}
+
+.problems-table .col-pop {
+    width: 56px;
+    min-width: 52px;
 }
 
 .problems-table td.col-status,
@@ -505,10 +511,15 @@
     transition: color var(--transition-fast), filter var(--transition-fast);
 }
 
+.solution-btn.coming-soon {
+    opacity: 0.48;
+}
+
 @media (hover: hover) and (pointer: fine) {
     .problems-table td.col-soln:hover .solution-btn,
     .solution-btn:hover {
         color: var(--text-primary);
+        opacity: 1;
         background: transparent;
         border: none;
         filter: brightness(1.3);
@@ -526,6 +537,53 @@
 .diff-circle.easy   { background-color: var(--easy-color); }
 .diff-circle.medium { background-color: var(--medium-color); }
 .diff-circle.hard   { background-color: var(--hard-color); }
+
+.pop-meter {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    width: 16px;
+    height: 14px;
+    vertical-align: middle;
+    transition: filter var(--transition-fast);
+}
+
+.pop-bar {
+    display: block;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--border-color);
+    opacity: 0.55;
+    transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.pop-bar-1 { width: 16px; }
+.pop-bar-2 { width: 12px; }
+.pop-bar-3 { width: 8px; }
+
+.pop-3 .pop-bar {
+    background: var(--accent-color);
+    opacity: 1;
+}
+
+.pop-2 .pop-bar-1,
+.pop-2 .pop-bar-2 {
+    background: var(--text-secondary);
+    opacity: 1;
+}
+
+.pop-1 .pop-bar-1 {
+    background: var(--text-tertiary);
+    opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .problems-table td.col-pop:hover .pop-meter {
+        filter: brightness(1.25);
+    }
+}
 
 .status-cb-btn {
     width: 24px;
@@ -778,10 +836,16 @@
 
     .problems-table .col-status,
     .problems-table .col-diff,
+    .problems-table .col-pop,
     .problems-table .col-comp,
     .problems-table .col-soln {
         width: 56px;
         min-width: 56px;
+    }
+
+    .problems-table .col-pop {
+        width: 52px;
+        min-width: 52px;
     }
 
     .problems-table th.col-problem {

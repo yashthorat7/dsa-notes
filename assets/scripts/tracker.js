@@ -338,7 +338,7 @@ export function renderTrackerTable() {
     });
 
     if (!filtered.length) {
-        tbody.innerHTML = `<tr class="no-problems-row"><td colspan="5"><div class="empty-tracker-message">No problems found matching the selected filter.</div></td></tr>`;
+        tbody.innerHTML = `<tr class="no-problems-row"><td colspan="6"><div class="empty-tracker-message">No problems found matching the selected filter.</div></td></tr>`;
         return;
     }
 
@@ -361,7 +361,7 @@ export function renderTrackerTable() {
         const htr = document.createElement('tr');
         htr.className = 'topic-row';
         htr.innerHTML = `
-            <td colspan="5">
+            <td colspan="6">
                 <div class="pattern-header-flex">
                     <span class="pattern-header-title">${escapeHtml(displayTitle)}</span>
                     <span class="pattern-header-meta">
@@ -391,6 +391,16 @@ export function renderTrackerTable() {
                     </button>`;
             }
 
+            const hasSol = p.has_solution !== false;
+            const solnIcon = hasSol ? 'fa-regular fa-file-lines' : 'fa-regular fa-clock';
+            const solnTitle = hasSol ? 'View solution' : 'Coming soon';
+            const solnAria = hasSol ? 'View solution' : 'Solution coming soon';
+            const solnClass = hasSol ? 'solution-btn' : 'solution-btn coming-soon';
+
+            const pop = [1, 2, 3].includes(Number(p.popularity)) ? Number(p.popularity) : 2;
+            const popLabels = { 3: 'High popularity', 2: 'Medium popularity', 1: 'Standard popularity' };
+            const popLabel = popLabels[pop];
+
             tr.innerHTML = `
                 <td class="col-status">
                     <button class="status-cb-btn ${status}" data-id="${p.id}" aria-label="Set status">
@@ -403,12 +413,19 @@ export function renderTrackerTable() {
                 <td class="col-diff">
                     <span class="diff-circle ${p.difficulty.toLowerCase()}" title="${escapeHtml(p.difficulty)}"></span>
                 </td>
+                <td class="col-pop">
+                    <span class="pop-meter pop-${pop}" title="${popLabel}" aria-label="${popLabel}">
+                        <span class="pop-bar pop-bar-3"></span>
+                        <span class="pop-bar pop-bar-2"></span>
+                        <span class="pop-bar pop-bar-1"></span>
+                    </span>
+                </td>
                 <td class="col-comp">
                     ${companiesHtml}
                 </td>
                 <td class="col-soln">
-                    <a href="${mdHref}" class="solution-btn" aria-label="View solution">
-                        <i class="fa-regular fa-file-lines"></i>
+                    <a href="${mdHref}" class="${solnClass}" title="${solnTitle}" aria-label="${solnAria}">
+                        <i class="${solnIcon}"></i>
                     </a>
                 </td>`;
 
